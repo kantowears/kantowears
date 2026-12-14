@@ -58,19 +58,19 @@ export function Navbar(props: NavbarProps) {
           <Link
             href="/"
             aria-label="KANTO Fashion House Home"
-            className="inline-flex items-center bg-[#0B0B0C] px-2.5 py-1.5 transition-opacity hover:opacity-90"
+            className="inline-flex items-center transition-opacity hover:opacity-85"
           >
             <img
-              src="/images/kanto-logo.png"
+              src="/images/kanto-logo-header.png"
               alt="KANTO Fashion House"
-              className="h-6 sm:h-7 w-auto"
+              className="h-8 sm:h-9 w-auto"
             />
           </Link>
         </div>
 
         {/* Center: PRD 4.3 Primary Navigation */}
         <nav
-          className="hidden lg:flex items-center gap-5 xl:gap-7 text-[12px] font-sans font-medium uppercase tracking-[0.14em] text-[#0B0B0C]"
+          className="hidden lg:flex items-center gap-6 xl:gap-8 text-[12px] font-sans font-medium uppercase tracking-[0.14em] text-[#0B0B0C]"
           aria-label="Primary navigation"
         >
           <Link href="/" className="kanto-link py-1 whitespace-nowrap">
@@ -79,23 +79,14 @@ export function Navbar(props: NavbarProps) {
           <Link href="/shop" className="kanto-link py-1 whitespace-nowrap">
             Shop
           </Link>
-          <Link href="/#vintage" className="kanto-link py-1 whitespace-nowrap">
-            Vintage
-          </Link>
-          <Link href="/#cuban-wear" className="kanto-link py-1 whitespace-nowrap">
-            Cuban Wear
-          </Link>
-          <Link href="/#pants" className="kanto-link py-1 whitespace-nowrap">
-            Pants
-          </Link>
-          <Link href="/#new-arrivals" className="kanto-link py-1 whitespace-nowrap">
-            New Arrivals
-          </Link>
           <Link
             href="/category/top-collections"
             className="kanto-link py-1 whitespace-nowrap"
           >
             Top Collections
+          </Link>
+          <Link href="/#new-arrivals" className="kanto-link py-1 whitespace-nowrap">
+            New Arrivals
           </Link>
         </nav>
 
