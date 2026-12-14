@@ -81,26 +81,19 @@ export function ProductsManager({
   const [name, setName] = useState("");
   const [sku, setSku] = useState("");
   const [categoryId, setCategoryId] = useState(categories[0]?.id || "");
-  const [sellingPrice, setSellingPrice] = useState("150");
+  const [sellingPrice, setSellingPrice] = useState("");
   const [previousPrice, setPreviousPrice] = useState("");
-  const [badge, setBadge] = useState("NEW DROP");
+  const [badge, setBadge] = useState("");
   const [tagsInput, setTagsInput] = useState("");
   const [description, setDescription] = useState("");
 
-  const [images, setImages] = useState<ImageItem[]>([
-    { url: "/images/product-trench.jpg", isPrimary: true },
-  ]);
+  const [images, setImages] = useState<ImageItem[]>([]);
 
   const [sizes, setSizes] = useState<string[]>(["S", "M", "L", "XL"]);
   const [customSize, setCustomSize] = useState("");
-  const [colors, setColors] = useState<string[]>(["Obsidian Black"]);
+  const [colors, setColors] = useState<string[]>(["Black"]);
   const [newColor, setNewColor] = useState("");
-  const [variationStocks, setVariationStocks] = useState<Record<string, number>>({
-    "S::Obsidian Black": 5,
-    "M::Obsidian Black": 10,
-    "L::Obsidian Black": 8,
-    "XL::Obsidian Black": 3,
-  });
+  const [variationStocks, setVariationStocks] = useState<Record<string, number>>({});
 
   const [isFeatured, setIsFeatured] = useState(true);
   const [isBestSeller, setIsBestSeller] = useState(false);
@@ -112,20 +105,15 @@ export function ProductsManager({
     setName("");
     setSku("");
     setCategoryId(categories[0]?.id || "");
-    setSellingPrice("150");
+    setSellingPrice("");
     setPreviousPrice("");
-    setBadge("NEW DROP");
+    setBadge("");
     setTagsInput("");
     setDescription("");
-    setImages([{ url: "/images/product-trench.jpg", isPrimary: true }]);
+    setImages([]);
     setSizes(["S", "M", "L", "XL"]);
-    setColors(["Obsidian Black"]);
-    setVariationStocks({
-      "S::Obsidian Black": 5,
-      "M::Obsidian Black": 10,
-      "L::Obsidian Black": 8,
-      "XL::Obsidian Black": 3,
-    });
+    setColors(["Black"]);
+    setVariationStocks({});
     setIsFeatured(true);
     setIsBestSeller(false);
     setIsNewArrival(true);

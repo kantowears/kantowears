@@ -23,7 +23,7 @@ export function CategoriesManager({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [image, setImage] = useState("/images/product-trench.jpg");
+  const [image, setImage] = useState("");
   const [displayOrder, setDisplayOrder] = useState(initialCategories.length + 1);
   const [showOnHomepage, setShowOnHomepage] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,7 +33,7 @@ export function CategoriesManager({
     setEditingId(null);
     setName("");
     setDescription("");
-    setImage("/images/product-trench.jpg");
+    setImage("");
     setDisplayOrder(categories.length + 1);
     setShowOnHomepage(true);
   };

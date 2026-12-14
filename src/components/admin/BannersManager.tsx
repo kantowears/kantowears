@@ -26,7 +26,7 @@ export function BannersManager({
   const [subtitle, setSubtitle] = useState("");
   const [ctaLabel, setCtaLabel] = useState("SHOP NOW");
   const [destinationUrl, setDestinationUrl] = useState("/shop");
-  const [imageUrl, setImageUrl] = useState("/images/hero-monolith.jpg");
+  const [imageUrl, setImageUrl] = useState("");
   const [placement, setPlacement] = useState<"HERO" | "MID_PAGE">("HERO");
   const [displayOrder, setDisplayOrder] = useState(initialBanners.length + 1);
   const [saving, setSaving] = useState(false);
@@ -37,7 +37,7 @@ export function BannersManager({
     setSubtitle("");
     setCtaLabel("SHOP NOW");
     setDestinationUrl("/shop");
-    setImageUrl("/images/hero-monolith.jpg");
+    setImageUrl("");
     setPlacement("HERO");
     setDisplayOrder(banners.length + 1);
   };
