@@ -34,57 +34,94 @@ export async function POST(request: NextRequest) {
 
     let adminSessionPayload: AdminSessionPayload | null = null;
 
-    // 1. Check local/Prisma AdminUser record
-    const admin = await prisma.adminUser.findUnique({ where: { email } });
-    if (admin) {
-      if (!admin.isActive) {
-        return NextResponse.json(
-          { error: "This account has been deactivated. Contact an administrator." },
-          { status: 403 }
-        );
-      }
-      if (await verifyPassword(password, admin.passwordHash)) {
-        const role = normalizeRole(admin.role);
-        adminSessionPayload = {
-          id: admin.id,
-          email: admin.email,
-          name: admin.name,
-          role,
-          permissions: isAdminRole(role)
-            ? ALL_PERMISSIONS
-            : parsePermissions(admin.permissions),
-        };
-        await prisma.adminUser.update({
-          where: { id: admin.id },
-          data: { lastLoginAt: new Date() },
-        });
+    // 1. Primary: Authenticate via Supabase Auth
+    const supabase = getSupabaseAnon();
+    if (supabase) {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (!error && data.user) {
+        const rawRole =
+          (data.user.app_metadata?.role as string) ||
+          (data.user.user_metadata?.role as string) ||
+          "ADMIN";
+        let role = normalizeRole(rawRole);
+        let permissions = isAdminRole(role)
+          ? ALL_PERMISSIONS
+          : parsePermissions(
+              (data.user.app_metadata?.permissions as string[] | undefined) ||
+                (data.user.user_metadata?.permissions as string[] | undefined)
+            );
+        let name =
+          (data.user.user_metadata?.name as string) || "Kanto Administrator";
+        let id = data.user.id;
+
+        // Check AdminUser metadata if present (e.g. for staff permissions / active status)
+        try {
+          const dbUser = await prisma.adminUser.findUnique({ where: { email } });
+          if (dbUser) {
+            if (!dbUser.isActive) {
+              return NextResponse.json(
+                {
+                  error:
+                    "This account has been deactivated. Contact an administrator.",
+                },
+                { status: 403 }
+              );
+            }
+            id = dbUser.id;
+            name = dbUser.name;
+            role = normalizeRole(dbUser.role);
+            permissions = isAdminRole(role)
+              ? ALL_PERMISSIONS
+              : parsePermissions(dbUser.permissions);
+            await prisma.adminUser.update({
+              where: { id: dbUser.id },
+              data: { lastLoginAt: new Date() },
+            });
+          }
+        } catch {
+          // Continue with Supabase Auth payload if DB lookup fails
+        }
+
+        adminSessionPayload = { id, email: data.user.email || email, name, role, permissions };
       }
     }
 
-    // 2. If configured, also allow Supabase Auth admin login for authorized admin emails
+    // 2. Fallback: Check AdminUser table directly
     if (!adminSessionPayload) {
-      const supabase = getSupabaseAnon();
-      if (supabase) {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (!error && data.user) {
-          const rawRole =
-            (data.user.app_metadata?.role as string) ||
-            (data.user.user_metadata?.role as string) ||
-            "ADMIN";
-          const role = normalizeRole(rawRole);
-          adminSessionPayload = {
-            id: data.user.id,
-            email: data.user.email || email,
-            name:
-              (data.user.user_metadata?.name as string) ||
-              "Kanto Administrator",
-            role,
-            permissions: ALL_PERMISSIONS,
-          };
+      try {
+        const admin = await prisma.adminUser.findUnique({ where: { email } });
+        if (admin) {
+          if (!admin.isActive) {
+            return NextResponse.json(
+              {
+                error:
+                  "This account has been deactivated. Contact an administrator.",
+              },
+              { status: 403 }
+            );
+          }
+          if (await verifyPassword(password, admin.passwordHash)) {
+            const role = normalizeRole(admin.role);
+            adminSessionPayload = {
+              id: admin.id,
+              email: admin.email,
+              name: admin.name,
+              role,
+              permissions: isAdminRole(role)
+                ? ALL_PERMISSIONS
+                : parsePermissions(admin.permissions),
+            };
+            await prisma.adminUser.update({
+              where: { id: admin.id },
+              data: { lastLoginAt: new Date() },
+            });
+          }
         }
+      } catch {
+        // Ignore DB fallback error
       }
     }
 

@@ -9,6 +9,7 @@ import {
   sanitizeStaffPermissions,
 } from "@/lib/rbac";
 import { logAdminActivity } from "@/lib/activity";
+import { getSupabaseAdmin } from "@/lib/supabase";
 
 export async function GET() {
   const { error } = await requireAdminApi({ adminOnly: true });
@@ -83,6 +84,19 @@ export async function POST(request: NextRequest) {
         : sanitizeStaffPermissions(body.permissions);
 
     const passwordHash = await hashPassword(password);
+
+    // Sync to Supabase Auth if configured
+    const supabaseAdmin = getSupabaseAdmin();
+    if (supabaseAdmin) {
+      await supabaseAdmin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        app_metadata: { role, permissions },
+        user_metadata: { name, role },
+      });
+    }
+
     const created = await prisma.adminUser.create({
       data: {
         name,
