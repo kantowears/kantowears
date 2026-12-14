@@ -3,6 +3,7 @@ import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SearchModal } from "@/components/SearchModal";
 import { getStoreConfig } from "@/lib/store-data";
+import { BUSINESS_INFO } from "@/lib/business-info";
 
 export const dynamic = "force-dynamic";
 
@@ -12,32 +13,49 @@ export default async function ContactPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
       <Navbar />
-      <main className="flex-1 mx-auto w-full max-w-[960px] px-4 sm:px-8 py-16">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 mx-auto w-full max-w-[960px] px-4 sm:px-8 py-16 focus:outline-none"
+      >
         <div className="border-b border-[#E5E5E7] pb-8">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 bg-[#D90429]" />
+            <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
               CLIENT CONCIERGE
             </span>
           </div>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-[-0.02em]">
-            Contact KANTO
+            Contact {BUSINESS_INFO.tradingName}
           </h1>
         </div>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="border border-[#E5E5E7] p-8 space-y-4">
             <h2 className="font-display text-xl font-bold uppercase">
-              Direct Concierge
+              Business &amp; Concierge Details
             </h2>
             <p className="text-xs text-[#52525B] leading-relaxed">
-              For order inquiries, sizing guidance, or private styling
-              appointments, reach our team directly.
+              For order inquiries, sizing guidance, returns, or privacy
+              requests, contact our team directly.
             </p>
-            <div className="pt-2 space-y-2 font-mono text-xs">
+            <div className="pt-2 space-y-2.5 font-mono text-xs text-[#0B0B0C]">
+              <p>
+                <span className="text-[#52525B]">BUSINESS: </span>
+                {BUSINESS_INFO.legalName}
+              </p>
+              <p>
+                <span className="text-[#52525B]">ADDRESS: </span>
+                {BUSINESS_INFO.address}
+              </p>
               <p>
                 <span className="text-[#52525B]">EMAIL: </span>
-                {config.supportEmail}
+                <a
+                  href={`mailto:${config.supportEmail}`}
+                  className="underline hover:text-[#D90429]"
+                >
+                  {config.supportEmail}
+                </a>
               </p>
               <p>
                 <span className="text-[#52525B]">PHONE: </span>
@@ -50,12 +68,11 @@ export default async function ContactPage() {
             <h2 className="font-display text-xl font-bold uppercase">
               Studio Hours
             </h2>
-            <p className="font-mono text-xs text-[#A1A1AA]">
-              MONDAY – FRIDAY: 09:00 – 18:00 WAT
-            </p>
-            <p className="font-mono text-xs text-[#A1A1AA]">
-              SATURDAY: 10:00 – 16:00 WAT
-            </p>
+            {BUSINESS_INFO.hours.map((line) => (
+              <p key={line} className="font-mono text-xs text-[#D4D4D8]">
+                {line}
+              </p>
+            ))}
           </div>
         </div>
       </main>

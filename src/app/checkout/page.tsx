@@ -27,6 +27,7 @@ export default function CheckoutPage() {
   const [stateValue, setStateValue] = useState("Lagos");
   const [city, setCity] = useState("");
   const [deliveryNotes, setDeliveryNotes] = useState("");
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +67,12 @@ export default function CheckoutPage() {
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
+    if (!acceptedPolicies) {
+      setError(
+        "Please confirm that you accept our Terms of Service, Privacy Policy, and Refund Policy."
+      );
+      return;
+    }
 
     setSubmitting(true);
     setError(null);
@@ -113,10 +120,14 @@ export default function CheckoutPage() {
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
       <Navbar />
 
-      <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-12 lg:py-16">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-12 lg:py-16 focus:outline-none"
+      >
         <div className="border-b border-[#E5E5E7] pb-6">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 bg-[#D90429]" />
+            <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
               GUEST CHECKOUT // KANTO LUXURY WEARS
             </span>
@@ -125,7 +136,7 @@ export default function CheckoutPage() {
             Checkout
           </h1>
           <p className="mt-1 text-xs text-[#52525B]">
-            No account registration required. Review your items and place your order.
+            No account registration required. We only collect details needed to confirm and deliver your order.
           </p>
         </div>
 
@@ -317,6 +328,44 @@ export default function CheckoutPage() {
                   </span>
                 </div>
               </div>
+
+              <p className="mt-3 text-[11px] text-[#52525B]">
+                All prices include applicable taxes. No hidden checkout fees.
+              </p>
+
+              <label className="mt-5 flex items-start gap-2.5 text-xs text-[#27272A] cursor-pointer">
+                <input
+                  type="checkbox"
+                  required
+                  checked={acceptedPolicies}
+                  onChange={(e) => setAcceptedPolicies(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#D90429]"
+                />
+                <span>
+                  I agree to the{" "}
+                  <Link
+                    href="/terms-of-service"
+                    className="underline text-[#0B0B0C] hover:text-[#D90429]"
+                  >
+                    Terms of Service
+                  </Link>
+                  ,{" "}
+                  <Link
+                    href="/privacy-policy"
+                    className="underline text-[#0B0B0C] hover:text-[#D90429]"
+                  >
+                    Privacy Policy
+                  </Link>
+                  , and{" "}
+                  <Link
+                    href="/refund-policy"
+                    className="underline text-[#0B0B0C] hover:text-[#D90429]"
+                  >
+                    Refund Policy
+                  </Link>
+                  .
+                </span>
+              </label>
 
               <button
                 type="submit"

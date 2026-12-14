@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 
@@ -22,6 +22,18 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
     removeItem,
     clearCart,
   } = useCart();
+
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    closeBtnRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeCart();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, closeCart]);
 
   if (!isOpen) return null;
 
@@ -52,6 +64,7 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
             </h2>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={closeCart}
             className="text-xs font-mono uppercase tracking-[0.16em] text-[#52525B] hover:text-[#D90429] transition-colors"
@@ -108,7 +121,7 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
                   >
                     <img
                       src={product.image}
-                      alt={product.name}
+                      alt={`${product.name} — ${product.colorway}`}
                       className="h-full w-full object-cover object-top"
                     />
                   </Link>
@@ -187,7 +200,7 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
               </span>
             </div>
             <p className="mt-1 text-[11px] text-[#52525B]">
-              Taxes and duties calculated at checkout.
+              Delivery fee calculated at checkout. All prices include applicable taxes; no hidden fees.
             </p>
             <div className="mt-4 flex flex-col gap-2">
               {onCheckout ? (

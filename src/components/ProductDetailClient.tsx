@@ -52,7 +52,11 @@ export function ProductDetailClient({
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
       <Navbar categories={categories} />
 
-      <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-10 lg:py-16">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-10 lg:py-16 focus:outline-none"
+      >
         {/* Breadcrumb */}
         <nav
           className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#52525B]"
@@ -78,7 +82,7 @@ export function ProductDetailClient({
             <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6] border border-[#E5E5E7]">
               <img
                 src={activeImage}
-                alt={product.name}
+                alt={`${product.name} — ${product.colorway}`}
                 className="h-full w-full object-cover object-top"
               />
               {product.badge && (
@@ -179,7 +183,7 @@ export function ProductDetailClient({
                         }}
                         className={`h-12 border font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
                           disabled
-                            ? "border-[#E5E5E7] bg-[#F5F5F6] text-[#A1A1AA] line-through cursor-not-allowed"
+                            ? "border-[#E5E5E7] bg-[#F5F5F6] text-[#52525B] line-through cursor-not-allowed"
                             : active
                             ? "border-[#0B0B0C] bg-[#0B0B0C] text-white"
                             : "border-[#E5E5E7] bg-white text-[#0B0B0C] hover:border-[#0B0B0C]"
@@ -231,7 +235,7 @@ export function ProductDetailClient({
                 onClick={handleAdd}
                 className={`mt-6 w-full py-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors ease-kanto ${
                   isOutOfStock
-                    ? "bg-[#A1A1AA] cursor-not-allowed"
+                    ? "bg-[#52525B] cursor-not-allowed"
                     : "bg-[#0B0B0C] hover:bg-[#D90429]"
                 }`}
               >

@@ -91,8 +91,8 @@ export function PwaManager() {
     <div className="fixed bottom-4 right-4 z-50 max-w-xs border border-[#0B0B0C] bg-[#0B0B0C] text-white p-4 shadow-none">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 bg-[#D90429]" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#A1A1AA]">
+          <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#D4D4D8]">
             KANTO APP
           </span>
         </div>
@@ -100,13 +100,13 @@ export function PwaManager() {
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss install prompt"
-          className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A1A1AA] hover:text-white"
+          className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D4D4D8] hover:text-white"
         >
           [×]
         </button>
       </div>
       <p className="mt-2 text-xs text-white leading-relaxed">
-        Install Kanto Wears for instant drop access and offline browsing.
+        Install Kanto Wears for quick access and offline browsing.
       </p>
       <button
         type="button"

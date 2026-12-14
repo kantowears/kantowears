@@ -16,10 +16,12 @@ export default function AuthPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedPolicy, setAcceptedPolicy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "signup" && !acceptedPolicy) return;
     setSubmitted(true);
   };
 
@@ -27,7 +29,11 @@ export default function AuthPage() {
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
       <Navbar />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-16 bg-[#F5F5F6]">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 flex items-center justify-center px-4 py-16 bg-[#F5F5F6] focus:outline-none"
+      >
         <div className="w-full max-w-md border border-[#0B0B0C] bg-white p-8 sm:p-10">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 bg-[#D90429]" />
@@ -120,6 +126,35 @@ export default function AuthPage() {
                   className="mt-1.5 w-full border border-[#E5E5E7] px-3.5 py-3 text-sm focus:border-[#0B0B0C] focus:outline-none"
                 />
               </div>
+
+              {mode === "signup" && (
+                <label className="flex items-start gap-2.5 text-xs text-[#27272A] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={acceptedPolicy}
+                    onChange={(e) => setAcceptedPolicy(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#D90429]"
+                  />
+                  <span>
+                    I agree to the{" "}
+                    <Link
+                      href="/terms-of-service"
+                      className="underline text-[#0B0B0C] hover:text-[#D90429]"
+                    >
+                      Terms of Service
+                    </Link>{" "}
+                    and{" "}
+                    <Link
+                      href="/privacy-policy"
+                      className="underline text-[#0B0B0C] hover:text-[#D90429]"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
+              )}
 
               <button
                 type="submit"

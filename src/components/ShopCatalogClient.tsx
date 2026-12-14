@@ -95,7 +95,11 @@ export function ShopCatalogClient({
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
       <Navbar categories={categories} />
 
-      <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-12 lg:py-16">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-12 lg:py-16 focus:outline-none"
+      >
         {/* Header */}
         <div className="border-b border-[#E5E5E7] pb-8">
           <div className="flex items-center gap-2">

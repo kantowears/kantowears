@@ -7,6 +7,7 @@ import {
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { PwaManager } from "@/components/PwaManager";
+import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -64,7 +65,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${cormorant.variable} ${jakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#0B0B0C] selection:bg-[#D90429] selection:text-white">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-[#0B0B0C] focus:px-4 focus:py-2.5 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.14em] focus:text-white"
+        >
+          Skip to main content
+        </a>
         <CartProvider>{children}</CartProvider>
+        <CookieConsentBanner />
         <PwaManager />
       </body>
     </html>

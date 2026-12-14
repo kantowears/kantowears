@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 
@@ -11,6 +11,15 @@ interface NavbarProps {
 export function Navbar({ categories }: NavbarProps) {
   const { totalItems, openCart, openSearch } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   const navCategories =
     categories && categories.length > 0
@@ -33,6 +42,7 @@ export function Navbar({ categories }: NavbarProps) {
             className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#0B0B0C] hover:text-[#D90429] transition-colors lg:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
             <span className="flex flex-col gap-1">
               <span className="block h-[1.5px] w-4 bg-current" />
@@ -114,7 +124,10 @@ export function Navbar({ categories }: NavbarProps) {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="border-t border-[#E5E5E7] bg-white px-4 py-5 lg:hidden">
+        <div
+          id="mobile-navigation"
+          className="border-t border-[#E5E5E7] bg-white px-4 py-5 lg:hidden"
+        >
           <nav className="flex flex-col gap-3.5 text-xs font-mono uppercase tracking-[0.16em]">
             <Link
               href="/"

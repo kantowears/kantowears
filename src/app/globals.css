@@ -85,3 +85,9 @@ body {
   transform: scaleX(1);
   transform-origin: left;
 }
+
+/* Keyboard navigation focus indicator */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--kanto-crimson);
+  outline-offset: 2px;
+}

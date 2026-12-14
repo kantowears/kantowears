@@ -34,18 +34,18 @@ export function LookbookSection() {
           {/* Right: Editorial Manifesto + Shop the Look */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#D90429]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FF4D6D]">
                 THE ARCHIVE MANIFESTO
               </span>
               <h2 className="mt-3 font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-[-0.02em] leading-[0.98]">
                 Cut in Red, Black & White.
               </h2>
               <div className="mt-5 h-[2px] w-16 bg-[#D90429]" />
-              <p className="mt-5 text-sm sm:text-base leading-relaxed text-[#A1A1AA]">
+              <p className="mt-5 text-sm sm:text-base leading-relaxed text-[#D4D4D8]">
                 Kanto Wears strips away seasonal noise. Every garment in Drop 04
                 is engineered around stark architectural contrast—heavyweight
-                poplin, weather-sealed gabardine, and signal crimson accents
-                built to command attention without excess.
+                poplin, structured gabardine, and signal crimson accents
+                built for clean everyday wear.
               </p>
             </div>
 
@@ -64,14 +64,14 @@ export function LookbookSection() {
                     <div className="flex items-center gap-3">
                       <img
                         src={item.image}
-                        alt={item.name}
+                        alt={`${item.name} — ${item.colorway}`}
                         className="h-11 w-9 object-cover object-top bg-[#F5F5F6]"
                       />
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-white group-hover:text-[#D90429] transition-colors">
+                        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-white group-hover:text-[#FF4D6D] transition-colors">
                           {item.name}
                         </p>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A1A1AA]">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D4D4D8]">
                           {item.sku}
                         </p>
                       </div>

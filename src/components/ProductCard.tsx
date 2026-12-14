@@ -46,7 +46,7 @@ export function ProductCard({ product }: ProductCardProps) {
         >
           <img
             src={product.image}
-            alt={product.name}
+            alt={`${product.name} — ${product.colorway}`}
             className={`h-full w-full object-cover object-top transition-transform duration-500 ease-kanto group-hover:scale-[1.03] ${
               isOutOfStock ? "opacity-60 grayscale" : ""
             }`}
@@ -67,9 +67,9 @@ export function ProductCard({ product }: ProductCardProps) {
           {product.sku}
         </span>
 
-        {/* Hover Quick-Size Bar */}
+        {/* Hover & Keyboard-Focus Quick-Size Bar */}
         {!isOutOfStock && (
-          <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-kanto bg-white/95 backdrop-blur-sm border-t border-[#0B0B0C] px-3 py-2.5">
+          <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-300 ease-kanto bg-white/95 backdrop-blur-sm border-t border-[#0B0B0C] px-3 py-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B]">
                 {addedSize ? `Added ${addedSize}` : "Quick Add"}
@@ -87,7 +87,7 @@ export function ProductCard({ product }: ProductCardProps) {
                       title={disabled ? `${size} Out of Stock` : `Add ${size}`}
                       className={`h-7 min-w-7 px-1.5 border font-mono text-[11px] font-medium transition-colors ${
                         disabled
-                          ? "border-[#E5E5E7] bg-[#F5F5F6] text-[#A1A1AA] line-through cursor-not-allowed"
+                          ? "border-[#E5E5E7] bg-[#F5F5F6] text-[#52525B] line-through cursor-not-allowed"
                           : "border-[#E5E5E7] bg-white text-[#0B0B0C] hover:border-[#D90429] hover:bg-[#D90429] hover:text-white"
                       }`}
                     >
@@ -113,7 +113,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#52525B]">
             {product.colorway} ·{" "}
             <span className={isOutOfStock ? "text-[#D90429]" : ""}>
-              {isOutOfStock ? "Out of Stock" : totalStock <= 5 ? `Only ${totalStock} Left` : "In Stock"}
+              {isOutOfStock ? "Out of Stock" : `${totalStock} in Stock`}
             </span>
           </p>
         </div>

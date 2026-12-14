@@ -59,7 +59,7 @@ export function StorefrontClient({
       {/* 1. Header & Navigation */}
       <Navbar categories={categories} />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* 2. Main Editorial Hero */}
         <HeroSection banners={heroBanners} />
         <DropTicker />
@@ -100,10 +100,10 @@ export function StorefrontClient({
                   >
                     <img
                       src={cat.image || "/images/shirts/botanical-tapestry.jpg"}
-                      alt={cat.name}
+                      alt={`${cat.name} category collection`}
                       className="h-full w-full object-cover object-center transition-transform duration-500 ease-kanto group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/85 via-[#0B0B0C]/15 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/90 via-[#0B0B0C]/20 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                       <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#D90429] bg-white px-2 py-0.5">
                         {cat.productCount} PIECES
@@ -111,7 +111,7 @@ export function StorefrontClient({
                       <h3 className="mt-2 font-display text-2xl font-bold tracking-tight">
                         {cat.name}
                       </h3>
-                      <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-white/80 group-hover:text-white">
+                      <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-white">
                         Explore →
                       </p>
                     </div>
@@ -323,8 +323,8 @@ export function StorefrontClient({
               </div>
               <div className="lg:col-span-5 flex flex-col justify-center p-8 sm:p-12 lg:p-16">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#D90429]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
+                  <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
+                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4D4D8]">
                     CAMPAIGN SPOTLIGHT
                   </span>
                 </div>
@@ -332,7 +332,7 @@ export function StorefrontClient({
                   {midBanner.title}
                 </h2>
                 {midBanner.subtitle && (
-                  <p className="mt-4 text-sm leading-relaxed text-[#A1A1AA]">
+                  <p className="mt-4 text-sm leading-relaxed text-[#D4D4D8]">
                     {midBanner.subtitle}
                   </p>
                 )}

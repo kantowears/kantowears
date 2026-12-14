@@ -54,9 +54,9 @@ export const PRODUCTS: Product[] = [
     description:
       "Minimalist camp-collar short-sleeve shirt in deep forest green cotton-twill, finished with delicate crimson-and-gold botanical chest embroidery.",
     details: [
-      "100% breathable combed cotton twill",
+      "Combed cotton twill",
       "Relaxed Cuban camp collar with tonal buttons",
-      "Artisanal crimson poppy chest embroidery",
+      "Crimson poppy chest embroidery",
       "Straight hem with side vents",
     ],
   },
@@ -78,7 +78,7 @@ export const PRODUCTS: Product[] = [
     description:
       "Richly patterned vintage tapestry-print shirt blending emerald foliage with warm terracotta panels. Cut for a relaxed, effortless drape.",
     details: [
-      "100% soft-washed vintage viscose",
+      "Soft-washed vintage viscose",
       "All-over botanical tapestry print",
       "Cuffed short sleeves & contrast pearl buttons",
       "Relaxed boxy vintage silhouette",

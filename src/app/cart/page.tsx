@@ -37,7 +37,11 @@ export default function CartPage() {
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
       <Navbar />
 
-      <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-12 lg:py-16">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-12 lg:py-16 focus:outline-none"
+      >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E5E7] pb-6">
           <div>
             <div className="flex items-center gap-2">
@@ -87,7 +91,7 @@ export default function CartPage() {
                   >
                     <img
                       src={product.image}
-                      alt={product.name}
+                      alt={`${product.name} — ${product.colorway}`}
                       className="h-full w-full object-cover object-top"
                     />
                   </Link>
@@ -116,6 +120,7 @@ export default function CartPage() {
                           onClick={() =>
                             updateQuantity(product.id, size, quantity - 1)
                           }
+                          aria-label={`Decrease quantity of ${product.name}`}
                           className="h-9 w-9 font-mono text-sm hover:bg-[#F5F5F6]"
                         >
                           −
@@ -128,6 +133,7 @@ export default function CartPage() {
                           onClick={() =>
                             updateQuantity(product.id, size, quantity + 1)
                           }
+                          aria-label={`Increase quantity of ${product.name}`}
                           className="h-9 w-9 font-mono text-sm hover:bg-[#F5F5F6]"
                         >
                           +
@@ -180,6 +186,10 @@ export default function CartPage() {
                   </span>
                 </div>
               </div>
+
+              <p className="mt-4 text-[11px] text-[#52525B]">
+                All prices include applicable taxes. No hidden fees.
+              </p>
 
               <Link
                 href="/checkout"

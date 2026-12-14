@@ -70,7 +70,11 @@ export default function TrackOrderPage() {
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
       <Navbar />
 
-      <main className="flex-1 mx-auto w-full max-w-[820px] px-4 sm:px-8 py-14">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 mx-auto w-full max-w-[820px] px-4 sm:px-8 py-14 focus:outline-none"
+      >
         <div className="border-b border-[#E5E5E7] pb-6">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 bg-[#D90429]" />
@@ -170,7 +174,7 @@ export default function TrackOrderPage() {
                       {h.status.replace(/_/g, " ")}
                     </p>
                     {h.note && <p className="text-[#52525B]">{h.note}</p>}
-                    <p className="font-mono text-[10px] text-[#71717A]">
+                    <p className="font-mono text-[10px] text-[#52525B]">
                       {new Date(h.createdAt).toLocaleString()}
                     </p>
                   </div>

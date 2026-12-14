@@ -137,7 +137,7 @@ export function HeroSection({ banners }: HeroSectionProps) {
               />
               <div className="absolute left-4 bottom-4 bg-white/95 border border-[#0B0B0C] px-3.5 py-2">
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0B0B0C]">
-                  AUTHENTIC TEXTURE // NO RECOLOR
+                  STUDIO PHOTOGRAPHY // NATURAL LIGHT
                 </span>
               </div>
             </div>
