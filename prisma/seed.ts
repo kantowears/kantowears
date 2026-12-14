@@ -7,15 +7,21 @@ async function main() {
   console.log("Seeding KANTO LUXURY WEARS database...");
 
   // 1. Admin User
-  const adminPasswordHash = await bcrypt.hash("KantoAdmin2026!", 12);
+  const adminPassword = process.env.ADMIN_SEED_PASSWORD || "KantoAdmin2026!";
+  const adminPasswordHash = await bcrypt.hash(adminPassword, 12);
   await prisma.adminUser.upsert({
-    where: { email: "admin@kantowears.com" },
-    update: { name: "Kanto Creative Director", role: "SUPER_ADMIN" },
+    where: { email: "kantowears@gmail.com" },
+    update: {
+      name: "Kanto Creative Director",
+      role: "ADMIN",
+      isActive: true,
+    },
     create: {
-      email: "admin@kantowears.com",
+      email: "kantowears@gmail.com",
       name: "Kanto Creative Director",
       passwordHash: adminPasswordHash,
-      role: "SUPER_ADMIN",
+      role: "ADMIN",
+      isActive: true,
     },
   });
 
@@ -37,7 +43,7 @@ async function main() {
         { state: "Abuja", fee: 15 },
         { state: "Rivers", fee: 18 },
       ]),
-      lowStockDefaultThreshold: 5,
+      lowStockDefaultThreshold: 10,
     },
   });
 
