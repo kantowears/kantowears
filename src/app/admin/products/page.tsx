@@ -1,21 +1,34 @@
-import { redirect } from "next/navigation";
-import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ProductsManager } from "@/components/admin/ProductsManager";
+import { AccessDenied } from "@/components/admin/AccessDenied";
+import { canAccessPage, requireAdminPage } from "@/lib/admin-page";
+import { hasPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage() {
-  const admin = await getAdminSession();
-  if (!admin) redirect("/admin/login");
+  const admin = await requireAdminPage();
+
+  if (!canAccessPage(admin, { permission: "view_products" })) {
+    return (
+      <AdminShell
+        adminName={admin.name}
+        adminEmail={admin.email}
+        adminRole={admin.role}
+        adminPermissions={admin.permissions}
+      >
+        <AccessDenied />
+      </AdminShell>
+    );
+  }
 
   const [products, categories] = await Promise.all([
     prisma.product.findMany({
       include: {
         category: { select: { id: true, name: true } },
         images: { orderBy: { displayOrder: "asc" } },
-        variations: { orderBy: { size: "asc" } },
+        variations: { orderBy: [{ color: "asc" }, { size: "asc" }] },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -25,9 +38,20 @@ export default async function AdminProductsPage() {
     }),
   ]);
 
+  const canManage = hasPermission(admin, "manage_products");
+
   return (
-    <AdminShell adminName={admin.name} adminEmail={admin.email}>
-      <ProductsManager initialProducts={products} categories={categories} />
+    <AdminShell
+      adminName={admin.name}
+      adminEmail={admin.email}
+      adminRole={admin.role}
+      adminPermissions={admin.permissions}
+    >
+      <ProductsManager
+        initialProducts={products}
+        categories={categories}
+        canManage={canManage}
+      />
     </AdminShell>
   );
 }

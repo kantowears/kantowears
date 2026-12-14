@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminApi } from "@/lib/admin-api";
 
 export async function GET() {
-  const { error } = await requireAdminApi();
+  const { error } = await requireAdminApi({ permission: "manage_orders" });
   if (error) return error;
 
   const orders = await prisma.order.findMany({

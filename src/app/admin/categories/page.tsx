@@ -1,14 +1,26 @@
-import { redirect } from "next/navigation";
-import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CategoriesManager } from "@/components/admin/CategoriesManager";
+import { AccessDenied } from "@/components/admin/AccessDenied";
+import { canAccessPage, requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminCategoriesPage() {
-  const admin = await getAdminSession();
-  if (!admin) redirect("/admin/login");
+  const admin = await requireAdminPage();
+
+  if (!canAccessPage(admin, { permission: "manage_categories" })) {
+    return (
+      <AdminShell
+        adminName={admin.name}
+        adminEmail={admin.email}
+        adminRole={admin.role}
+        adminPermissions={admin.permissions}
+      >
+        <AccessDenied />
+      </AdminShell>
+    );
+  }
 
   const categories = await prisma.category.findMany({
     orderBy: { displayOrder: "asc" },
@@ -16,7 +28,12 @@ export default async function AdminCategoriesPage() {
   });
 
   return (
-    <AdminShell adminName={admin.name} adminEmail={admin.email}>
+    <AdminShell
+      adminName={admin.name}
+      adminEmail={admin.email}
+      adminRole={admin.role}
+      adminPermissions={admin.permissions}
+    >
       <CategoriesManager initialCategories={categories} />
     </AdminShell>
   );

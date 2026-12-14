@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Activity,
   BarChart3,
   Boxes,
   CreditCard,
@@ -14,36 +15,66 @@ import {
   Menu,
   Package,
   Settings,
+  ShieldCheck,
   ShoppingBag,
   Users,
   X,
 } from "lucide-react";
+import {
+  AdminPermission,
+  hasPermission,
+  isAdminRole,
+  normalizeRole,
+} from "@/lib/rbac";
 
-const NAV_ITEMS = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/products", label: "Products", icon: Package },
-  { href: "/admin/categories", label: "Categories", icon: FolderTree },
-  { href: "/admin/inventory", label: "Inventory", icon: Boxes },
-  { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
-  { href: "/admin/payments", label: "Payments", icon: CreditCard },
-  { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/banners", label: "Banners", icon: ImageIcon },
-  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  permission?: AdminPermission;
+  adminOnly?: boolean;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/admin", label: "Overview", icon: LayoutDashboard, permission: "view_dashboard" },
+  { href: "/admin/products", label: "Products", icon: Package, permission: "view_products" },
+  { href: "/admin/categories", label: "Categories", icon: FolderTree, permission: "manage_categories" },
+  { href: "/admin/inventory", label: "Inventory", icon: Boxes, permission: "manage_inventory" },
+  { href: "/admin/orders", label: "Orders", icon: ShoppingBag, permission: "manage_orders" },
+  { href: "/admin/payments", label: "Payments", icon: CreditCard, permission: "manage_orders" },
+  { href: "/admin/customers", label: "Customers", icon: Users, permission: "view_customers" },
+  { href: "/admin/banners", label: "Banners", icon: ImageIcon, permission: "manage_banners" },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3, permission: "view_analytics" },
+  { href: "/admin/staff", label: "Staff & Access", icon: ShieldCheck, adminOnly: true },
+  { href: "/admin/activity", label: "Activity Logs", icon: Activity, adminOnly: true },
+  { href: "/admin/settings", label: "Settings", icon: Settings, adminOnly: true },
 ];
 
 export function AdminShell({
   adminName,
   adminEmail,
+  adminRole = "ADMIN",
+  adminPermissions,
   children,
 }: {
   adminName: string;
   adminEmail: string;
+  adminRole?: string;
+  adminPermissions?: AdminPermission[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const normalizedRole = normalizeRole(adminRole);
+  const userCtx = { role: normalizedRole, permissions: adminPermissions };
+
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if (item.adminOnly) return isAdminRole(normalizedRole);
+    if (item.permission) return hasPermission(userCtx, item.permission);
+    return true;
+  });
 
   const handleLogout = async () => {
     await fetch("/api/admin/auth/logout", { method: "POST" });
@@ -67,13 +98,13 @@ export function AdminShell({
               className="h-6 w-auto"
             />
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D90429] border border-[#27272A] px-1.5 py-0.5">
-              ADMIN
+              {normalizedRole}
             </span>
           </Link>
         </div>
 
         <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const active =
               item.href === "/admin"
                 ? pathname === "/admin"
@@ -98,8 +129,13 @@ export function AdminShell({
 
         <div className="border-t border-[#27272A] p-4 space-y-3">
           <div className="text-xs">
-            <p className="font-semibold truncate">{adminName}</p>
-            <p className="font-mono text-[10px] text-[#71717A] truncate">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-semibold truncate">{adminName}</p>
+              <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 border border-[#27272A] text-[#A1A1AA]">
+                {normalizedRole}
+              </span>
+            </div>
+            <p className="font-mono text-[10px] text-[#71717A] truncate mt-0.5">
               {adminEmail}
             </p>
           </div>
@@ -138,7 +174,7 @@ export function AdminShell({
               className="h-6 w-auto"
             />
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D90429] border border-[#27272A] px-1.5 py-0.5">
-              ADMIN
+              {normalizedRole}
             </span>
           </Link>
           <button
@@ -152,8 +188,9 @@ export function AdminShell({
         </header>
 
         {mobileOpen && (
-          <div className="lg:hidden bg-[#0B0B0C] text-white border-b border-[#27272A] px-4 py-4 space-y-1">
-            {NAV_ITEMS.map((item) => {
+          <div className="lg:hidden bg-[#0B0B0C] text-white border-b border-[#27272A] px-3 py-3 space-y-1">
+            {visibleNavItems.map((item) => {
+              const Icon = item.icon;
               const active =
                 item.href === "/admin"
                   ? pathname === "/admin"
@@ -163,25 +200,27 @@ export function AdminShell({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`block px-3 py-2 font-mono text-xs uppercase tracking-[0.12em] ${
+                  className={`flex items-center gap-3 px-3 py-2 font-mono text-xs uppercase ${
                     active ? "bg-[#D90429] text-white" : "text-[#A1A1AA]"
                   }`}
                 >
-                  {item.label}
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-2 w-full text-left px-3 py-2 font-mono text-xs uppercase text-[#D90429]"
+              className="w-full flex items-center gap-3 px-3 py-2 font-mono text-xs uppercase text-[#D90429]"
             >
-              Logout
+              <LogOut className="h-4 w-4" />
+              <span>Logout</span>
             </button>
           </div>
         )}
 
-        <main className="flex-1 p-5 sm:p-8 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>

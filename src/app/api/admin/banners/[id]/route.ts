@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdminApi } from "@/lib/admin-api";
+import { requireAdminApi, revalidateStorefront } from "@/lib/admin-api";
+import { logAdminActivity } from "@/lib/activity";
 
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { error } = await requireAdminApi();
+  const { admin, error } = await requireAdminApi({
+    permission: "manage_banners",
+  });
   if (error) return error;
 
   const { id } = await context.params;
@@ -36,9 +39,23 @@ export async function PATCH(
         isActive: body.isActive,
       },
     });
+
+    await logAdminActivity({
+      admin,
+      action: "BANNER_UPDATED",
+      entityType: "BANNER",
+      entityId: banner.id,
+      details: `Updated banner "${banner.title}"`,
+    });
+
+    revalidateStorefront();
+
     return NextResponse.json({ banner });
   } catch {
-    return NextResponse.json({ error: "Failed to update banner" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Failed to update banner" },
+      { status: 400 }
+    );
   }
 }
 
@@ -46,14 +63,27 @@ export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { error } = await requireAdminApi();
+  const { admin, error } = await requireAdminApi({
+    permission: "manage_banners",
+  });
   if (error) return error;
 
   const { id } = await context.params;
   try {
-    await prisma.promotionalBanner.delete({ where: { id } });
+    const deleted = await prisma.promotionalBanner.delete({ where: { id } });
+    await logAdminActivity({
+      admin,
+      action: "BANNER_DELETED",
+      entityType: "BANNER",
+      entityId: deleted.id,
+      details: `Deleted banner "${deleted.title}"`,
+    });
+    revalidateStorefront();
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ error: "Failed to delete banner" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Failed to delete banner" },
+      { status: 400 }
+    );
   }
 }

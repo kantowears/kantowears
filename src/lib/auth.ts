@@ -1,6 +1,14 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import { prisma } from "@/lib/prisma";
+import {
+  ALL_PERMISSIONS,
+  AdminPermission,
+  isAdminRole,
+  normalizeRole,
+  parsePermissions,
+} from "@/lib/rbac";
 
 export const ADMIN_COOKIE_NAME = "kanto_admin_session";
 
@@ -16,6 +24,7 @@ export interface AdminSessionPayload {
   email: string;
   name: string;
   role: string;
+  permissions?: AdminPermission[];
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -50,11 +59,20 @@ export async function verifyAdminToken(
       typeof payload.name === "string" &&
       typeof payload.role === "string"
     ) {
+      const role = normalizeRole(payload.role);
+      const permissions = isAdminRole(role)
+        ? ALL_PERMISSIONS
+        : parsePermissions(
+            Array.isArray(payload.permissions)
+              ? (payload.permissions as string[])
+              : undefined
+          );
       return {
         id: payload.id,
         email: payload.email,
         name: payload.name,
-        role: payload.role,
+        role,
+        permissions,
       };
     }
     return null;
@@ -67,5 +85,37 @@ export async function getAdminSession(): Promise<AdminSessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifyAdminToken(token);
+  const verified = await verifyAdminToken(token);
+  if (!verified) return null;
+
+  try {
+    const dbUser = await prisma.adminUser.findUnique({
+      where: { id: verified.id },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        permissions: true,
+        isActive: true,
+      },
+    });
+    if (dbUser) {
+      if (!dbUser.isActive) return null;
+      const role = normalizeRole(dbUser.role);
+      return {
+        id: dbUser.id,
+        email: dbUser.email,
+        name: dbUser.name,
+        role,
+        permissions: isAdminRole(role)
+          ? ALL_PERMISSIONS
+          : parsePermissions(dbUser.permissions),
+      };
+    }
+  } catch {
+    // Fallback to verified JWT payload if DB lookup fails
+  }
+
+  return verified;
 }

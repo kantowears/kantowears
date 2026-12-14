@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdminApi } from "@/lib/admin-api";
+import { requireAdminApi, revalidateStorefront } from "@/lib/admin-api";
+import { logAdminActivity } from "@/lib/activity";
 
 export async function GET() {
-  const { error } = await requireAdminApi();
+  const { error } = await requireAdminApi({ permission: "manage_banners" });
   if (error) return error;
 
   const banners = await prisma.promotionalBanner.findMany({
@@ -13,7 +14,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const { error } = await requireAdminApi();
+  const { admin, error } = await requireAdminApi({
+    permission: "manage_banners",
+  });
   if (error) return error;
 
   try {
@@ -47,6 +50,16 @@ export async function POST(request: NextRequest) {
         isActive: body.isActive ?? true,
       },
     });
+
+    await logAdminActivity({
+      admin,
+      action: "BANNER_CREATED",
+      entityType: "BANNER",
+      entityId: banner.id,
+      details: `Created banner "${banner.title}"`,
+    });
+
+    revalidateStorefront();
 
     return NextResponse.json({ banner }, { status: 201 });
   } catch (err) {

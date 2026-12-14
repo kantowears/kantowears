@@ -1,47 +1,68 @@
-import { redirect } from "next/navigation";
-import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { CustomersView, CustomerRecord } from "@/components/admin/CustomersView";
+import { AccessDenied } from "@/components/admin/AccessDenied";
+import { canAccessPage, requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminCustomersPage() {
-  const admin = await getAdminSession();
-  if (!admin) redirect("/admin/login");
+  const admin = await requireAdminPage();
+
+  if (!canAccessPage(admin, { permission: "view_customers" })) {
+    return (
+      <AdminShell
+        adminName={admin.name}
+        adminEmail={admin.email}
+        adminRole={admin.role}
+        adminPermissions={admin.permissions}
+      >
+        <AccessDenied />
+      </AdminShell>
+    );
+  }
 
   const orders = await prisma.order.findMany({
     orderBy: { createdAt: "desc" },
+    include: { items: true },
   });
 
-  const customerMap = new Map<
-    string,
-    {
-      email: string;
-      name: string;
-      phone: string;
-      location: string;
-      orderCount: number;
-      totalSpent: number;
-      lastOrderDate: Date;
-    }
-  >();
+  const customerMap = new Map<string, CustomerRecord>();
 
   for (const o of orders) {
     const key = o.customerEmail.toLowerCase();
     const existing = customerMap.get(key);
-    const spent = o.paymentStatus === "PAID" ? o.totalAmount : 0;
+    const spent =
+      o.paymentStatus === "PAID" &&
+      o.status !== "CANCELLED" &&
+      o.status !== "REFUNDED"
+        ? o.totalAmount
+        : 0;
+
+    const orderSummary = {
+      id: o.id,
+      orderReference: o.orderReference,
+      totalAmount: o.totalAmount,
+      status: o.status,
+      paymentStatus: o.paymentStatus,
+      createdAt: o.createdAt.toISOString(),
+      itemCount: o.items.reduce((s, i) => s + i.quantity, 0),
+    };
+
     if (existing) {
       existing.orderCount += 1;
       existing.totalSpent += spent;
+      existing.orders.push(orderSummary);
     } else {
       customerMap.set(key, {
         email: o.customerEmail,
         name: o.customerName,
         phone: o.customerPhone,
-        location: `${o.city}, ${o.state}`,
+        deliveryAddress: `${o.deliveryAddress}, ${o.city}, ${o.state}`,
         orderCount: 1,
         totalSpent: spent,
-        lastOrderDate: o.createdAt,
+        lastOrderDate: o.createdAt.toISOString(),
+        orders: [orderSummary],
       });
     }
   }
@@ -49,53 +70,13 @@ export default async function AdminCustomersPage() {
   const customers = Array.from(customerMap.values());
 
   return (
-    <AdminShell adminName={admin.name} adminEmail={admin.email}>
-      <div className="space-y-6">
-        <div className="border-b border-[#E5E5E7] pb-5">
-          <h1 className="font-display text-3xl font-extrabold uppercase">
-            Customer Directory
-          </h1>
-          <p className="text-xs text-[#52525B] mt-1">
-            Guest checkout customer records aggregated from store orders.
-          </p>
-        </div>
-
-        <div className="border border-[#E5E5E7] bg-white overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#E5E5E7] bg-[#F5F5F6] font-mono text-[10px] uppercase text-[#52525B]">
-              <tr>
-                <th className="p-4">Customer</th>
-                <th className="p-4">Phone</th>
-                <th className="p-4">Location</th>
-                <th className="p-4">Orders</th>
-                <th className="p-4">Total Spent</th>
-                <th className="p-4">Last Order</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E5E7]">
-              {customers.map((c) => (
-                <tr key={c.email}>
-                  <td className="p-4">
-                    <p className="font-semibold">{c.name}</p>
-                    <p className="font-mono text-[10px] text-[#52525B]">
-                      {c.email}
-                    </p>
-                  </td>
-                  <td className="p-4 font-mono">{c.phone}</td>
-                  <td className="p-4">{c.location}</td>
-                  <td className="p-4 font-mono">{c.orderCount}</td>
-                  <td className="p-4 font-mono font-semibold">
-                    ${c.totalSpent.toFixed(2)}
-                  </td>
-                  <td className="p-4 font-mono text-[#52525B]">
-                    {new Date(c.lastOrderDate).toLocaleDateString()}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <AdminShell
+      adminName={admin.name}
+      adminEmail={admin.email}
+      adminRole={admin.role}
+      adminPermissions={admin.permissions}
+    >
+      <CustomersView customers={customers} />
     </AdminShell>
   );
 }

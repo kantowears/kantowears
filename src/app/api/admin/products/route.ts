@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdminApi } from "@/lib/admin-api";
+import { requireAdminApi, revalidateStorefront } from "@/lib/admin-api";
+import { logAdminActivity } from "@/lib/activity";
 
 function slugify(value: string): string {
   return value
@@ -10,15 +11,21 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+function buildVariationSku(baseSku: string, size: string, color: string): string {
+  const s = size.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "");
+  const c = color.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "").slice(0, 8);
+  return c && c !== "DEFAULT" ? `${baseSku}-${s}-${c}` : `${baseSku}-${s}`;
+}
+
 export async function GET() {
-  const { error } = await requireAdminApi();
+  const { error } = await requireAdminApi({ permission: "view_products" });
   if (error) return error;
 
   const products = await prisma.product.findMany({
     include: {
       category: true,
       images: { orderBy: { displayOrder: "asc" } },
-      variations: { orderBy: { size: "asc" } },
+      variations: { orderBy: [{ color: "asc" }, { size: "asc" }] },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -27,7 +34,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const { error } = await requireAdminApi();
+  const { admin, error } = await requireAdminApi({
+    permission: "manage_products",
+  });
   if (error) return error;
 
   try {
@@ -37,6 +46,7 @@ export async function POST(request: NextRequest) {
       sku: string;
       description: string;
       details?: string[];
+      tags?: string[];
       price: number;
       discountPrice?: number | null;
       badge?: string | null;
@@ -47,7 +57,12 @@ export async function POST(request: NextRequest) {
       isNewArrival?: boolean;
       isPublished?: boolean;
       images?: Array<{ url: string; alt?: string; isPrimary?: boolean }>;
-      variations?: Array<{ size: string; stock: number; lowStockThreshold?: number }>;
+      variations?: Array<{
+        size: string;
+        color?: string;
+        stock: number;
+        lowStockThreshold?: number;
+      }>;
     };
 
     if (!body.name?.trim() || !body.sku?.trim() || !body.categoryId) {
@@ -57,11 +72,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const storeConfig = await prisma.storeConfig.findUnique({
+      where: { id: "default" },
+      select: { lowStockDefaultThreshold: true },
+    });
+    const defaultThreshold = storeConfig?.lowStockDefaultThreshold ?? 10;
+
     const slug = slugify(body.slug || body.name);
     const sku = body.sku.trim().toUpperCase();
 
     const images = (body.images || []).filter((i) => i.url?.trim());
-    const variations = (body.variations || []).filter((v) => v.size?.trim());
+    const hasExplicitPrimary = images.some((i) => i.isPrimary);
+
+    const rawVariations = (body.variations || []).filter((v) => v.size?.trim());
+    const seenVariationKeys = new Set<string>();
+    const variations = rawVariations.filter((v) => {
+      const size = v.size.trim().toUpperCase();
+      const color = (v.color?.trim() || body.colorway?.trim() || "Default").trim();
+      const key = `${size}::${color.toLowerCase()}`;
+      if (seenVariationKeys.has(key)) return false;
+      seenVariationKeys.add(key);
+      return true;
+    });
+
+    const tags = Array.isArray(body.tags)
+      ? body.tags.map((t) => t.trim()).filter(Boolean)
+      : [];
 
     const product = await prisma.product.create({
       data: {
@@ -70,9 +106,12 @@ export async function POST(request: NextRequest) {
         sku,
         description: body.description?.trim() || "",
         details: JSON.stringify(body.details || []),
+        tags: JSON.stringify(tags),
         price: Number(body.price),
         discountPrice:
-          body.discountPrice !== undefined && body.discountPrice !== null && Number(body.discountPrice) > 0
+          body.discountPrice !== undefined &&
+          body.discountPrice !== null &&
+          Number(body.discountPrice) > 0
             ? Number(body.discountPrice)
             : null,
         badge: body.badge?.trim() || null,
@@ -87,31 +126,47 @@ export async function POST(request: NextRequest) {
             url: img.url.trim(),
             alt: img.alt?.trim() || body.name.trim(),
             displayOrder: idx,
-            isPrimary: idx === 0 || Boolean(img.isPrimary),
+            isPrimary: hasExplicitPrimary ? Boolean(img.isPrimary) : idx === 0,
           })),
         },
         variations: {
-          create: variations.map((v) => ({
-            size: v.size.trim().toUpperCase(),
-            color: body.colorway?.trim() || "Default",
-            sku: `${sku}-${v.size.trim().toUpperCase().replace(/\s+/g, "")}`,
-            stock: Math.max(0, Math.floor(Number(v.stock) || 0)),
-            lowStockThreshold: Math.max(1, Math.floor(Number(v.lowStockThreshold) || 5)),
-          })),
+          create: variations.map((v) => {
+            const size = v.size.trim().toUpperCase();
+            const color = (v.color?.trim() || body.colorway?.trim() || "Default").trim();
+            return {
+              size,
+              color,
+              sku: buildVariationSku(sku, size, color),
+              stock: Math.max(0, Math.floor(Number(v.stock) || 0)),
+              lowStockThreshold: Math.max(
+                1,
+                Math.floor(Number(v.lowStockThreshold) || defaultThreshold)
+              ),
+            };
+          }),
         },
       },
       include: {
         category: true,
-        images: true,
-        variations: true,
+        images: { orderBy: { displayOrder: "asc" } },
+        variations: { orderBy: [{ color: "asc" }, { size: "asc" }] },
       },
     });
 
+    await logAdminActivity({
+      admin,
+      action: "PRODUCT_CREATED",
+      entityType: "PRODUCT",
+      entityId: product.id,
+      details: `Created product ${product.name} (${product.sku}) with ${product.variations.length} variations`,
+    });
+
+    revalidateStorefront();
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
     console.error("[POST /api/admin/products]", err);
     return NextResponse.json(
-      { error: "Failed to create product. Ensure SKU and slug are unique." },
+      { error: "Failed to create product (SKU or slug may already exist)." },
       { status: 400 }
     );
   }

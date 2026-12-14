@@ -1,13 +1,25 @@
-import { redirect } from "next/navigation";
-import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { AccessDenied } from "@/components/admin/AccessDenied";
+import { canAccessPage, requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPaymentsPage() {
-  const admin = await getAdminSession();
-  if (!admin) redirect("/admin/login");
+  const admin = await requireAdminPage();
+
+  if (!canAccessPage(admin, { permission: "manage_orders" })) {
+    return (
+      <AdminShell
+        adminName={admin.name}
+        adminEmail={admin.email}
+        adminRole={admin.role}
+        adminPermissions={admin.permissions}
+      >
+        <AccessDenied />
+      </AdminShell>
+    );
+  }
 
   const [transactions, unpaidOrders] = await Promise.all([
     prisma.paymentTransaction.findMany({
@@ -30,7 +42,12 @@ export default async function AdminPaymentsPage() {
   ]);
 
   return (
-    <AdminShell adminName={admin.name} adminEmail={admin.email}>
+    <AdminShell
+      adminName={admin.name}
+      adminEmail={admin.email}
+      adminRole={admin.role}
+      adminPermissions={admin.permissions}
+    >
       <div className="space-y-8">
         <div className="border-b border-[#E5E5E7] pb-5">
           <h1 className="font-display text-3xl font-extrabold uppercase">

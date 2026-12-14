@@ -2,10 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   ADMIN_COOKIE_NAME,
+  AdminSessionPayload,
   signAdminToken,
   verifyPassword,
 } from "@/lib/auth";
 import { getSupabaseAnon } from "@/lib/supabase";
+import {
+  ALL_PERMISSIONS,
+  isAdminRole,
+  normalizeRole,
+  parsePermissions,
+} from "@/lib/rbac";
+import { logAdminActivity } from "@/lib/activity";
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,22 +32,33 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let adminSessionPayload: {
-      id: string;
-      email: string;
-      name: string;
-      role: string;
-    } | null = null;
+    let adminSessionPayload: AdminSessionPayload | null = null;
 
     // 1. Check local/Prisma AdminUser record
     const admin = await prisma.adminUser.findUnique({ where: { email } });
-    if (admin && (await verifyPassword(password, admin.passwordHash))) {
-      adminSessionPayload = {
-        id: admin.id,
-        email: admin.email,
-        name: admin.name,
-        role: admin.role,
-      };
+    if (admin) {
+      if (!admin.isActive) {
+        return NextResponse.json(
+          { error: "This account has been deactivated. Contact an administrator." },
+          { status: 403 }
+        );
+      }
+      if (await verifyPassword(password, admin.passwordHash)) {
+        const role = normalizeRole(admin.role);
+        adminSessionPayload = {
+          id: admin.id,
+          email: admin.email,
+          name: admin.name,
+          role,
+          permissions: isAdminRole(role)
+            ? ALL_PERMISSIONS
+            : parsePermissions(admin.permissions),
+        };
+        await prisma.adminUser.update({
+          where: { id: admin.id },
+          data: { lastLoginAt: new Date() },
+        });
+      }
     }
 
     // 2. If configured, also allow Supabase Auth admin login for authorized admin emails
@@ -51,10 +70,11 @@ export async function POST(request: NextRequest) {
           password,
         });
         if (!error && data.user) {
-          const role =
+          const rawRole =
             (data.user.app_metadata?.role as string) ||
             (data.user.user_metadata?.role as string) ||
             "ADMIN";
+          const role = normalizeRole(rawRole);
           adminSessionPayload = {
             id: data.user.id,
             email: data.user.email || email,
@@ -62,6 +82,7 @@ export async function POST(request: NextRequest) {
               (data.user.user_metadata?.name as string) ||
               "Kanto Administrator",
             role,
+            permissions: ALL_PERMISSIONS,
           };
         }
       }
@@ -73,6 +94,14 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
+
+    await logAdminActivity({
+      admin: adminSessionPayload,
+      action: "ADMIN_LOGIN",
+      entityType: "AUTH",
+      entityId: adminSessionPayload.id,
+      details: `${adminSessionPayload.role} signed in`,
+    });
 
     const token = await signAdminToken(adminSessionPayload);
 

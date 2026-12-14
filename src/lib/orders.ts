@@ -103,6 +103,21 @@ export async function confirmOrderPayment(params: {
           where: { id: item.variationId },
           data: { stock: { decrement: item.quantity } },
         });
+        await tx.inventoryAdjustment.create({
+          data: {
+            productId: item.productId,
+            productName: item.productName,
+            variationId: variation.id,
+            variationLabel: `${variation.size} / ${variation.color} (${variation.sku})`,
+            previousQuantity: variation.stock,
+            newQuantity: variation.stock - item.quantity,
+            delta: -item.quantity,
+            adjustmentType: "ORDER_DEDUCTION",
+            reason: `Order ${order.orderReference} payment confirmed`,
+            userEmail: changedBy,
+            userName: changedBy,
+          },
+        });
       }
     }
 
@@ -145,8 +160,9 @@ export async function updateOrderStatusWithInventory(params: {
   newStatus: OrderStatus;
   note?: string;
   changedBy: string;
+  restoreStock?: boolean;
 }) {
-  const { orderId, newStatus, note, changedBy } = params;
+  const { orderId, newStatus, note, changedBy, restoreStock = false } = params;
 
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
@@ -156,15 +172,39 @@ export async function updateOrderStatusWithInventory(params: {
     if (!order) throw new Error("Order not found");
 
     const shouldRestoreStock =
-      (newStatus === "CANCELLED" || newStatus === "REFUNDED") &&
-      order.stockDeducted;
+      order.stockDeducted &&
+      (newStatus === "CANCELLED" || (newStatus === "REFUNDED" && restoreStock));
 
     if (shouldRestoreStock) {
       for (const item of order.items) {
         if (!item.variationId) continue;
+        const variation = await tx.productVariation.findUnique({
+          where: { id: item.variationId },
+        });
+        if (!variation) continue;
         await tx.productVariation.update({
           where: { id: item.variationId },
           data: { stock: { increment: item.quantity } },
+        });
+        await tx.inventoryAdjustment.create({
+          data: {
+            productId: item.productId,
+            productName: item.productName,
+            variationId: variation.id,
+            variationLabel: `${variation.size} / ${variation.color} (${variation.sku})`,
+            previousQuantity: variation.stock,
+            newQuantity: variation.stock + item.quantity,
+            delta: item.quantity,
+            adjustmentType:
+              newStatus === "REFUNDED" ? "REFUND_RESTORE" : "ORDER_RELEASE",
+            reason:
+              note ||
+              (newStatus === "REFUNDED"
+                ? `Order ${order.orderReference} refunded (returned items received & approved)`
+                : `Order ${order.orderReference} cancelled — reserved stock released`),
+            userEmail: changedBy,
+            userName: changedBy,
+          },
         });
       }
     }

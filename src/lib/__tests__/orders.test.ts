@@ -44,12 +44,13 @@ describe("Admin JWT Session", () => {
     });
 
     const verified = await verifyAdminToken(token);
-    expect(verified).toEqual({
+    expect(verified).toMatchObject({
       id: "admin_1",
       email: "admin@kantowears.com",
       name: "Kanto Admin",
-      role: "SUPER_ADMIN",
+      role: "ADMIN",
     });
+    expect(verified?.permissions).toContain("manage_staff");
 
     expect(await verifyAdminToken("tampered.token.value")).toBeNull();
   });

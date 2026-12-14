@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdminApi } from "@/lib/admin-api";
+import { requireAdminApi, revalidateStorefront } from "@/lib/admin-api";
+import { logAdminActivity } from "@/lib/activity";
 
 function slugify(value: string): string {
   return value
@@ -11,7 +12,7 @@ function slugify(value: string): string {
 }
 
 export async function GET() {
-  const { error } = await requireAdminApi();
+  const { error } = await requireAdminApi({ permission: "manage_categories" });
   if (error) return error;
 
   const categories = await prisma.category.findMany({
@@ -22,7 +23,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const { error } = await requireAdminApi();
+  const { admin, error } = await requireAdminApi({
+    permission: "manage_categories",
+  });
   if (error) return error;
 
   try {
@@ -33,10 +36,14 @@ export async function POST(request: NextRequest) {
       image?: string;
       displayOrder?: number;
       isActive?: boolean;
+      showOnHomepage?: boolean;
     };
 
     if (!body.name?.trim()) {
-      return NextResponse.json({ error: "Category name is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Category name is required" },
+        { status: 400 }
+      );
     }
 
     const category = await prisma.category.create({
@@ -47,8 +54,19 @@ export async function POST(request: NextRequest) {
         image: body.image?.trim() || null,
         displayOrder: Number(body.displayOrder) || 0,
         isActive: body.isActive ?? true,
+        showOnHomepage: body.showOnHomepage ?? true,
       },
     });
+
+    await logAdminActivity({
+      admin,
+      action: "CATEGORY_CREATED",
+      entityType: "CATEGORY",
+      entityId: category.id,
+      details: `Created category ${category.name}`,
+    });
+
+    revalidateStorefront();
 
     return NextResponse.json({ category }, { status: 201 });
   } catch (err) {

@@ -14,9 +14,10 @@ model Category {
   slug         String    @unique
   description  String?
   image        String?
-  displayOrder Int       @default(0)
-  isActive     Boolean   @default(true)
-  createdAt    DateTime  @default(now())
+  displayOrder   Int       @default(0)
+  isActive       Boolean   @default(true)
+  showOnHomepage Boolean   @default(true)
+  createdAt      DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   products     Product[]
 }
@@ -32,6 +33,7 @@ model Product {
   discountPrice Float?
   badge         String?
   colorway      String             @default("Obsidian Black")
+  tags          String             @default("[]") // JSON array of tags
   isFeatured    Boolean            @default(false)
   isBestSeller  Boolean            @default(false)
   isNewArrival  Boolean            @default(true)
@@ -68,10 +70,11 @@ model ProductVariation {
   size              String
   color             String      @default("Default")
   sku               String      @unique
-  stock             Int         @default(0)
-  lowStockThreshold Int         @default(5)
+  stock             Int                   @default(0)
+  lowStockThreshold Int                   @default(10)
   orderItems        OrderItem[]
-  createdAt         DateTime    @default(now())
+  adjustments       InventoryAdjustment[]
+  createdAt         DateTime              @default(now())
   updatedAt         DateTime    @updatedAt
 
   @@unique([productId, size, color])
@@ -109,8 +112,8 @@ model OrderItem {
   id          String            @id @default(cuid())
   orderId     String
   order       Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId   String
-  product     Product           @relation(fields: [productId], references: [id])
+  productId   String?
+  product     Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
   variationId String?
   variation   ProductVariation? @relation(fields: [variationId], references: [id], onDelete: SetNull)
   productName String
@@ -172,18 +175,62 @@ model PromotionalBanner {
 }
 
 model AdminUser {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String        @id @default(cuid())
+  email        String        @unique
   name         String
   passwordHash String
-  role         String   @default("ADMIN")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  role         String        @default("ADMIN") // ADMIN | STAFF
+  permissions  String        @default("[]") // JSON array of permission keys
+  isActive     Boolean       @default(true)
+  lastLoginAt  DateTime?
+  activityLogs ActivityLog[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model InventoryAdjustment {
+  id               String            @id @default(cuid())
+  productId        String?
+  productName      String
+  variationId      String?
+  variation        ProductVariation? @relation(fields: [variationId], references: [id], onDelete: SetNull)
+  variationLabel   String
+  previousQuantity Int
+  newQuantity      Int
+  delta            Int
+  adjustmentType   String // ADD | REDUCE | CORRECTION | ORDER_DEDUCTION | ORDER_RELEASE | REFUND_RESTORE
+  reason           String
+  userId           String?
+  userEmail        String
+  userName         String
+  createdAt        DateTime          @default(now())
+
+  @@index([variationId])
+  @@index([createdAt])
+}
+
+model ActivityLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  userEmail   String
+  userName    String
+  userRole    String
+  action      String
+  entityType  String
+  entityId    String?
+  details     String?
+  createdAt   DateTime   @default(now())
+
+  @@index([adminUserId])
+  @@index([createdAt])
+  @@index([entityType])
 }
 
 model StoreConfig {
   id                       String   @id @default("default")
   storeName                String   @default("KANTO LUXURY WEARS")
+  storeLogoUrl             String?
   supportEmail             String   @default("concierge@kantowears.com")
   supportPhone             String   @default("+234 800 000 0000")
   currency                 String   @default("USD")
@@ -191,6 +238,7 @@ model StoreConfig {
   defaultDeliveryFee       Float    @default(15)
   freeShippingThreshold    Float    @default(120)
   deliveryRulesJson        String   @default("[]")
-  lowStockDefaultThreshold Int      @default(5)
+  lowStockDefaultThreshold Int      @default(10)
+  promotionalNote          String?
   updatedAt                DateTime @updatedAt
 }

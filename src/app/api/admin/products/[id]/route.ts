@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdminApi } from "@/lib/admin-api";
+import { requireAdminApi, revalidateStorefront } from "@/lib/admin-api";
+import { logAdminActivity } from "@/lib/activity";
+
+function buildVariationSku(baseSku: string, size: string, color: string): string {
+  const s = size.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "");
+  const c = color.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "").slice(0, 8);
+  return c && c !== "DEFAULT" ? `${baseSku}-${s}-${c}` : `${baseSku}-${s}`;
+}
 
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { error } = await requireAdminApi();
+  const { admin, error } = await requireAdminApi({
+    permission: "manage_products",
+  });
   if (error) return error;
 
   const { id } = await context.params;
@@ -16,6 +25,7 @@ export async function PATCH(
       name?: string;
       description?: string;
       details?: string[];
+      tags?: string[];
       price?: number;
       discountPrice?: number | null;
       badge?: string | null;
@@ -26,7 +36,13 @@ export async function PATCH(
       isNewArrival?: boolean;
       isPublished?: boolean;
       images?: Array<{ url: string; alt?: string; isPrimary?: boolean }>;
-      variations?: Array<{ size: string; stock: number; lowStockThreshold?: number }>;
+      variations?: Array<{
+        id?: string;
+        size: string;
+        color?: string;
+        stock: number;
+        lowStockThreshold?: number;
+      }>;
     };
 
     const existing = await prisma.product.findUnique({ where: { id } });
@@ -34,32 +50,56 @@ export async function PATCH(
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
+    const storeConfig = await prisma.storeConfig.findUnique({
+      where: { id: "default" },
+      select: { lowStockDefaultThreshold: true },
+    });
+    const defaultThreshold = storeConfig?.lowStockDefaultThreshold ?? 10;
+
     const updated = await prisma.$transaction(async (tx) => {
       if (body.images) {
+        const cleanImages = body.images.filter((i) => i.url?.trim());
+        const hasExplicitPrimary = cleanImages.some((i) => i.isPrimary);
         await tx.productImage.deleteMany({ where: { productId: id } });
-        await tx.productImage.createMany({
-          data: body.images
-            .filter((i) => i.url?.trim())
-            .map((img, idx) => ({
+        if (cleanImages.length > 0) {
+          await tx.productImage.createMany({
+            data: cleanImages.map((img, idx) => ({
               productId: id,
               url: img.url.trim(),
               alt: img.alt?.trim() || body.name || existing.name,
               displayOrder: idx,
-              isPrimary: idx === 0 || Boolean(img.isPrimary),
+              isPrimary: hasExplicitPrimary ? Boolean(img.isPrimary) : idx === 0,
             })),
-        });
+          });
+        }
       }
 
       if (body.variations) {
+        const incomingKeys = new Set<string>();
         for (const v of body.variations) {
+          if (!v.size?.trim()) continue;
           const size = v.size.trim().toUpperCase();
-          const existingVar = await tx.productVariation.findFirst({
-            where: { productId: id, size },
-          });
+          const color = (v.color?.trim() || body.colorway?.trim() || existing.colorway || "Default").trim();
+          const key = `${size}::${color.toLowerCase()}`;
+          if (incomingKeys.has(key)) continue;
+          incomingKeys.add(key);
+
+          const existingVar = v.id
+            ? await tx.productVariation.findUnique({ where: { id: v.id } })
+            : await tx.productVariation.findFirst({
+                where: {
+                  productId: id,
+                  size,
+                  color: { equals: color, mode: "insensitive" },
+                },
+              });
+
           if (existingVar) {
             await tx.productVariation.update({
               where: { id: existingVar.id },
               data: {
+                size,
+                color,
                 stock: Math.max(0, Math.floor(Number(v.stock) || 0)),
                 lowStockThreshold: Math.max(
                   1,
@@ -72,15 +112,22 @@ export async function PATCH(
               data: {
                 productId: id,
                 size,
-                color: body.colorway || existing.colorway,
-                sku: `${existing.sku}-${size.replace(/\s+/g, "")}`,
+                color,
+                sku: buildVariationSku(existing.sku, size, color),
                 stock: Math.max(0, Math.floor(Number(v.stock) || 0)),
-                lowStockThreshold: Math.max(1, Math.floor(Number(v.lowStockThreshold) || 5)),
+                lowStockThreshold: Math.max(
+                  1,
+                  Math.floor(Number(v.lowStockThreshold) || defaultThreshold)
+                ),
               },
             });
           }
         }
       }
+
+      const tags = Array.isArray(body.tags)
+        ? JSON.stringify(body.tags.map((t) => t.trim()).filter(Boolean))
+        : undefined;
 
       return tx.product.update({
         where: { id },
@@ -88,6 +135,7 @@ export async function PATCH(
           name: body.name?.trim(),
           description: body.description?.trim(),
           details: body.details ? JSON.stringify(body.details) : undefined,
+          tags,
           price: body.price !== undefined ? Number(body.price) : undefined,
           discountPrice:
             body.discountPrice !== undefined
@@ -106,11 +154,20 @@ export async function PATCH(
         include: {
           category: true,
           images: { orderBy: { displayOrder: "asc" } },
-          variations: true,
+          variations: { orderBy: [{ color: "asc" }, { size: "asc" }] },
         },
       });
     });
 
+    await logAdminActivity({
+      admin,
+      action: "PRODUCT_UPDATED",
+      entityType: "PRODUCT",
+      entityId: updated.id,
+      details: `Updated product ${updated.name} (${updated.sku})`,
+    });
+
+    revalidateStorefront();
     return NextResponse.json({ product: updated });
   } catch (err) {
     console.error("[PATCH /api/admin/products/[id]]", err);
@@ -125,17 +182,29 @@ export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { error } = await requireAdminApi();
+  const { admin, error } = await requireAdminApi({
+    permission: "manage_products",
+  });
   if (error) return error;
 
   const { id } = await context.params;
   try {
-    await prisma.product.delete({ where: { id } });
+    const deleted = await prisma.product.delete({ where: { id } });
+
+    await logAdminActivity({
+      admin,
+      action: "PRODUCT_DELETED",
+      entityType: "PRODUCT",
+      entityId: deleted.id,
+      details: `Deleted product ${deleted.name} (${deleted.sku}); historical order records preserved.`,
+    });
+
+    revalidateStorefront();
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[DELETE /api/admin/products/[id]]", err);
     return NextResponse.json(
-      { error: "Cannot delete product linked to existing orders; unpublish it instead." },
+      { error: "Failed to delete product." },
       { status: 400 }
     );
   }

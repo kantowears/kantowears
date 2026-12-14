@@ -29,22 +29,22 @@ export function StorefrontClient({
   heroBanners,
   midBanner,
 }: StorefrontClientProps) {
-  const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 3);
-  const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 3);
+  const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 6);
+  const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 6);
 
   const vintageProducts = products
     .filter((p) => p.category.toLowerCase().includes("vintage"))
-    .slice(0, 3);
+    .slice(0, 6);
   const cubanProducts = products
     .filter((p) => p.category.toLowerCase().includes("cuban"))
-    .slice(0, 4);
+    .slice(0, 6);
   const pantsProducts = products
     .filter(
       (p) =>
         p.category.toLowerCase().includes("pant") ||
         p.category.toLowerCase().includes("bottom")
     )
-    .slice(0, 3);
+    .slice(0, 6);
 
   const displayVintage =
     vintageProducts.length > 0 ? vintageProducts : products.slice(0, 3);
@@ -222,7 +222,7 @@ export function StorefrontClient({
               </div>
 
               <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {displayCuban.slice(0, 2).map((p) => (
+                {displayCuban.map((p) => (
                   <ProductCard key={`cuban-${p.id}`} product={p} />
                 ))}
               </div>
