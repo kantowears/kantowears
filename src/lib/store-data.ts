@@ -61,7 +61,7 @@ function mapProductRecord(record: {
     return a.displayOrder - b.displayOrder;
   });
 
-  const primaryImage = sortedImages[0]?.url || "/images/product-trench.jpg";
+  const primaryImage = sortedImages[0]?.url || "/images/catalogue/kanto-burgundy-knit-cuban.jpg";
   const variationStock: Record<string, { id: string; stock: number }> = {};
   const availableSizes: SizeOption[] = [];
   let totalStock = 0;
@@ -248,24 +248,28 @@ export async function getActiveBanners(
 
 export const getStoreConfig = unstable_cache(
   async () => {
-    const cfg = await prisma.storeConfig.findUnique({
-      where: { id: "default" },
-    });
-    return (
-      cfg ?? {
-        id: "default",
-        storeName: "KANTO LUXURY WEARS",
-        supportEmail: "contact@kanto.shop",
-        supportPhone: "+234 800 526 8600",
-        currency: "USD",
-        currencySymbol: "$",
-        defaultDeliveryFee: 15,
-        freeShippingThreshold: 120,
-        deliveryRulesJson: "[]",
-        lowStockDefaultThreshold: 5,
-        updatedAt: new Date(),
-      }
-    );
+    const fallback = {
+      id: "default",
+      storeName: "KANTO LUXURY WEARS",
+      supportEmail: "contact@kanto.shop",
+      supportPhone: "+234 800 526 8600",
+      currency: "USD",
+      currencySymbol: "$",
+      defaultDeliveryFee: 15,
+      freeShippingThreshold: 120,
+      deliveryRulesJson: "[]",
+      lowStockDefaultThreshold: 5,
+      updatedAt: new Date(),
+    };
+    try {
+      const cfg = await prisma.storeConfig.findUnique({
+        where: { id: "default" },
+      });
+      return cfg ?? fallback;
+    } catch (err) {
+      console.error("[store-data] Failed to fetch store config:", err);
+      return fallback;
+    }
   },
   ["store-config"],
   { revalidate: 30, tags: ["store-data"] }

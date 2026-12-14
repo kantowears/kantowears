@@ -97,7 +97,7 @@ export function StorefrontClient({
                     className="group relative aspect-[3/4] overflow-hidden border border-[#E5E5E7] bg-[#F7F7F7] hover:border-[#0B0B0C] transition-colors"
                   >
                     <img
-                      src={cat.image || "/images/shirts/botanical-tapestry.jpg"}
+                      src={cat.image || "/images/catalogue/kanto-burgundy-knit-cuban.jpg"}
                       alt={`${cat.name} category collection`}
                       className="h-full w-full object-cover object-center transition-transform duration-500 ease-kanto group-hover:scale-105"
                     />
@@ -349,7 +349,7 @@ export function StorefrontClient({
             </div>
           </section>
         ) : (
-          <LookbookSection />
+          <LookbookSection products={products} />
         )}
       </main>
 

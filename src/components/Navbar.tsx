@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { StylingGuideAccordion } from "@/components/StylingGuideAccordion";
 
 interface NavbarProps {
   categories?: Array<{ id: string; name: string; slug: string }>;
@@ -13,26 +14,48 @@ export function Navbar(props: NavbarProps) {
   const { totalItems, openCart, openSearch } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shopAccordionOpen, setShopAccordionOpen] = useState(false);
+  const [guideDropdownOpen, setGuideDropdownOpen] = useState(false);
+  const [mobileGuideOpen, setMobileGuideOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen && !guideDropdownOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMobileMenuOpen(false);
         setShopAccordionOpen(false);
+        setGuideDropdownOpen(false);
+        setMobileGuideOpen(false);
+      }
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        guideDropdownOpen &&
+        headerRef.current &&
+        !headerRef.current.contains(e.target as Node)
+      ) {
+        setGuideDropdownOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileMenuOpen]);
+    window.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [mobileMenuOpen, guideDropdownOpen]);
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
     setShopAccordionOpen(false);
+    setMobileGuideOpen(false);
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E5E5E7]">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E5E5E7]"
+    >
       <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:px-8">
         {/* Left: Mobile Menu + Brand Wordmark */}
         <div className="flex items-center gap-4">
@@ -88,6 +111,31 @@ export function Navbar(props: NavbarProps) {
           <Link href="/#new-arrivals" className="kanto-link py-1 whitespace-nowrap">
             New Arrivals
           </Link>
+          <button
+            type="button"
+            onClick={() => setGuideDropdownOpen((prev) => !prev)}
+            aria-expanded={guideDropdownOpen}
+            aria-controls="desktop-styling-guide-dropdown"
+            className={`inline-flex items-center gap-1.5 py-1 uppercase whitespace-nowrap transition-colors ${
+              guideDropdownOpen
+                ? "text-[#D90429]"
+                : "text-[#0B0B0C] hover:text-[#D90429]"
+            }`}
+          >
+            <span>Styling Guide</span>
+            <svg
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                guideDropdownOpen ? "rotate-180" : ""
+              }`}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
         </nav>
 
         {/* Right: Search + Cart */}
@@ -224,7 +272,71 @@ export function Navbar(props: NavbarProps) {
               <span>Top Collections</span>
               <span className="text-[#D90429]">04</span>
             </Link>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setMobileGuideOpen((prev) => !prev)}
+                aria-expanded={mobileGuideOpen}
+                aria-controls="mobile-styling-guide-accordion"
+                className="flex w-full items-center justify-between py-1 text-left uppercase tracking-[0.14em] text-[#0B0B0C] hover:text-[#D90429]"
+              >
+                <span>Styling Guide</span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="text-[#D90429]">05</span>
+                  <svg
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      mobileGuideOpen ? "rotate-180" : ""
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </span>
+              </button>
+
+              {mobileGuideOpen && (
+                <div
+                  id="mobile-styling-guide-accordion"
+                  className="mt-2 border-l border-[#E5E5E7] pl-3"
+                >
+                  <StylingGuideAccordion compact />
+                </div>
+              )}
+            </div>
           </nav>
+        </div>
+      )}
+
+      {/* Desktop Styling Guide Dropdown */}
+      {guideDropdownOpen && (
+        <div
+          id="desktop-styling-guide-dropdown"
+          className="hidden lg:block border-t border-[#E5E5E7] bg-white shadow-lg"
+        >
+          <div className="mx-auto max-w-[1440px] px-8 py-6">
+            <div className="flex items-center justify-between gap-4 pb-4">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+                  SILHOUETTE, HERITAGE &amp; STYLING GUIDE
+                </span>
+              </div>
+              <Link
+                href="/category/cuban-wear"
+                onClick={() => setGuideDropdownOpen(false)}
+                className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#0B0B0C] hover:text-[#D90429]"
+              >
+                Shop Cuban Wear →
+              </Link>
+            </div>
+
+            <StylingGuideAccordion />
+          </div>
         </div>
       )}
     </header>

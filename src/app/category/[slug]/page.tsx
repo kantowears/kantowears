@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getActiveCategories, getPublishedProducts } from "@/lib/store-data";
 import { ShopCatalogClient } from "@/components/ShopCatalogClient";
-import { CubanWearGuideSection } from "@/components/CubanWearGuideSection";
 import { JsonLd } from "@/components/JsonLd";
 import { absoluteUrl, buildBreadcrumbSchema } from "@/lib/seo";
 
@@ -76,10 +75,6 @@ export default async function CategoryPage({
     url: absoluteUrl(`/category/${category.slug}`),
   };
 
-  const isCubanWear =
-    category.slug.toLowerCase() === "cuban-wear" ||
-    category.name.toUpperCase().includes("CUBAN");
-
   return (
     <>
       <JsonLd data={[breadcrumbSchema, collectionSchema]} />
@@ -92,7 +87,6 @@ export default async function CategoryPage({
           category.description ||
           `Explore KANTO LUXURY WEARS ${category.name.toLowerCase()} silhouettes.`
         }
-        afterGridContent={isCubanWear ? <CubanWearGuideSection /> : undefined}
       />
     </>
   );

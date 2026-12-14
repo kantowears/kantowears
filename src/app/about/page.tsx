@@ -46,7 +46,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <div className="aspect-[3/4] overflow-hidden border border-[#E5E5E7] bg-[#F5F5F6]">
             <img
-              src="/images/lookbook-campaign.jpg"
+              src="/images/catalogue/kanto-burgundy-knit-cuban.jpg"
               alt="KANTO LUXURY WEARS Editorial"
               className="h-full w-full object-cover"
             />

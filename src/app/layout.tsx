@@ -76,10 +76,10 @@ export const metadata: Metadata = {
     url: "/",
     images: [
       {
-        url: "/images/hero-monolith.jpg",
+        url: "/images/catalogue/kanto-burgundy-knit-cuban.jpg",
         width: 1200,
         height: 630,
-        alt: "KANTO LUXURY WEARS — Crimson Monolith Editorial",
+        alt: "KANTO LUXURY WEARS — Top Collections",
       },
     ],
   },
@@ -88,7 +88,7 @@ export const metadata: Metadata = {
     title: "KANTO WEARS — Crimson Monolith | Architectural Luxury Streetwear",
     description:
       "Cut in red, black, and white. Shop limited-run outerwear, Cuban wear, structured shirting, and tailored trousers.",
-    images: ["/images/hero-monolith.jpg"],
+    images: ["/images/catalogue/kanto-burgundy-knit-cuban.jpg"],
   },
   robots: {
     index: true,

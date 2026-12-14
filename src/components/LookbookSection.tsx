@@ -2,10 +2,16 @@
 
 import React from "react";
 import Link from "next/link";
-import { PRODUCTS } from "@/data/products";
+import type { StoreProductWithStock } from "@/lib/store-data";
+import { useCurrency } from "@/context/CurrencyContext";
 
-export function LookbookSection() {
-  const featuredPieces = PRODUCTS.slice(0, 3);
+export function LookbookSection({
+  products = [],
+}: {
+  products?: StoreProductWithStock[];
+}) {
+  const { formatPrice } = useCurrency();
+  const featuredPieces = products.slice(0, 3);
 
   return (
     <section
@@ -18,8 +24,8 @@ export function LookbookSection() {
           <div className="lg:col-span-7 relative">
             <div className="relative aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden border border-[#27272A] bg-[#161618]">
               <img
-                src="/images/lookbook-campaign.jpg"
-                alt="Kanto Wears Crimson Monolith Lookbook Campaign"
+                src="/images/catalogue/kanto-burgundy-knit-cuban.jpg"
+                alt="Kanto Fashion House Lookbook Campaign"
                 className="h-full w-full object-cover object-center"
               />
               <div className="absolute left-4 top-4 flex items-center gap-2 bg-[#0B0B0C]/90 border border-[#27272A] px-3 py-1.5">
@@ -77,7 +83,7 @@ export function LookbookSection() {
                       </div>
                     </div>
                     <span className="font-mono text-xs font-semibold text-white">
-                      ${item.price} →
+                      {formatPrice(item.price)} →
                     </span>
                   </Link>
                 ))}
