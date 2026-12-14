@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 import { canAccessPage, requireAdminPage } from "@/lib/admin-page";
+import { formatAdminNgn } from "@/lib/currency";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +80,7 @@ export default async function AdminPaymentsPage() {
                   </td>
                   <td className="p-4">{tx.order.customerName}</td>
                   <td className="p-4 font-mono font-semibold">
-                    ${tx.amount.toFixed(2)} {tx.currency}
+                    {formatAdminNgn(tx.amount)}
                   </td>
                   <td className="p-4">
                     <span
@@ -117,7 +118,7 @@ export default async function AdminPaymentsPage() {
                     {o.orderReference} — {o.customerName} ({o.customerEmail})
                   </span>
                   <span className="font-mono">
-                    ${o.totalAmount.toFixed(2)} · {o.paymentStatus}
+                    {formatAdminNgn(o.totalAmount)} · {o.paymentStatus}
                   </span>
                 </li>
               ))}

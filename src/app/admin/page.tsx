@@ -4,6 +4,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 import { canAccessPage, requireAdminPage } from "@/lib/admin-page";
 import { getProductInventoryStatus } from "@/lib/inventory-metrics";
+import { formatAdminNgn } from "@/lib/currency";
 
 export const dynamic = "force-dynamic";
 
@@ -180,7 +181,7 @@ export default async function AdminDashboardPage() {
                 Total Revenue
               </p>
               <p className="mt-2 font-mono text-2xl font-bold">
-                ${totalRevenue.toFixed(2)}
+                {formatAdminNgn(totalRevenue)}
               </p>
               <p className="mt-1 font-mono text-[11px] text-[#52525B]">
                 {paidOrders.length} verified paid orders
@@ -191,7 +192,7 @@ export default async function AdminDashboardPage() {
                 Today&apos;s Sales
               </p>
               <p className="mt-2 font-mono text-2xl font-bold">
-                ${todaysSales.toFixed(2)}
+                {formatAdminNgn(todaysSales)}
               </p>
               <p className="mt-1 font-mono text-[11px] text-[#52525B]">
                 {todayStr}
@@ -202,7 +203,7 @@ export default async function AdminDashboardPage() {
                 Monthly Sales
               </p>
               <p className="mt-2 font-mono text-2xl font-bold">
-                ${monthlySales.toFixed(2)}
+                {formatAdminNgn(monthlySales)}
               </p>
               <p className="mt-1 font-mono text-[11px] text-[#52525B]">
                 Current month ({monthPrefix})
@@ -213,7 +214,7 @@ export default async function AdminDashboardPage() {
                 Average Order Value
               </p>
               <p className="mt-2 font-mono text-2xl font-bold">
-                ${averageOrderValue.toFixed(2)}
+                {formatAdminNgn(averageOrderValue)}
               </p>
               <p className="mt-1 font-mono text-[11px] text-[#52525B]">
                 Across paid orders
@@ -339,7 +340,7 @@ export default async function AdminDashboardPage() {
                     className="flex flex-col items-center gap-2 h-full justify-end"
                   >
                     <span className="font-mono text-[10px] text-[#52525B]">
-                      ${d.rev.toFixed(0)}
+                      {formatAdminNgn(d.rev)}
                     </span>
                     <div
                       className="w-full bg-[#0B0B0C] hover:bg-[#D90429] transition-colors"
@@ -516,7 +517,7 @@ export default async function AdminDashboardPage() {
                     <td className="py-3 pr-4">{o.customerName}</td>
                     <td className="py-3 pr-4">{o.items.length}</td>
                     <td className="py-3 pr-4 font-mono">
-                      ${o.totalAmount.toFixed(2)}
+                      {formatAdminNgn(o.totalAmount)}
                     </td>
                     <td className="py-3 pr-4 font-mono">{o.paymentStatus}</td>
                     <td className="py-3 font-mono">{o.status}</td>

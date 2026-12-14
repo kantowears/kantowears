@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { ngnToUsd, usdToNgn } from "@/lib/currency";
 
 interface DeliveryRule {
   state: string;
@@ -43,14 +44,21 @@ export function SettingsManager({
 }) {
   const [form, setForm] = useState<StoreConfigData>({
     ...initialConfig,
+    currency: "NGN",
+    currencySymbol: "₦",
+    defaultDeliveryFee: usdToNgn(initialConfig.defaultDeliveryFee),
+    freeShippingThreshold: usdToNgn(initialConfig.freeShippingThreshold),
     storeLogoUrl: initialConfig.storeLogoUrl || "/images/kanto-logo.png",
     promotionalNote: initialConfig.promotionalNote || "",
   });
   const [rules, setRules] = useState<DeliveryRule[]>(() =>
-    parseRules(initialConfig.deliveryRulesJson)
+    parseRules(initialConfig.deliveryRulesJson).map((r) => ({
+      ...r,
+      fee: usdToNgn(r.fee),
+    }))
   );
   const [newState, setNewState] = useState("");
-  const [newFee, setNewFee] = useState("15");
+  const [newFee, setNewFee] = useState("24000");
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState(false);
 
@@ -74,7 +82,7 @@ export function SettingsManager({
     setRules(next);
     setForm((prev) => ({ ...prev, deliveryRulesJson: JSON.stringify(next) }));
     setNewState("");
-    setNewFee("15");
+    setNewFee("24000");
   };
 
   const removeRule = (idx: number) => {
@@ -90,7 +98,11 @@ export function SettingsManager({
     try {
       const payload = {
         ...form,
-        deliveryRulesJson: JSON.stringify(rules),
+        defaultDeliveryFee: ngnToUsd(form.defaultDeliveryFee),
+        freeShippingThreshold: ngnToUsd(form.freeShippingThreshold),
+        deliveryRulesJson: JSON.stringify(
+          rules.map((r) => ({ state: r.state, fee: ngnToUsd(r.fee) }))
+        ),
       };
       const res = await fetch("/api/admin/settings", {
         method: "PATCH",
@@ -208,23 +220,10 @@ export function SettingsManager({
 
           <div>
             <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
-              Currency Code / Symbol
+              Admin Dashboard Currency
             </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={form.currency}
-                onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                className="w-24 border border-[#E5E5E7] px-3 py-2 font-mono text-sm uppercase"
-              />
-              <input
-                type="text"
-                value={form.currencySymbol}
-                onChange={(e) =>
-                  setForm({ ...form, currencySymbol: e.target.value })
-                }
-                className="w-20 border border-[#E5E5E7] px-3 py-2 font-mono text-sm"
-              />
+            <div className="flex items-center gap-2 border border-[#E5E5E7] bg-[#F5F5F6] px-3 py-2 font-mono text-sm">
+              <span>NGN (₦) — Storefront auto-switches NGN / USD by location</span>
             </div>
           </div>
 
@@ -248,11 +247,11 @@ export function SettingsManager({
 
           <div>
             <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
-              Default Delivery Fee
+              Default Delivery Fee (₦ NGN)
             </label>
             <input
               type="number"
-              step="0.01"
+              step="1"
               min={0}
               value={form.defaultDeliveryFee}
               onChange={(e) =>
@@ -339,7 +338,7 @@ export function SettingsManager({
                   <span>{r.state}</span>
                   <div className="flex items-center gap-4">
                     <span className="font-mono font-semibold">
-                      ${r.fee.toFixed(2)}
+                      ₦{Math.round(r.fee).toLocaleString("en-NG")}
                     </span>
                     <button
                       type="button"

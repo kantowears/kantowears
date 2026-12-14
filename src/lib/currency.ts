@@ -60,6 +60,22 @@ export function convertFromUsd(
   return usdAmount;
 }
 
+export function usdToNgn(usdAmount: number, rate = getUsdToNgnRate()): number {
+  return Math.round(usdAmount * rate);
+}
+
+export function ngnToUsd(ngnAmount: number, rate = getUsdToNgnRate()): number {
+  if (!Number.isFinite(ngnAmount) || ngnAmount <= 0) return 0;
+  return Number((ngnAmount / rate).toFixed(4));
+}
+
+export function formatAdminNgn(
+  usdAmount: number,
+  rate = getUsdToNgnRate()
+): string {
+  return formatMoney(usdAmount, "NGN", { rate });
+}
+
 export function formatMoney(
   usdAmount: number,
   currency: CurrencyCode,

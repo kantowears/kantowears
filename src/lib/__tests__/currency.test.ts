@@ -3,7 +3,10 @@ import {
   convertFromUsd,
   currencyForCountry,
   detectCountryFromHeaders,
+  formatAdminNgn,
   formatMoney,
+  ngnToUsd,
+  usdToNgn,
 } from "@/lib/currency";
 
 describe("Location-responsive currency helpers", () => {
@@ -35,5 +38,8 @@ describe("Location-responsive currency helpers", () => {
     expect(formatMoney(45, "USD")).toBe("$45");
     expect(formatMoney(45, "USD", { showDecimals: true })).toBe("$45.00");
     expect(formatMoney(45, "NGN", { rate: 1600 })).toBe("₦72,000");
+    expect(formatAdminNgn(12, 1600)).toBe("₦19,200");
+    expect(usdToNgn(12, 1600)).toBe(19200);
+    expect(ngnToUsd(19200, 1600)).toBe(12);
   });
 });

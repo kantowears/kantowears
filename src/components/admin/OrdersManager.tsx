@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { ORDER_STATUSES } from "@/lib/orders";
+import { formatAdminNgn } from "@/lib/currency";
 
 interface OrderRow {
   id: string;
@@ -220,7 +221,7 @@ export function OrdersManager({ initialOrders }: { initialOrders: OrderRow[] }) 
                     </p>
                   </td>
                   <td className="p-4 font-mono font-semibold">
-                    ${o.totalAmount.toFixed(2)}
+                    {formatAdminNgn(o.totalAmount)}
                   </td>
                   <td className="p-4 font-mono">{o.paymentStatus}</td>
                   <td className="p-4" onClick={(e) => e.stopPropagation()}>
@@ -282,7 +283,7 @@ export function OrdersManager({ initialOrders }: { initialOrders: OrderRow[] }) 
                         {i.productName} ({i.size} / {i.colorway} × {i.quantity})
                       </span>
                       <span className="font-mono font-semibold shrink-0">
-                        ${i.lineTotal.toFixed(2)}
+                        {formatAdminNgn(i.lineTotal)}
                       </span>
                     </li>
                   ))}

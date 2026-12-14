@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ArrowDown, ArrowUp, Star, Trash2, Upload } from "lucide-react";
+import { formatAdminNgn, ngnToUsd, usdToNgn } from "@/lib/currency";
 
 interface CategoryOption {
   id: string;
@@ -128,10 +129,10 @@ export function ProductsManager({
     setCategoryId(p.categoryId);
 
     if (p.discountPrice && p.discountPrice > 0 && p.discountPrice < p.price) {
-      setSellingPrice(String(p.discountPrice));
-      setPreviousPrice(String(p.price));
+      setSellingPrice(String(usdToNgn(p.discountPrice)));
+      setPreviousPrice(String(usdToNgn(p.price)));
     } else {
-      setSellingPrice(String(p.price));
+      setSellingPrice(String(usdToNgn(p.price)));
       setPreviousPrice("");
     }
 
@@ -292,8 +293,10 @@ export function ProductsManager({
     setError(null);
 
     try {
-      const sellNum = Number(sellingPrice);
-      const prevNum = previousPrice.trim() ? Number(previousPrice) : null;
+      const sellNum = ngnToUsd(Number(sellingPrice));
+      const prevNum = previousPrice.trim()
+        ? ngnToUsd(Number(previousPrice))
+        : null;
       const price = prevNum && prevNum > sellNum ? prevNum : sellNum;
       const discountPrice = prevNum && prevNum > sellNum ? sellNum : null;
 
@@ -494,11 +497,11 @@ export function ProductsManager({
 
             <div>
               <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
-                Selling Price (USD) *
+                Selling Price (₦ NGN) *
               </label>
               <input
                 type="number"
-                step="0.01"
+                step="1"
                 min="0"
                 required
                 value={sellingPrice}
@@ -509,15 +512,15 @@ export function ProductsManager({
 
             <div>
               <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
-                Previous Price (Optional)
+                Previous Price (₦ NGN, Optional)
               </label>
               <input
                 type="number"
-                step="0.01"
+                step="1"
                 min="0"
                 value={previousPrice}
                 onChange={(e) => setPreviousPrice(e.target.value)}
-                placeholder="e.g. 220 (if discounted)"
+                placeholder="e.g. 25000 (if discounted)"
                 className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-sm"
               />
             </div>
@@ -896,14 +899,14 @@ export function ProductsManager({
                     {p.discountPrice ? (
                       <>
                         <span className="text-[#D90429] font-bold">
-                          ${p.discountPrice}
+                          {formatAdminNgn(p.discountPrice)}
                         </span>{" "}
                         <span className="line-through text-[#52525B]">
-                          ${p.price}
+                          {formatAdminNgn(p.price)}
                         </span>
                       </>
                     ) : (
-                      <span>${p.price}</span>
+                      <span>{formatAdminNgn(p.price)}</span>
                     )}
                   </td>
                   <td className="p-4 font-mono">{totalStock} units</td>

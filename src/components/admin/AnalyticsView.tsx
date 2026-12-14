@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { formatAdminNgn } from "@/lib/currency";
 
 interface OrderData {
   id: string;
@@ -209,7 +210,7 @@ export function AnalyticsView({
             Daily Revenue (Today)
           </p>
           <p className="mt-2 font-mono text-2xl font-bold">
-            ${periodTotals.daily.toFixed(2)}
+            {formatAdminNgn(periodTotals.daily)}
           </p>
         </div>
         <div className="border border-[#E5E5E7] bg-white p-5">
@@ -217,7 +218,7 @@ export function AnalyticsView({
             Weekly Revenue (7 Days)
           </p>
           <p className="mt-2 font-mono text-2xl font-bold">
-            ${periodTotals.weekly.toFixed(2)}
+            {formatAdminNgn(periodTotals.weekly)}
           </p>
         </div>
         <div className="border border-[#E5E5E7] bg-white p-5">
@@ -225,7 +226,7 @@ export function AnalyticsView({
             Monthly Revenue (30 Days)
           </p>
           <p className="mt-2 font-mono text-2xl font-bold">
-            ${periodTotals.monthly.toFixed(2)}
+            {formatAdminNgn(periodTotals.monthly)}
           </p>
         </div>
       </div>
@@ -237,10 +238,10 @@ export function AnalyticsView({
             Filtered Net Revenue
           </p>
           <p className="mt-2 font-mono text-2xl font-bold">
-            ${totalRevenue.toFixed(2)}
+            {formatAdminNgn(totalRevenue)}
           </p>
           <p className="mt-1 font-mono text-[10px] text-[#52525B]">
-            Excludes ${excludedAmount.toFixed(2)} cancelled/refunded
+            Excludes {formatAdminNgn(excludedAmount)} cancelled/refunded
           </p>
         </div>
         <div className="border border-[#E5E5E7] bg-white p-5">
@@ -258,7 +259,7 @@ export function AnalyticsView({
           <p className="font-mono text-[10px] uppercase text-[#52525B]">
             Average Order Value
           </p>
-          <p className="mt-2 font-mono text-2xl font-bold">${aov.toFixed(2)}</p>
+          <p className="mt-2 font-mono text-2xl font-bold">{formatAdminNgn(aov)}</p>
         </div>
         <div className="border border-[#E5E5E7] bg-white p-5">
           <p className="font-mono text-[10px] uppercase text-[#52525B]">
@@ -273,7 +274,7 @@ export function AnalyticsView({
             Current Inventory Value
           </p>
           <p className="mt-2 font-mono text-2xl font-bold">
-            ${totalInventoryValue.toFixed(2)}
+            {formatAdminNgn(totalInventoryValue)}
           </p>
           <p className="mt-1 font-mono text-[10px] text-[#52525B]">
             {totalInventoryUnits} total units
