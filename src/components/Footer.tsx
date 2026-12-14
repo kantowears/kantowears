@@ -65,21 +65,26 @@ export function Footer() {
           {/* Navigation Columns */}
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 font-mono text-xs uppercase tracking-[0.14em]">
             <div>
-              <p className="text-[#71717A] mb-4">Collections</p>
+              <p className="text-[#71717A] mb-4">Storefront</p>
               <ul className="space-y-2.5">
                 <li>
-                  <Link href="/#lineup" className="hover:text-[#D90429]">
-                    Drop 04 Lineup
+                  <Link href="/shop" className="hover:text-[#D90429]">
+                    Shop All
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#lookbook" className="hover:text-[#D90429]">
-                    Lookbook
+                  <Link href="/category/outerwear" className="hover:text-[#D90429]">
+                    Outerwear
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#archive" className="hover:text-[#D90429]">
-                    Archive Pieces
+                  <Link href="/category/tops" className="hover:text-[#D90429]">
+                    Tops
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/category/bottoms" className="hover:text-[#D90429]">
+                    Bottoms
                   </Link>
                 </li>
               </ul>
@@ -89,44 +94,54 @@ export function Footer() {
               <p className="text-[#71717A] mb-4">Client Care</p>
               <ul className="space-y-2.5">
                 <li>
-                  <Link href="/auth" className="hover:text-[#D90429]">
-                    Account / Orders
+                  <Link href="/track-order" className="hover:text-[#D90429]">
+                    Track Order
                   </Link>
                 </li>
                 <li>
-                  <span className="text-[#A1A1AA]">Shipping & Returns</span>
+                  <Link href="/cart" className="hover:text-[#D90429]">
+                    Shopping Bag
+                  </Link>
                 </li>
                 <li>
-                  <span className="text-[#A1A1AA]">Size Guide</span>
+                  <Link href="/checkout" className="hover:text-[#D90429]">
+                    Guest Checkout
+                  </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <p className="text-[#71717A] mb-4">Studio</p>
+              <p className="text-[#71717A] mb-4">KANTO</p>
               <ul className="space-y-2.5">
                 <li>
-                  <span className="text-[#A1A1AA]">Instagram</span>
+                  <Link href="/about" className="hover:text-[#D90429]">
+                    About Brand
+                  </Link>
                 </li>
                 <li>
-                  <span className="text-[#A1A1AA]">X / Twitter</span>
+                  <Link href="/contact" className="hover:text-[#D90429]">
+                    Contact
+                  </Link>
                 </li>
                 <li>
-                  <span className="text-[#A1A1AA]">Contact</span>
+                  <Link href="/admin/login" className="text-[#71717A] hover:text-[#D90429]">
+                    Admin Portal
+                  </Link>
                 </li>
               </ul>
             </div>
           </div>
         </div>
 
-        {/* Bottom Copyright + Oversized Ghosted Wordmark */}
-        <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#71717A]">
-          <span>© 2026 KANTO WEARS. ALL RIGHTS RESERVED.</span>
-          <span>CRIMSON MONOLITH EDITION</span>
+        {/* Bottom Copyright + Ghost Watermark */}
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#71717A]">
+          <p>© {new Date().getFullYear()} KANTO LUXURY WEARS. ALL RIGHTS RESERVED.</p>
+          <p>STRICTLY RED · BLACK · WHITE</p>
         </div>
 
         <div
-          className="mt-8 select-none pointer-events-none text-center font-display font-extrabold uppercase tracking-[-0.04em] leading-none text-white/[0.04] text-[13vw] sm:text-[11vw] lg:text-[138px]"
+          className="mt-6 select-none pointer-events-none text-center font-display text-[13vw] sm:text-[110px] lg:text-[148px] font-extrabold uppercase tracking-[-0.04em] leading-none text-white/[0.04]"
           aria-hidden="true"
         >
           KANTO WEARS

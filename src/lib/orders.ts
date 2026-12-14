@@ -1,0 +1,200 @@
+import crypto from "crypto";
+import { prisma } from "@/lib/prisma";
+
+export const ORDER_STATUSES = [
+  "PENDING_PAYMENT",
+  "PAID",
+  "PROCESSING",
+  "READY_FOR_DISPATCH",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
+  "REFUNDED",
+] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export interface DeliveryRule {
+  state: string;
+  fee: number;
+}
+
+export function generateOrderReference(): string {
+  const year = new Date().getFullYear();
+  const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
+  return `KNT-${year}-${suffix}`;
+}
+
+export function calculateDeliveryFee(
+  subtotal: number,
+  state: string,
+  config: {
+    defaultDeliveryFee: number;
+    freeShippingThreshold: number;
+    deliveryRulesJson: string;
+  }
+): number {
+  if (
+    config.freeShippingThreshold > 0 &&
+    subtotal >= config.freeShippingThreshold
+  ) {
+    return 0;
+  }
+  try {
+    const rules = JSON.parse(config.deliveryRulesJson) as DeliveryRule[];
+    if (Array.isArray(rules)) {
+      const normalized = state.trim().toLowerCase();
+      const matched = rules.find(
+        (r) => r.state.trim().toLowerCase() === normalized
+      );
+      if (matched && typeof matched.fee === "number" && matched.fee >= 0) {
+        return matched.fee;
+      }
+    }
+  } catch {
+    // fallback to default fee
+  }
+  return config.defaultDeliveryFee;
+}
+
+export async function confirmOrderPayment(params: {
+  orderId: string;
+  transactionRef: string;
+  amount: number;
+  rawPayload?: string;
+  changedBy?: string;
+}) {
+  const { orderId, transactionRef, amount, rawPayload, changedBy = "BACHS_WEBHOOK" } = params;
+
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({
+      where: { id: orderId },
+      include: { items: true },
+    });
+
+    if (!order) {
+      throw new Error("Order not found");
+    }
+
+    // Idempotency guard: prevent duplicate payment processing & stock deduction
+    if (order.paymentStatus === "PAID" && order.stockDeducted) {
+      return { alreadyProcessed: true, order };
+    }
+
+    if (amount + 0.01 < order.totalAmount) {
+      throw new Error(
+        `Paid amount (${amount}) is less than order total (${order.totalAmount})`
+      );
+    }
+
+    // Deduct stock atomically if not yet deducted
+    if (!order.stockDeducted) {
+      for (const item of order.items) {
+        if (!item.variationId) continue;
+        const variation = await tx.productVariation.findUnique({
+          where: { id: item.variationId },
+        });
+        if (!variation || variation.stock < item.quantity) {
+          throw new Error(
+            `Insufficient stock for ${item.productName} (${item.size})`
+          );
+        }
+        await tx.productVariation.update({
+          where: { id: item.variationId },
+          data: { stock: { decrement: item.quantity } },
+        });
+      }
+    }
+
+    await tx.paymentTransaction.updateMany({
+      where: { reference: transactionRef },
+      data: {
+        status: "SUCCEEDED",
+        verifiedAt: new Date(),
+        rawPayload: rawPayload ?? undefined,
+      },
+    });
+
+    const updatedOrder = await tx.order.update({
+      where: { id: order.id },
+      data: {
+        paymentStatus: "PAID",
+        status: order.status === "PENDING_PAYMENT" ? "PAID" : order.status,
+        stockDeducted: true,
+        statusHistory: {
+          create: {
+            status: "PAID",
+            note: `Payment verified (${transactionRef})`,
+            changedBy,
+          },
+        },
+      },
+      include: {
+        items: true,
+        payments: true,
+        statusHistory: { orderBy: { createdAt: "desc" } },
+      },
+    });
+
+    return { alreadyProcessed: false, order: updatedOrder };
+  });
+}
+
+export async function updateOrderStatusWithInventory(params: {
+  orderId: string;
+  newStatus: OrderStatus;
+  note?: string;
+  changedBy: string;
+}) {
+  const { orderId, newStatus, note, changedBy } = params;
+
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({
+      where: { id: orderId },
+      include: { items: true },
+    });
+    if (!order) throw new Error("Order not found");
+
+    const shouldRestoreStock =
+      (newStatus === "CANCELLED" || newStatus === "REFUNDED") &&
+      order.stockDeducted;
+
+    if (shouldRestoreStock) {
+      for (const item of order.items) {
+        if (!item.variationId) continue;
+        await tx.productVariation.update({
+          where: { id: item.variationId },
+          data: { stock: { increment: item.quantity } },
+        });
+      }
+    }
+
+    const updated = await tx.order.update({
+      where: { id: orderId },
+      data: {
+        status: newStatus,
+        stockDeducted: shouldRestoreStock ? false : order.stockDeducted,
+        paymentStatus:
+          newStatus === "REFUNDED" ? "REFUNDED" : order.paymentStatus,
+        statusHistory: {
+          create: {
+            status: newStatus,
+            note:
+              note ||
+              (shouldRestoreStock
+                ? `Status updated to ${newStatus}; inventory restored.`
+                : `Status updated to ${newStatus}`),
+            changedBy,
+          },
+        },
+      },
+      include: {
+        items: true,
+        payments: true,
+        statusHistory: { orderBy: { createdAt: "desc" } },
+      },
+    });
+
+    return updated;
+  });
+}

@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { PRODUCTS } from "@/data/products";
+import { Product } from "@/types/store";
 
 export function SearchModal() {
   const { isSearchOpen, closeSearch } = useCart();
   const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!isSearchOpen) return;
@@ -18,17 +20,32 @@ export function SearchModal() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isSearchOpen, closeSearch]);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return PRODUCTS;
-    return PRODUCTS.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.colorway.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q)
-    );
-  }, [query]);
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(
+          `/api/store/products?q=${encodeURIComponent(query.trim())}`,
+          { signal: controller.signal }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { products: Product[] };
+          setResults(data.products || []);
+        }
+      } catch {
+        // Ignore abort errors
+      } finally {
+        setLoading(false);
+      }
+    }, 150);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, isSearchOpen]);
 
   if (!isSearchOpen) return null;
 
@@ -63,7 +80,11 @@ export function SearchModal() {
         </div>
 
         <div className="mt-5 max-h-[380px] overflow-y-auto divide-y divide-[#E5E5E7]">
-          {results.length === 0 ? (
+          {loading ? (
+            <p className="py-8 text-center font-mono text-xs uppercase tracking-[0.14em] text-[#52525B]">
+              Searching catalogue...
+            </p>
+          ) : results.length === 0 ? (
             <p className="py-8 text-center font-mono text-xs uppercase tracking-[0.14em] text-[#52525B]">
               No matching garments found.
             </p>
@@ -96,6 +117,16 @@ export function SearchModal() {
               </Link>
             ))
           )}
+        </div>
+
+        <div className="mt-4 border-t border-[#E5E5E7] pt-3 flex justify-end">
+          <Link
+            href={`/shop${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}
+            onClick={closeSearch}
+            className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#0B0B0C] hover:text-[#D90429]"
+          >
+            View All Results in Shop →
+          </Link>
         </div>
       </div>
     </div>

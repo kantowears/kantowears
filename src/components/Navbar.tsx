@@ -5,17 +5,22 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 
 interface NavbarProps {
-  /**
-   * Optional auth integration hook for the Auth agent.
-   * Pass current user display name/email or handleSignIn when wired.
-   */
-  userLabel?: string | null;
-  onAuthClick?: () => void;
+  categories?: Array<{ id: string; name: string; slug: string }>;
 }
 
-export function Navbar({ userLabel = null, onAuthClick }: NavbarProps) {
+export function Navbar({ categories }: NavbarProps) {
   const { totalItems, openCart, openSearch } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navCategories =
+    categories && categories.length > 0
+      ? categories
+      : [
+          { id: "outerwear", name: "OUTERWEAR", slug: "outerwear" },
+          { id: "tops", name: "TOPS", slug: "tops" },
+          { id: "bottoms", name: "BOTTOMS", slug: "bottoms" },
+          { id: "accessories", name: "ACCESSORIES", slug: "accessories" },
+        ];
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E5E5E7]">
@@ -68,40 +73,25 @@ export function Navbar({ userLabel = null, onAuthClick }: NavbarProps) {
           />
         </Link>
 
-        {/* Right: Desktop Nav + Auth Slot + Bag */}
+        {/* Right: Desktop Nav + Track Order + Bag */}
         <div className="flex items-center gap-5 sm:gap-7">
           <nav
             className="hidden lg:flex items-center gap-7 text-xs font-mono uppercase tracking-[0.14em] text-[#0B0B0C]"
             aria-label="Primary navigation"
           >
-            <Link href="/#lineup" className="kanto-link py-1">
-              New Drops
+            <Link href="/shop" className="kanto-link py-1">
+              Shop
             </Link>
-            <Link href="/#lookbook" className="kanto-link py-1">
-              Lookbook
+            <Link href="/#new-arrivals" className="kanto-link py-1">
+              New Arrivals
             </Link>
-            <Link href="/#archive" className="kanto-link py-1">
-              Archive
+            <Link href="/#categories" className="kanto-link py-1">
+              Categories
+            </Link>
+            <Link href="/track-order" className="kanto-link py-1">
+              Track Order
             </Link>
           </nav>
-
-          {/* Auth integration slot for partner agent */}
-          {onAuthClick ? (
-            <button
-              type="button"
-              onClick={onAuthClick}
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-[0.14em] text-[#0B0B0C] hover:text-[#D90429] transition-colors"
-            >
-              <span>{userLabel ?? "Sign In"}</span>
-            </button>
-          ) : (
-            <Link
-              href="/auth"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-[0.14em] text-[#0B0B0C] hover:text-[#D90429] transition-colors"
-            >
-              <span>{userLabel ?? "Sign In"}</span>
-            </Link>
-          )}
 
           <button
             type="button"
@@ -120,38 +110,59 @@ export function Navbar({ userLabel = null, onAuthClick }: NavbarProps) {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="border-t border-[#E5E5E7] bg-white px-4 py-5 lg:hidden">
-          <nav className="flex flex-col gap-4 text-xs font-mono uppercase tracking-[0.16em]">
+          <nav className="flex flex-col gap-3.5 text-xs font-mono uppercase tracking-[0.16em]">
             <Link
-              href="/#lineup"
+              href="/shop"
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
             >
-              <span>New Drops</span>
+              <span>Shop All</span>
               <span className="text-[#D90429]">01</span>
             </Link>
             <Link
-              href="/#lookbook"
+              href="/#new-arrivals"
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
             >
-              <span>Lookbook</span>
+              <span>New Arrivals</span>
               <span className="text-[#D90429]">02</span>
             </Link>
+            <div className="border-y border-[#E5E5E7] py-2.5 flex flex-col gap-2">
+              <span className="text-[10px] text-[#52525B]">Categories</span>
+              {navCategories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/category/${cat.slug}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-0.5 text-[#0B0B0C] hover:text-[#D90429]"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
             <Link
-              href="/#archive"
+              href="/cart"
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
             >
-              <span>Archive</span>
+              <span>Shopping Cart ({totalItems})</span>
               <span className="text-[#D90429]">03</span>
             </Link>
             <Link
-              href="/auth"
+              href="/track-order"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between border-t border-[#E5E5E7] pt-3 text-[#0B0B0C] hover:text-[#D90429]"
+              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
             >
-              <span>{userLabel ?? "Sign In / Account"}</span>
-              <span>→</span>
+              <span>Track Order</span>
+              <span className="text-[#D90429]">04</span>
+            </Link>
+            <Link
+              href="/about"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between py-1 text-[#52525B] hover:text-[#D90429]"
+            >
+              <span>About Kanto</span>
+              <span>—</span>
             </Link>
           </nav>
         </div>

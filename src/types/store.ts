@@ -1,11 +1,6 @@
-export type ProductCategory =
-  | "ALL"
-  | "OUTERWEAR"
-  | "TOPS"
-  | "BOTTOMS"
-  | "ACCESSORIES";
+export type ProductCategory = string;
 
-export type SizeOption = "S" | "M" | "L" | "XL";
+export type SizeOption = "S" | "M" | "L" | "XL" | "ONE SIZE";
 
 export type ProductBadge = "NEW DROP" | "ARCHIVE" | "LOW STOCK" | "LIMITED";
 
@@ -14,16 +9,21 @@ export interface Product {
   slug: string;
   sku: string;
   name: string;
-  category: Exclude<ProductCategory, "ALL">;
+  category: string;
   price: number;
   originalPrice?: number;
   badge?: ProductBadge;
   colorway: string;
   image: string;
+  images?: string[];
   sizes: SizeOption[];
   description: string;
   details: string[];
   featured?: boolean;
+  isBestSeller?: boolean;
+  isNewArrival?: boolean;
+  totalStock?: number;
+  variationStock?: Record<string, { id: string; stock: number }>;
 }
 
 export interface CartItem {
@@ -40,4 +40,5 @@ export interface HeroSlide {
   ctaLabel: string;
   targetCategory: ProductCategory;
   image: string;
+  destinationUrl?: string;
 }

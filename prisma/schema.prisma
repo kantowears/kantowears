@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Category {
+  id           String    @id @default(cuid())
+  name         String
+  slug         String    @unique
+  description  String?
+  image        String?
+  displayOrder Int       @default(0)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  products     Product[]
+}
+
+model Product {
+  id            String             @id @default(cuid())
+  slug          String             @unique
+  sku           String             @unique
+  name          String
+  description   String
+  details       String             @default("[]") // JSON array of bullet points
+  price         Float
+  discountPrice Float?
+  badge         String?
+  colorway      String             @default("Obsidian Black")
+  isFeatured    Boolean            @default(false)
+  isBestSeller  Boolean            @default(false)
+  isNewArrival  Boolean            @default(true)
+  isPublished   Boolean            @default(true)
+  categoryId    String
+  category      Category           @relation(fields: [categoryId], references: [id])
+  images        ProductImage[]
+  variations    ProductVariation[]
+  orderItems    OrderItem[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([categoryId])
+  @@index([isPublished])
+}
+
+model ProductImage {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url          String
+  alt          String?
+  displayOrder Int      @default(0)
+  isPrimary    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([productId])
+}
+
+model ProductVariation {
+  id                String      @id @default(cuid())
+  productId         String
+  product           Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size              String
+  color             String      @default("Default")
+  sku               String      @unique
+  stock             Int         @default(0)
+  lowStockThreshold Int         @default(5)
+  orderItems        OrderItem[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@unique([productId, size, color])
+  @@index([productId])
+}
+
+model Order {
+  id              String               @id @default(cuid())
+  orderReference  String               @unique
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  deliveryAddress String
+  state           String
+  city            String
+  deliveryNotes   String?
+  subtotal        Float
+  deliveryFee     Float
+  totalAmount     Float
+  status          String               @default("PENDING_PAYMENT")
+  paymentStatus   String               @default("UNPAID")
+  stockDeducted   Boolean              @default(false)
+  items           OrderItem[]
+  payments        PaymentTransaction[]
+  statusHistory   OrderStatusHistory[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([customerEmail])
+  @@index([status])
+  @@index([paymentStatus])
+}
+
+model OrderItem {
+  id          String            @id @default(cuid())
+  orderId     String
+  order       Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product           @relation(fields: [productId], references: [id])
+  variationId String?
+  variation   ProductVariation? @relation(fields: [variationId], references: [id], onDelete: SetNull)
+  productName String
+  productSlug String
+  sku         String
+  size        String
+  colorway    String
+  unitPrice   Float
+  quantity    Int
+  lineTotal   Float
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  changedBy String   @default("SYSTEM")
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model PaymentTransaction {
+  id          String    @id @default(cuid())
+  orderId     String
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider    String    @default("BACHS")
+  reference   String    @unique
+  checkoutUrl String?
+  amount      Float
+  currency    String    @default("USD")
+  status      String    @default("PENDING")
+  rawPayload  String?
+  verifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model PromotionalBanner {
+  id             String   @id @default(cuid())
+  title          String
+  subtitle       String?
+  ctaLabel       String   @default("SHOP NOW")
+  destinationUrl String   @default("/shop")
+  imageUrl       String
+  placement      String   @default("HERO")
+  displayOrder   Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model StoreConfig {
+  id                       String   @id @default("default")
+  storeName                String   @default("KANTO LUXURY WEARS")
+  supportEmail             String   @default("concierge@kantowears.com")
+  supportPhone             String   @default("+234 800 000 0000")
+  currency                 String   @default("USD")
+  currencySymbol           String   @default("$")
+  defaultDeliveryFee       Float    @default(15)
+  freeShippingThreshold    Float    @default(120)
+  deliveryRulesJson        String   @default("[]")
+  lowStockDefaultThreshold Int      @default(5)
+  updatedAt                DateTime @updatedAt
+}

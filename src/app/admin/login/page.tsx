@@ -1,0 +1,111 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+export default function AdminLoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("admin@kantowears.com");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/admin/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setError(data.error || "Invalid credentials");
+        setLoading(false);
+        return;
+      }
+
+      router.push("/admin");
+      router.refresh();
+    } catch {
+      setError("Network error while signing in.");
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0B0B0C] text-white flex flex-col justify-center items-center px-4">
+      <div className="w-full max-w-md border border-[#27272A] bg-[#161618] p-8 sm:p-10">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 bg-[#D90429]" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
+              ADMIN CONTROL CENTRE
+            </span>
+          </div>
+          <Link
+            href="/"
+            className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A1A1AA] hover:text-white"
+          >
+            Storefront →
+          </Link>
+        </div>
+
+        <h1 className="mt-4 font-display text-2xl font-extrabold uppercase tracking-[0.06em]">
+          KANTO LUXURY WEARS
+        </h1>
+        <p className="mt-1 text-xs text-[#A1A1AA]">
+          Sign in to manage products, inventory, orders, and analytics.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          {error && (
+            <div className="border border-[#D90429] bg-[#D90429]/10 p-3 font-mono text-xs text-[#D90429]">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA] mb-1.5">
+              Admin Email
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full border border-[#27272A] bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-white focus:border-[#D90429] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA] mb-1.5">
+              Password
+            </label>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              className="w-full border border-[#27272A] bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-white focus:border-[#D90429] focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-[#D90429] py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#B00320] transition-colors disabled:opacity-50"
+          >
+            {loading ? "Authenticating..." : "Sign In to Dashboard →"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

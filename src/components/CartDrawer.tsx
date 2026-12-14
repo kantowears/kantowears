@@ -207,6 +207,13 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
                   Proceed to Checkout →
                 </Link>
               )}
+              <Link
+                href="/cart"
+                onClick={closeCart}
+                className="w-full border border-[#0B0B0C] py-2.5 text-center text-[11px] font-mono uppercase tracking-[0.16em] text-[#0B0B0C] hover:bg-[#F5F5F6] transition-colors"
+              >
+                View Full Cart
+              </Link>
               <button
                 type="button"
                 onClick={clearCart}

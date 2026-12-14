@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
-import { PRODUCTS } from "@/data/products";
+import {
+  getActiveCategories,
+  getPublishedProductBySlug,
+  getPublishedProducts,
+} from "@/lib/store-data";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({
-    slug: product.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export default async function ProductPage({
   params,
@@ -14,11 +14,25 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const [product, allProducts, categories] = await Promise.all([
+    getPublishedProductBySlug(slug),
+    getPublishedProducts(),
+    getActiveCategories(),
+  ]);
 
   if (!product) {
     notFound();
   }
 
-  return <ProductDetailClient product={product} />;
+  const related = allProducts
+    .filter((p) => p.id !== product.id)
+    .slice(0, 3);
+
+  return (
+    <ProductDetailClient
+      product={product}
+      related={related}
+      categories={categories}
+    />
+  );
 }

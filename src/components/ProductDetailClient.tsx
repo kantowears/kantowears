@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Product, SizeOption } from "@/types/store";
-import { PRODUCTS } from "@/data/products";
+import { SizeOption } from "@/types/store";
+import type { StoreProductWithStock } from "@/lib/store-data";
 import { useCart } from "@/context/CartContext";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
@@ -12,20 +12,45 @@ import { SearchModal } from "./SearchModal";
 import { ProductCard } from "./ProductCard";
 
 interface ProductDetailClientProps {
-  product: Product;
+  product: StoreProductWithStock;
+  related: StoreProductWithStock[];
+  categories: Array<{ id: string; name: string; slug: string }>;
 }
 
-export function ProductDetailClient({ product }: ProductDetailClientProps) {
+export function ProductDetailClient({
+  product,
+  related,
+  categories,
+}: ProductDetailClientProps) {
   const { addItem } = useCart();
-  const [selectedSize, setSelectedSize] = useState<SizeOption>(
-    product.sizes[1] ?? product.sizes[0]
-  );
 
-  const related = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 3);
+  const firstAvailableSize =
+    product.sizes.find((s) => (product.variationStock[s]?.stock ?? 0) > 0) ||
+    product.sizes[0] ||
+    "M";
+
+  const [selectedSize, setSelectedSize] = useState<SizeOption>(firstAvailableSize);
+  const [quantity, setQuantity] = useState(1);
+  const [activeImage, setActiveImage] = useState(
+    product.images[0] || product.image
+  );
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
+  const selectedStock = product.variationStock[selectedSize]?.stock ?? 0;
+  const isOutOfStock = selectedStock <= 0;
+
+  const handleAdd = () => {
+    if (isOutOfStock) return;
+    for (let i = 0; i < Math.min(quantity, selectedStock); i++) {
+      addItem(product, selectedSize, i === 0);
+    }
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1400);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
-      <Navbar />
+      <Navbar categories={categories} />
 
       <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-10 lg:py-16">
         {/* Breadcrumb */}
@@ -33,13 +58,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#52525B]"
           aria-label="Breadcrumb"
         >
-          <Link href="/" className="hover:text-[#D90429] transition-colors">
+          <Link href="/" className="hover:text-[#D90429]">
             Home
           </Link>
           <span>/</span>
           <Link
-            href="/#lineup"
-            className="hover:text-[#D90429] transition-colors"
+            href={`/category/${product.category.toLowerCase()}`}
+            className="hover:text-[#D90429]"
           >
             {product.category}
           </Link>
@@ -47,28 +72,50 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           <span className="text-[#0B0B0C]">{product.name}</span>
         </nav>
 
-        {/* Product Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
-          {/* Left: Studio Image */}
-          <div className="lg:col-span-7">
+          {/* Left: Studio Multi-Image Gallery */}
+          <div className="lg:col-span-7 space-y-4">
             <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6] border border-[#E5E5E7]">
               <img
-                src={product.image}
+                src={activeImage}
                 alt={product.name}
                 className="h-full w-full object-cover object-top"
               />
               {product.badge && (
-                <span className="absolute left-4 top-4 bg-[#D90429] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-white">
+                <span className="absolute left-4 top-4 bg-[#D90429] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                   {product.badge}
                 </span>
               )}
             </div>
+
+            {product.images.length > 1 && (
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+                {product.images.map((imgUrl, idx) => (
+                  <button
+                    key={`${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveImage(imgUrl)}
+                    className={`aspect-[3/4] overflow-hidden border bg-[#F5F5F6] transition-colors ${
+                      activeImage === imgUrl
+                        ? "border-[#D90429]"
+                        : "border-[#E5E5E7] hover:border-[#0B0B0C]"
+                    }`}
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={`${product.name} view ${idx + 1}`}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Right: Details & Purchase Controls */}
+          {/* Right: Purchase & Spec Panel */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em] text-[#52525B]">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-[#52525B]">
                 <span>{product.sku}</span>
                 <span>{product.category}</span>
               </div>
@@ -77,50 +124,64 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 {product.name}
               </h1>
 
-              <div className="mt-4 flex items-baseline gap-3">
+              <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-[#52525B]">
+                {product.colorway}
+              </p>
+
+              <div className="mt-6 flex items-baseline gap-3 border-y border-[#E5E5E7] py-5">
                 <span className="font-mono text-2xl font-semibold text-[#0B0B0C]">
                   ${product.price}
                 </span>
                 {product.originalPrice && (
-                  <span className="font-mono text-sm text-[#52525B] line-through">
+                  <span className="font-mono text-base text-[#52525B] line-through">
                     ${product.originalPrice}
                   </span>
                 )}
+                <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]">
+                  {product.totalStock > 0
+                    ? `${product.totalStock} Total Units`
+                    : "Sold Out"}
+                </span>
               </div>
 
-              <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-[#52525B]">
-                Colorway:{" "}
-                <span className="text-[#0B0B0C]">{product.colorway}</span>
-              </p>
-
-              <div className="my-6 h-[1px] w-full bg-[#E5E5E7]" />
-
-              <p className="text-sm leading-relaxed text-[#52525B]">
+              <p className="mt-6 text-sm leading-relaxed text-[#52525B]">
                 {product.description}
               </p>
 
               {/* Size Selector */}
               <div className="mt-8">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#0B0B0C]">
-                    Select Size
-                  </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#52525B]">
-                    Editorial Boxy Fit
+                <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em]">
+                  <span>Select Size</span>
+                  <span
+                    className={
+                      isOutOfStock ? "text-[#D90429]" : "text-[#52525B]"
+                    }
+                  >
+                    {isOutOfStock
+                      ? `${selectedSize} — Out of Stock`
+                      : `${selectedStock} Available in ${selectedSize}`}
                   </span>
                 </div>
 
                 <div className="mt-3 grid grid-cols-4 gap-2.5">
                   {product.sizes.map((size) => {
                     const active = selectedSize === size;
+                    const stock = product.variationStock[size]?.stock ?? 0;
+                    const disabled = stock <= 0;
                     return (
                       <button
                         key={size}
                         type="button"
-                        onClick={() => setSelectedSize(size)}
-                        className={`py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] border transition-colors ${
-                          active
-                            ? "border-[#D90429] bg-[#0B0B0C] text-white"
+                        disabled={disabled}
+                        onClick={() => {
+                          setSelectedSize(size);
+                          setQuantity(1);
+                        }}
+                        className={`h-12 border font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                          disabled
+                            ? "border-[#E5E5E7] bg-[#F5F5F6] text-[#A1A1AA] line-through cursor-not-allowed"
+                            : active
+                            ? "border-[#0B0B0C] bg-[#0B0B0C] text-white"
                             : "border-[#E5E5E7] bg-white text-[#0B0B0C] hover:border-[#0B0B0C]"
                         }`}
                       >
@@ -131,52 +192,95 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 </div>
               </div>
 
+              {/* Quantity Selector */}
+              {!isOutOfStock && (
+                <div className="mt-6 flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-[0.14em]">
+                    Quantity
+                  </span>
+                  <div className="inline-flex items-center border border-[#E5E5E7]">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="h-10 w-10 font-mono text-sm hover:bg-[#F5F5F6]"
+                      aria-label="Decrease quantity"
+                    >
+                      −
+                    </button>
+                    <span className="w-10 text-center font-mono text-xs font-semibold">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuantity((q) => Math.min(selectedStock, q + 1))
+                      }
+                      className="h-10 w-10 font-mono text-sm hover:bg-[#F5F5F6]"
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Add to Bag CTA */}
               <button
                 type="button"
-                onClick={() => addItem(product, selectedSize, true)}
-                className="mt-6 w-full bg-[#0B0B0C] py-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white hover:bg-[#D90429] transition-colors ease-kanto"
+                disabled={isOutOfStock}
+                onClick={handleAdd}
+                className={`mt-6 w-full py-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors ease-kanto ${
+                  isOutOfStock
+                    ? "bg-[#A1A1AA] cursor-not-allowed"
+                    : "bg-[#0B0B0C] hover:bg-[#D90429]"
+                }`}
               >
-                Add to Bag — ${product.price}
+                {isOutOfStock
+                  ? "Out of Stock"
+                  : addedFeedback
+                  ? `Added (${selectedSize}) to Bag`
+                  : `Add to Bag — $${(product.price * quantity).toFixed(2)}`}
               </button>
 
               {/* Construction Details */}
-              <div className="mt-8 border-t border-[#E5E5E7] pt-6">
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#0B0B0C] mb-3">
-                  Construction & Specifications
-                </p>
-                <ul className="space-y-2 text-xs text-[#52525B]">
-                  {product.details.map((detail) => (
-                    <li key={detail} className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 bg-[#D90429] shrink-0" />
-                      <span>{detail}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {product.details.length > 0 && (
+                <div className="mt-8 border-t border-[#E5E5E7] pt-6">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0B0B0C]">
+                    Construction & Specs
+                  </p>
+                  <ul className="mt-3 space-y-2 text-xs text-[#52525B]">
+                    {product.details.map((detail) => (
+                      <li key={detail} className="flex items-start gap-2.5">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#D90429]" />
+                        <span>{detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
         {/* Related Pieces */}
-        <section className="mt-20 border-t border-[#E5E5E7] pt-14">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em]">
-              Complete the Look
+        {related.length > 0 && (
+          <section className="mt-20 border-t border-[#E5E5E7] pt-14">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 bg-[#D90429]" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+                COMPLETE THE SILHOUETTE
+              </span>
+            </div>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em]">
+              More from Kanto
             </h2>
-            <Link
-              href="/#lineup"
-              className="font-mono text-xs uppercase tracking-[0.16em] text-[#0B0B0C] hover:text-[#D90429]"
-            >
-              View All →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {related.map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))}
-          </div>
-        </section>
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {related.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer />

@@ -13,16 +13,27 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart();
   const [addedSize, setAddedSize] = useState<SizeOption | null>(null);
 
+  const totalStock =
+    product.totalStock ??
+    (product.variationStock
+      ? Object.values(product.variationStock).reduce((s, v) => s + v.stock, 0)
+      : 10);
+  const isOutOfStock = totalStock <= 0;
+
   const handleQuickAdd = (size: SizeOption) => {
+    const sizeStock = product.variationStock?.[size]?.stock ?? 10;
+    if (sizeStock <= 0) return;
     addItem(product, size, true);
     setAddedSize(size);
     setTimeout(() => setAddedSize(null), 1200);
   };
 
-  const badgeClass =
-    product.badge === "NEW DROP" || product.badge === "LIMITED"
-      ? "bg-[#D90429] text-white"
-      : "bg-[#0B0B0C] text-white";
+  const badgeText = isOutOfStock ? "SOLD OUT" : product.badge;
+  const badgeClass = isOutOfStock
+    ? "bg-[#52525B] text-white"
+    : badgeText === "NEW DROP" || badgeText === "LIMITED"
+    ? "bg-[#D90429] text-white"
+    : "bg-[#0B0B0C] text-white";
 
   return (
     <article className="group flex flex-col">
@@ -36,16 +47,18 @@ export function ProductCard({ product }: ProductCardProps) {
           <img
             src={product.image}
             alt={product.name}
-            className="h-full w-full object-cover object-top transition-transform duration-500 ease-kanto group-hover:scale-[1.03]"
+            className={`h-full w-full object-cover object-top transition-transform duration-500 ease-kanto group-hover:scale-[1.03] ${
+              isOutOfStock ? "opacity-60 grayscale" : ""
+            }`}
           />
         </Link>
 
         {/* Top-Left Micro Badge */}
-        {product.badge && (
+        {badgeText && (
           <span
             className={`absolute left-3 top-3 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] ${badgeClass}`}
           >
-            {product.badge}
+            {badgeText}
           </span>
         )}
 
@@ -55,25 +68,37 @@ export function ProductCard({ product }: ProductCardProps) {
         </span>
 
         {/* Hover Quick-Size Bar */}
-        <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-kanto bg-white/95 backdrop-blur-sm border-t border-[#0B0B0C] px-3 py-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B]">
-              {addedSize ? `Added ${addedSize}` : "Quick Add"}
-            </span>
-            <div className="flex items-center gap-1">
-              {product.sizes.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => handleQuickAdd(size)}
-                  className="h-7 min-w-7 px-1.5 border border-[#E5E5E7] bg-white font-mono text-[11px] font-medium text-[#0B0B0C] hover:border-[#D90429] hover:bg-[#D90429] hover:text-white transition-colors"
-                >
-                  {size}
-                </button>
-              ))}
+        {!isOutOfStock && (
+          <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-kanto bg-white/95 backdrop-blur-sm border-t border-[#0B0B0C] px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B]">
+                {addedSize ? `Added ${addedSize}` : "Quick Add"}
+              </span>
+              <div className="flex items-center gap-1">
+                {product.sizes.map((size) => {
+                  const sizeStock = product.variationStock?.[size]?.stock ?? 10;
+                  const disabled = sizeStock <= 0;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => handleQuickAdd(size)}
+                      title={disabled ? `${size} Out of Stock` : `Add ${size}`}
+                      className={`h-7 min-w-7 px-1.5 border font-mono text-[11px] font-medium transition-colors ${
+                        disabled
+                          ? "border-[#E5E5E7] bg-[#F5F5F6] text-[#A1A1AA] line-through cursor-not-allowed"
+                          : "border-[#E5E5E7] bg-white text-[#0B0B0C] hover:border-[#D90429] hover:bg-[#D90429] hover:text-white"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Product Meta */}
@@ -86,7 +111,10 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </Link>
           <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#52525B]">
-            {product.colorway}
+            {product.colorway} ·{" "}
+            <span className={isOutOfStock ? "text-[#D90429]" : ""}>
+              {isOutOfStock ? "Out of Stock" : totalStock <= 5 ? `Only ${totalStock} Left` : "In Stock"}
+            </span>
           </p>
         </div>
 
