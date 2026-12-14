@@ -21,7 +21,8 @@
   --color-muted: var(--kanto-muted);
   --color-crimson: var(--kanto-crimson);
   --color-crimson-dark: var(--kanto-crimson-dark);
-  --font-display: var(--font-syne), sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-jakarta), sans-serif;
   --font-mono: var(--font-mono), monospace;
 }

@@ -16,16 +16,16 @@ export function Navbar({ categories }: NavbarProps) {
     categories && categories.length > 0
       ? categories
       : [
-          { id: "outerwear", name: "OUTERWEAR", slug: "outerwear" },
-          { id: "tops", name: "TOPS", slug: "tops" },
-          { id: "bottoms", name: "BOTTOMS", slug: "bottoms" },
-          { id: "accessories", name: "ACCESSORIES", slug: "accessories" },
+          { id: "vintage", name: "Vintage", slug: "vintage" },
+          { id: "cuban-wear", name: "Cuban Wear", slug: "cuban-wear" },
+          { id: "pants", name: "Pants", slug: "pants" },
+          { id: "top-collections", name: "Top Collections", slug: "top-collections" },
         ];
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E5E5E7]">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-8">
-        {/* Left: Mobile Menu + Search */}
+      <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:px-8">
+        {/* Left: Mobile Menu + Brand Wordmark */}
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -38,14 +38,52 @@ export function Navbar({ categories }: NavbarProps) {
               <span className="block h-[1.5px] w-4 bg-current" />
               <span className="block h-[1.5px] w-4 bg-current" />
             </span>
-            <span>Menu</span>
           </button>
 
+          <Link
+            href="/"
+            className="font-display text-2xl sm:text-[26px] font-bold tracking-[0.06em] uppercase text-[#0B0B0C] flex items-center gap-1.5"
+          >
+            <span>KANTO</span>
+            <span
+              className="inline-block h-2 w-2 bg-[#D90429]"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+
+        {/* Center: PRD 4.3 Primary Navigation */}
+        <nav
+          className="hidden lg:flex items-center gap-6 xl:gap-8 text-[11px] font-mono uppercase tracking-[0.16em] text-[#0B0B0C]"
+          aria-label="Primary navigation"
+        >
+          <Link href="/" className="kanto-link py-1">
+            Home
+          </Link>
+          <Link href="/shop" className="kanto-link py-1">
+            Shop
+          </Link>
+          <Link href="/#vintage" className="kanto-link py-1">
+            Vintage
+          </Link>
+          <Link href="/#cuban-wear" className="kanto-link py-1">
+            Cuban Wear
+          </Link>
+          <Link href="/#pants" className="kanto-link py-1">
+            Pants
+          </Link>
+          <Link href="/#new-arrivals" className="kanto-link py-1">
+            New Arrivals
+          </Link>
+        </nav>
+
+        {/* Right: Search + Cart */}
+        <div className="flex items-center gap-4 sm:gap-5">
           <button
             type="button"
             onClick={openSearch}
             className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#0B0B0C] hover:text-[#D90429] transition-colors"
-            aria-label="Search Kanto Wears"
+            aria-label="Search Kanto Luxury Wears"
           >
             <svg
               className="h-4 w-4"
@@ -59,39 +97,6 @@ export function Navbar({ categories }: NavbarProps) {
             </svg>
             <span className="hidden sm:inline">Search</span>
           </button>
-        </div>
-
-        {/* Center: Brand Wordmark */}
-        <Link
-          href="/"
-          className="font-display text-lg sm:text-xl font-extrabold tracking-[0.14em] uppercase text-[#0B0B0C] flex items-center gap-1.5"
-        >
-          <span>KANTO WEARS</span>
-          <span
-            className="inline-block h-2 w-2 bg-[#D90429]"
-            aria-hidden="true"
-          />
-        </Link>
-
-        {/* Right: Desktop Nav + Track Order + Bag */}
-        <div className="flex items-center gap-5 sm:gap-7">
-          <nav
-            className="hidden lg:flex items-center gap-7 text-xs font-mono uppercase tracking-[0.14em] text-[#0B0B0C]"
-            aria-label="Primary navigation"
-          >
-            <Link href="/shop" className="kanto-link py-1">
-              Shop
-            </Link>
-            <Link href="/#new-arrivals" className="kanto-link py-1">
-              New Arrivals
-            </Link>
-            <Link href="/#categories" className="kanto-link py-1">
-              Categories
-            </Link>
-            <Link href="/track-order" className="kanto-link py-1">
-              Track Order
-            </Link>
-          </nav>
 
           <button
             type="button"
@@ -112,12 +117,44 @@ export function Navbar({ categories }: NavbarProps) {
         <div className="border-t border-[#E5E5E7] bg-white px-4 py-5 lg:hidden">
           <nav className="flex flex-col gap-3.5 text-xs font-mono uppercase tracking-[0.16em]">
             <Link
+              href="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
+            >
+              <span>Home</span>
+              <span className="text-[#D90429]">01</span>
+            </Link>
+            <Link
               href="/shop"
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
             >
               <span>Shop All</span>
-              <span className="text-[#D90429]">01</span>
+              <span className="text-[#D90429]">02</span>
+            </Link>
+            <Link
+              href="/#vintage"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
+            >
+              <span>Vintage Shirts</span>
+              <span className="text-[#D90429]">03</span>
+            </Link>
+            <Link
+              href="/#cuban-wear"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
+            >
+              <span>Cuban Wear</span>
+              <span className="text-[#D90429]">04</span>
+            </Link>
+            <Link
+              href="/#pants"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
+            >
+              <span>Pants</span>
+              <span className="text-[#D90429]">05</span>
             </Link>
             <Link
               href="/#new-arrivals"
@@ -125,45 +162,27 @@ export function Navbar({ categories }: NavbarProps) {
               className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
             >
               <span>New Arrivals</span>
-              <span className="text-[#D90429]">02</span>
+              <span className="text-[#D90429]">06</span>
             </Link>
-            <div className="border-y border-[#E5E5E7] py-2.5 flex flex-col gap-2">
-              <span className="text-[10px] text-[#52525B]">Categories</span>
+            <div className="border-t border-[#E5E5E7] pt-3 flex flex-col gap-2.5">
               {navCategories.map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/category/${cat.slug}`}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-0.5 text-[#0B0B0C] hover:text-[#D90429]"
+                  className="text-[#52525B] hover:text-[#D90429]"
                 >
                   {cat.name}
                 </Link>
               ))}
+              <Link
+                href="/track-order"
+                onClick={() => setMobileMenuOpen(false)}
+                className="pt-2 text-[#0B0B0C] hover:text-[#D90429]"
+              >
+                Track Order →
+              </Link>
             </div>
-            <Link
-              href="/cart"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
-            >
-              <span>Shopping Cart ({totalItems})</span>
-              <span className="text-[#D90429]">03</span>
-            </Link>
-            <Link
-              href="/track-order"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
-            >
-              <span>Track Order</span>
-              <span className="text-[#D90429]">04</span>
-            </Link>
-            <Link
-              href="/about"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between py-1 text-[#52525B] hover:text-[#D90429]"
-            >
-              <span>About Kanto</span>
-              <span>—</span>
-            </Link>
           </nav>
         </div>
       )}
