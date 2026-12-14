@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { createBachsCheckoutSession } from "@/lib/bachs";
 import { calculateDeliveryFee, generateOrderReference } from "@/lib/orders";
 import { getStoreConfig } from "@/lib/store-data";
+import { sendOrderConfirmationEmail } from "@/lib/email";
 
 interface CheckoutItemInput {
   productId: string;
@@ -19,6 +19,38 @@ interface CheckoutRequestBody {
   city: string;
   deliveryNotes?: string;
   items: CheckoutItemInput[];
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const orderRef = request.nextUrl.searchParams.get("order")?.trim();
+    if (!orderRef) {
+      return NextResponse.json(
+        { error: "Missing order reference" },
+        { status: 400 }
+      );
+    }
+
+    const order = await prisma.order.findUnique({
+      where: { orderReference: orderRef },
+      include: {
+        items: true,
+        statusHistory: { orderBy: { createdAt: "desc" } },
+      },
+    });
+
+    if (!order) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ order });
+  } catch (error) {
+    console.error("[GET /api/checkout]", error);
+    return NextResponse.json(
+      { error: "Failed to load order summary" },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -63,158 +95,143 @@ export async function POST(request: NextRequest) {
 
     const storeConfig = await getStoreConfig();
 
-    // Validate products, prices, and variation stock server-side
-    const verifiedItems: Array<{
-      productId: string;
-      variationId: string;
-      productName: string;
-      productSlug: string;
-      sku: string;
-      size: string;
-      colorway: string;
-      unitPrice: number;
-      quantity: number;
-      lineTotal: number;
-    }> = [];
+    const order = await prisma.$transaction(async (tx) => {
+      const verifiedItems: Array<{
+        productId: string;
+        variationId: string;
+        productName: string;
+        productSlug: string;
+        sku: string;
+        size: string;
+        colorway: string;
+        unitPrice: number;
+        quantity: number;
+        lineTotal: number;
+      }> = [];
 
-    let subtotal = 0;
+      let subtotal = 0;
 
-    for (const reqItem of body.items) {
-      const qty = Math.floor(Number(reqItem.quantity));
-      if (!reqItem.productId || !reqItem.size || qty <= 0) {
-        return NextResponse.json(
-          { error: "Invalid cart item quantity or size." },
-          { status: 400 }
+      for (const reqItem of body.items) {
+        const qty = Math.floor(Number(reqItem.quantity));
+        if (!reqItem.productId || !reqItem.size || qty <= 0) {
+          throw new Error("VALIDATION:Invalid cart item quantity or size.");
+        }
+
+        const product = await tx.product.findFirst({
+          where: { id: reqItem.productId, isPublished: true },
+          include: { variations: true },
+        });
+
+        if (!product) {
+          throw new Error(
+            "VALIDATION:One or more items in your bag are no longer available."
+          );
+        }
+
+        const variation = product.variations.find(
+          (v) => v.size.toUpperCase() === reqItem.size.toUpperCase()
         );
+
+        if (!variation || variation.stock < qty) {
+          const available = variation?.stock ?? 0;
+          throw new Error(
+            `STOCK:Insufficient stock for ${product.name} (Size ${reqItem.size}). Only ${available} left.`
+          );
+        }
+
+        await tx.productVariation.update({
+          where: { id: variation.id },
+          data: { stock: { decrement: qty } },
+        });
+
+        const unitPrice =
+          product.discountPrice !== null && product.discountPrice < product.price
+            ? product.discountPrice
+            : product.price;
+        const lineTotal = Number((unitPrice * qty).toFixed(2));
+        subtotal = Number((subtotal + lineTotal).toFixed(2));
+
+        verifiedItems.push({
+          productId: product.id,
+          variationId: variation.id,
+          productName: product.name,
+          productSlug: product.slug,
+          sku: variation.sku,
+          size: variation.size,
+          colorway: product.colorway,
+          unitPrice,
+          quantity: qty,
+          lineTotal,
+        });
       }
 
-      const product = await prisma.product.findFirst({
-        where: { id: reqItem.productId, isPublished: true },
-        include: { variations: true },
-      });
+      const deliveryFee = calculateDeliveryFee(subtotal, state, storeConfig);
+      const totalAmount = Number((subtotal + deliveryFee).toFixed(2));
+      const orderReference = generateOrderReference();
 
-      if (!product) {
-        return NextResponse.json(
-          { error: "One or more items in your bag are no longer available." },
-          { status: 400 }
-        );
-      }
-
-      const variation = product.variations.find(
-        (v) => v.size.toUpperCase() === reqItem.size.toUpperCase()
-      );
-
-      if (!variation || variation.stock < qty) {
-        const available = variation?.stock ?? 0;
-        return NextResponse.json(
-          {
-            error: `Insufficient stock for ${product.name} (Size ${reqItem.size}). Only ${available} left.`,
+      return tx.order.create({
+        data: {
+          orderReference,
+          customerName,
+          customerEmail,
+          customerPhone,
+          deliveryAddress,
+          state,
+          city,
+          deliveryNotes,
+          subtotal,
+          deliveryFee,
+          totalAmount,
+          status: "PROCESSING",
+          paymentStatus: "PENDING",
+          stockDeducted: true,
+          items: {
+            create: verifiedItems,
           },
-          { status: 409 }
-        );
-      }
-
-      const unitPrice =
-        product.discountPrice !== null && product.discountPrice < product.price
-          ? product.discountPrice
-          : product.price;
-      const lineTotal = Number((unitPrice * qty).toFixed(2));
-      subtotal = Number((subtotal + lineTotal).toFixed(2));
-
-      verifiedItems.push({
-        productId: product.id,
-        variationId: variation.id,
-        productName: product.name,
-        productSlug: product.slug,
-        sku: variation.sku,
-        size: variation.size,
-        colorway: product.colorway,
-        unitPrice,
-        quantity: qty,
-        lineTotal,
-      });
-    }
-
-    const deliveryFee = calculateDeliveryFee(subtotal, state, storeConfig);
-    const totalAmount = Number((subtotal + deliveryFee).toFixed(2));
-    const orderReference = generateOrderReference();
-
-    const origin =
-      request.headers.get("origin") ||
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      "http://localhost:3000";
-
-    const order = await prisma.order.create({
-      data: {
-        orderReference,
-        customerName,
-        customerEmail,
-        customerPhone,
-        deliveryAddress,
-        state,
-        city,
-        deliveryNotes,
-        subtotal,
-        deliveryFee,
-        totalAmount,
-        status: "PENDING_PAYMENT",
-        paymentStatus: "PENDING",
-        items: {
-          create: verifiedItems,
-        },
-        statusHistory: {
-          create: {
-            status: "PENDING_PAYMENT",
-            note: "Guest checkout initiated",
-            changedBy: "SYSTEM",
+          statusHistory: {
+            create: {
+              status: "PROCESSING",
+              note: "Guest order placed from storefront",
+              changedBy: "SYSTEM",
+            },
           },
         },
-      },
+        include: { items: true },
+      });
     });
 
-    const session = await createBachsCheckoutSession({
+    await sendOrderConfirmationEmail({
       orderReference: order.orderReference,
-      amount: totalAmount,
-      currency: storeConfig.currency,
-      customerEmail,
-      customerName,
-      successUrl: `${origin}/order-confirmation?order=${encodeURIComponent(
-        order.orderReference
-      )}`,
-      cancelUrl: `${origin}/checkout?cancelled=1&order=${encodeURIComponent(
-        order.orderReference
-      )}`,
-      items: verifiedItems.map((i) => ({
-        name: i.productName,
-        quantity: i.quantity,
-        unitPrice: i.unitPrice,
-        size: i.size,
-      })),
-    });
-
-    await prisma.paymentTransaction.create({
-      data: {
-        orderId: order.id,
-        provider: "BACHS",
-        reference: session.reference,
-        checkoutUrl: session.checkoutUrl,
-        amount: totalAmount,
-        currency: storeConfig.currency,
-        status: "PENDING",
-      },
+      customerName: order.customerName,
+      customerEmail: order.customerEmail,
+      totalAmount: order.totalAmount,
+      items: order.items,
     });
 
     return NextResponse.json({
       orderReference: order.orderReference,
-      transactionRef: session.reference,
-      checkoutUrl: session.checkoutUrl,
-      mode: session.mode,
-      totalAmount,
+      confirmationUrl: `/order-confirmation?order=${encodeURIComponent(
+        order.orderReference
+      )}`,
+      totalAmount: order.totalAmount,
     });
   } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.startsWith("STOCK:")) {
+      return NextResponse.json(
+        { error: message.replace("STOCK:", "") },
+        { status: 409 }
+      );
+    }
+    if (message.startsWith("VALIDATION:")) {
+      return NextResponse.json(
+        { error: message.replace("VALIDATION:", "") },
+        { status: 400 }
+      );
+    }
     console.error("[POST /api/checkout]", error);
     return NextResponse.json(
-      { error: "Unable to process checkout. Please try again." },
+      { error: "Unable to place order. Please try again." },
       { status: 500 }
     );
   }

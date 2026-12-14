@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -16,7 +17,8 @@ interface StoreConfigPayload {
 }
 
 export default function CheckoutPage() {
-  const { items, subtotal } = useCart();
+  const router = useRouter();
+  const { items, subtotal, clearCart } = useCart();
 
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -90,18 +92,19 @@ export default function CheckoutPage() {
 
       const data = (await res.json()) as {
         error?: string;
-        checkoutUrl?: string;
+        confirmationUrl?: string;
       };
 
-      if (!res.ok || !data.checkoutUrl) {
-        setError(data.error || "Unable to initiate payment. Please try again.");
+      if (!res.ok || !data.confirmationUrl) {
+        setError(data.error || "Unable to place order. Please try again.");
         setSubmitting(false);
         return;
       }
 
-      window.location.href = data.checkoutUrl;
+      clearCart();
+      router.push(data.confirmationUrl);
     } catch {
-      setError("Network error while initiating checkout.");
+      setError("Network error while placing order.");
       setSubmitting(false);
     }
   };
@@ -115,14 +118,14 @@ export default function CheckoutPage() {
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 bg-[#D90429]" />
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
-              GUEST CHECKOUT // BACHS.IO SECURE PAYMENT
+              GUEST CHECKOUT // KANTO LUXURY WEARS
             </span>
           </div>
           <h1 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-[-0.02em]">
             Checkout
           </h1>
           <p className="mt-1 text-xs text-[#52525B]">
-            No account registration required. Review your items and complete payment securely.
+            No account registration required. Review your items and place your order.
           </p>
         </div>
 
@@ -257,7 +260,7 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Right: Order Review & Payment */}
+            {/* Right: Order Review & Submit */}
             <aside className="lg:col-span-5 border border-[#0B0B0C] bg-[#F5F5F6] p-6 h-fit">
               <h2 className="font-display text-lg font-extrabold uppercase tracking-[0.04em]">
                 2. Order Review
@@ -307,7 +310,7 @@ export default function CheckoutPage() {
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-[#0B0B0C] pt-3 text-sm font-bold">
-                  <span>Total Payable</span>
+                  <span>Total</span>
                   <span>
                     {config.currencySymbol}
                     {totalAmount.toFixed(2)}
@@ -321,12 +324,12 @@ export default function CheckoutPage() {
                 className="mt-6 w-full bg-[#D90429] py-4 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#0B0B0C] transition-colors disabled:opacity-60"
               >
                 {submitting
-                  ? "Creating Bachs.io Session..."
-                  : `Pay ${config.currencySymbol}${totalAmount.toFixed(2)} with Bachs.io →`}
+                  ? "Placing Order..."
+                  : `Place Order — ${config.currencySymbol}${totalAmount.toFixed(2)} →`}
               </button>
 
               <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-[#52525B]">
-                Server-verified payment · Inventory locked on confirmation
+                Instant inventory reservation · Order tracking included
               </p>
             </aside>
           </form>

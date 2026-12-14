@@ -37,7 +37,7 @@ export default async function AdminPaymentsPage() {
             Payment Records
           </h1>
           <p className="text-xs text-[#52525B] mt-1">
-            Monitor Bachs.io transactions, verification status, failed attempts, and unpaid orders.
+            Monitor store payment transactions, verification status, and unpaid orders.
           </p>
         </div>
 

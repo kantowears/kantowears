@@ -3,11 +3,10 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCart } from "@/context/CartContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-interface VerifiedOrder {
+interface ConfirmedOrder {
   orderReference: string;
   customerName: string;
   customerEmail: string;
@@ -32,9 +31,8 @@ interface VerifiedOrder {
 function OrderConfirmationInner() {
   const params = useSearchParams();
   const orderRef = params.get("order") || "";
-  const { clearCart } = useCart();
 
-  const [order, setOrder] = useState<VerifiedOrder | null>(null);
+  const [order, setOrder] = useState<ConfirmedOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,29 +43,26 @@ function OrderConfirmationInner() {
       return;
     }
 
-    fetch(`/api/payments/verify?order=${encodeURIComponent(orderRef)}`)
+    fetch(`/api/checkout?order=${encodeURIComponent(orderRef)}`)
       .then(async (res) => {
         const data = (await res.json()) as {
-          order?: VerifiedOrder;
+          order?: ConfirmedOrder;
           error?: string;
         };
         if (!res.ok || !data.order) {
-          throw new Error(data.error || "Unable to verify order.");
+          throw new Error(data.error || "Unable to load order.");
         }
         setOrder(data.order);
-        if (data.order.paymentStatus === "PAID") {
-          clearCart();
-        }
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [orderRef, clearCart]);
+  }, [orderRef]);
 
   return (
     <main className="flex-1 mx-auto w-full max-w-[960px] px-4 sm:px-8 py-14">
       {loading ? (
         <div className="border border-[#E5E5E7] p-12 text-center font-mono text-xs uppercase tracking-[0.16em] text-[#52525B]">
-          Verifying payment with Bachs.io...
+          Loading order confirmation...
         </div>
       ) : error || !order ? (
         <div className="border border-[#D90429] p-10 text-center">
@@ -92,9 +87,7 @@ function OrderConfirmationInner() {
                 </span>
               </div>
               <h1 className="mt-2 font-display text-3xl font-extrabold uppercase">
-                {order.paymentStatus === "PAID"
-                  ? "Thank You for Your Order"
-                  : "Payment Pending Verification"}
+                Thank You for Your Order
               </h1>
             </div>
             <div className="text-right font-mono">
@@ -120,19 +113,10 @@ function OrderConfirmationInner() {
                 Status
               </p>
               <p className="mt-2 font-mono font-semibold">
-                Payment:{" "}
-                <span
-                  className={
-                    order.paymentStatus === "PAID"
-                      ? "text-[#0B0B0C]"
-                      : "text-[#D90429]"
-                  }
-                >
-                  {order.paymentStatus}
-                </span>
+                Order Status: {order.status.replace(/_/g, " ")}
               </p>
               <p className="mt-1 font-mono text-[#52525B]">
-                Order Status: {order.status}
+                Payment: {order.paymentStatus}
               </p>
             </div>
           </div>
