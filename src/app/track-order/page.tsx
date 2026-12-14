@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SearchModal } from "@/components/SearchModal";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface TrackedOrder {
   orderReference: string;
@@ -32,6 +33,7 @@ interface TrackedOrder {
 }
 
 export default function TrackOrderPage() {
+  const { formatPriceDetailed } = useCurrency();
   const [orderReference, setOrderReference] = useState("");
   const [verification, setVerification] = useState("");
   const [loading, setLoading] = useState(false);
@@ -158,8 +160,8 @@ export default function TrackOrderPage() {
                 {order.deliveryAddress}, {order.city}, {order.state}
               </p>
               <p className="font-mono pt-1">
-                Payment: {order.paymentStatus} · Total: $
-                {order.totalAmount.toFixed(2)}
+                Payment: {order.paymentStatus} · Total:{" "}
+                {formatPriceDetailed(order.totalAmount)}
               </p>
             </div>
 

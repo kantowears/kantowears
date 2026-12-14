@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface ConfirmedOrder {
   orderReference: string;
@@ -31,6 +32,7 @@ interface ConfirmedOrder {
 function OrderConfirmationInner() {
   const params = useSearchParams();
   const orderRef = params.get("order") || "";
+  const { formatPriceDetailed } = useCurrency();
 
   const [order, setOrder] = useState<ConfirmedOrder | null>(null);
   const [loading, setLoading] = useState(true);
@@ -138,7 +140,7 @@ function OrderConfirmationInner() {
                     </span>
                   </span>
                   <span className="font-mono font-semibold">
-                    ${item.lineTotal.toFixed(2)}
+                    {formatPriceDetailed(item.lineTotal)}
                   </span>
                 </li>
               ))}
@@ -146,19 +148,19 @@ function OrderConfirmationInner() {
             <div className="mt-4 space-y-1.5 font-mono text-xs">
               <div className="flex justify-between text-[#52525B]">
                 <span>Subtotal</span>
-                <span>${order.subtotal.toFixed(2)}</span>
+                <span>{formatPriceDetailed(order.subtotal)}</span>
               </div>
               <div className="flex justify-between text-[#52525B]">
                 <span>Delivery</span>
                 <span>
                   {order.deliveryFee === 0
                     ? "FREE"
-                    : `$${order.deliveryFee.toFixed(2)}`}
+                    : formatPriceDetailed(order.deliveryFee)}
                 </span>
               </div>
               <div className="flex justify-between text-sm font-bold pt-2 border-t border-[#E5E5E7]">
                 <span>Total</span>
-                <span>${order.totalAmount.toFixed(2)}</span>
+                <span>{formatPriceDetailed(order.totalAmount)}</span>
               </div>
             </div>
           </div>

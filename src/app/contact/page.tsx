@@ -1,17 +1,34 @@
+import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SearchModal } from "@/components/SearchModal";
+import { JsonLd } from "@/components/JsonLd";
 import { getStoreConfig } from "@/lib/store-data";
 import { BUSINESS_INFO } from "@/lib/business-info";
+import { buildBreadcrumbSchema } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
+export const metadata: Metadata = {
+  title: "Contact Client Concierge",
+  description:
+    "Reach KANTO LUXURY WEARS client concierge in Lekki Phase 1, Lagos for order inquiries, sizing guidance, returns, and studio hours.",
+  alternates: {
+    canonical: "/contact",
+  },
+};
+
 export default async function ContactPage() {
   const config = await getStoreConfig();
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Contact", path: "/contact" },
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+      <JsonLd data={breadcrumbSchema} />
       <Navbar />
       <main
         id="main-content"

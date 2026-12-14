@@ -8,28 +8,28 @@ interface NavbarProps {
   categories?: Array<{ id: string; name: string; slug: string }>;
 }
 
-export function Navbar({ categories }: NavbarProps) {
+export function Navbar(props: NavbarProps) {
+  void props;
   const { totalItems, openCart, openSearch } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [shopAccordionOpen, setShopAccordionOpen] = useState(false);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileMenuOpen(false);
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+        setShopAccordionOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
 
-  const navCategories =
-    categories && categories.length > 0
-      ? categories
-      : [
-          { id: "vintage", name: "Vintage", slug: "vintage" },
-          { id: "cuban-wear", name: "Cuban Wear", slug: "cuban-wear" },
-          { id: "pants", name: "Pants", slug: "pants" },
-          { id: "top-collections", name: "Top Collections", slug: "top-collections" },
-        ];
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    setShopAccordionOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E5E5E7]">
@@ -38,8 +38,13 @@ export function Navbar({ categories }: NavbarProps) {
         <div className="flex items-center gap-4">
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#0B0B0C] hover:text-[#D90429] transition-colors lg:hidden"
+            onClick={() =>
+              setMobileMenuOpen((prev) => {
+                if (prev) setShopAccordionOpen(false);
+                return !prev;
+              })
+            }
+            className="inline-flex items-center gap-2 text-xs font-sans font-medium uppercase tracking-[0.14em] text-[#0B0B0C] hover:text-[#D90429] transition-colors lg:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
@@ -52,7 +57,7 @@ export function Navbar({ categories }: NavbarProps) {
 
           <Link
             href="/"
-            className="font-display text-2xl sm:text-[26px] font-bold tracking-[0.06em] uppercase text-[#0B0B0C] flex items-center gap-1.5"
+            className="font-sans text-xl sm:text-[22px] font-bold tracking-[0.2em] uppercase text-[#0B0B0C] flex items-center gap-1.5"
           >
             <span>KANTO</span>
             <span
@@ -64,26 +69,32 @@ export function Navbar({ categories }: NavbarProps) {
 
         {/* Center: PRD 4.3 Primary Navigation */}
         <nav
-          className="hidden lg:flex items-center gap-6 xl:gap-8 text-[11px] font-mono uppercase tracking-[0.16em] text-[#0B0B0C]"
+          className="hidden lg:flex items-center gap-5 xl:gap-7 text-[12px] font-sans font-medium uppercase tracking-[0.14em] text-[#0B0B0C]"
           aria-label="Primary navigation"
         >
-          <Link href="/" className="kanto-link py-1">
+          <Link href="/" className="kanto-link py-1 whitespace-nowrap">
             Home
           </Link>
-          <Link href="/shop" className="kanto-link py-1">
+          <Link href="/shop" className="kanto-link py-1 whitespace-nowrap">
             Shop
           </Link>
-          <Link href="/#vintage" className="kanto-link py-1">
+          <Link href="/#vintage" className="kanto-link py-1 whitespace-nowrap">
             Vintage
           </Link>
-          <Link href="/#cuban-wear" className="kanto-link py-1">
+          <Link href="/#cuban-wear" className="kanto-link py-1 whitespace-nowrap">
             Cuban Wear
           </Link>
-          <Link href="/#pants" className="kanto-link py-1">
+          <Link href="/#pants" className="kanto-link py-1 whitespace-nowrap">
             Pants
           </Link>
-          <Link href="/#new-arrivals" className="kanto-link py-1">
+          <Link href="/#new-arrivals" className="kanto-link py-1 whitespace-nowrap">
             New Arrivals
+          </Link>
+          <Link
+            href="/category/top-collections"
+            className="kanto-link py-1 whitespace-nowrap"
+          >
+            Top Collections
           </Link>
         </nav>
 
@@ -92,7 +103,7 @@ export function Navbar({ categories }: NavbarProps) {
           <button
             type="button"
             onClick={openSearch}
-            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#0B0B0C] hover:text-[#D90429] transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-sans font-medium uppercase tracking-[0.12em] text-[#0B0B0C] hover:text-[#D90429] transition-colors"
             aria-label="Search Kanto Luxury Wears"
           >
             <svg
@@ -111,7 +122,7 @@ export function Navbar({ categories }: NavbarProps) {
           <button
             type="button"
             onClick={openCart}
-            className="inline-flex items-center gap-2 border border-[#0B0B0C] bg-[#0B0B0C] px-3.5 py-2 text-xs font-mono uppercase tracking-[0.14em] text-white hover:bg-[#D90429] hover:border-[#D90429] transition-colors ease-kanto"
+            className="inline-flex items-center gap-2 border border-[#0B0B0C] bg-[#0B0B0C] px-3.5 py-2 text-xs font-sans font-semibold uppercase tracking-[0.12em] text-white hover:bg-[#D90429] hover:border-[#D90429] transition-colors ease-kanto"
             aria-label={`Open shopping bag with ${totalItems} items`}
           >
             <span>Bag</span>
@@ -126,76 +137,101 @@ export function Navbar({ categories }: NavbarProps) {
       {mobileMenuOpen && (
         <div
           id="mobile-navigation"
-          className="border-t border-[#E5E5E7] bg-white px-4 py-5 lg:hidden"
+          className="border-t border-[#E5E5E7] bg-white px-4 py-4 lg:hidden"
         >
-          <nav className="flex flex-col gap-3.5 text-xs font-mono uppercase tracking-[0.16em]">
+          <nav
+            className="flex flex-col gap-2.5 text-xs font-sans font-medium uppercase tracking-[0.14em]"
+            aria-label="Mobile navigation"
+          >
             <Link
               href="/"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={closeMobileMenu}
               className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
             >
               <span>Home</span>
               <span className="text-[#D90429]">01</span>
             </Link>
-            <Link
-              href="/shop"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
-            >
-              <span>Shop All</span>
-              <span className="text-[#D90429]">02</span>
-            </Link>
-            <Link
-              href="/#vintage"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
-            >
-              <span>Vintage Shirts</span>
-              <span className="text-[#D90429]">03</span>
-            </Link>
-            <Link
-              href="/#cuban-wear"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
-            >
-              <span>Cuban Wear</span>
-              <span className="text-[#D90429]">04</span>
-            </Link>
-            <Link
-              href="/#pants"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
-            >
-              <span>Pants</span>
-              <span className="text-[#D90429]">05</span>
-            </Link>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setShopAccordionOpen((prev) => !prev)}
+                aria-expanded={shopAccordionOpen}
+                aria-controls="mobile-shop-accordion"
+                className="flex w-full items-center justify-between py-1 text-left uppercase tracking-[0.14em] text-[#0B0B0C] hover:text-[#D90429]"
+              >
+                <span>Shop All</span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="text-[#D90429]">02</span>
+                  <svg
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      shopAccordionOpen ? "rotate-180" : ""
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </span>
+              </button>
+
+              {shopAccordionOpen && (
+                <div
+                  id="mobile-shop-accordion"
+                  className="mt-1.5 ml-3 flex flex-col gap-2 border-l border-[#E5E5E7] pl-3 py-1"
+                >
+                  <Link
+                    href="/shop"
+                    onClick={closeMobileMenu}
+                    className="py-0.5 text-[#52525B] hover:text-[#D90429]"
+                  >
+                    All Products
+                  </Link>
+                  <Link
+                    href="/#vintage"
+                    onClick={closeMobileMenu}
+                    className="py-0.5 text-[#52525B] hover:text-[#D90429]"
+                  >
+                    Vintage
+                  </Link>
+                  <Link
+                    href="/#cuban-wear"
+                    onClick={closeMobileMenu}
+                    className="py-0.5 text-[#52525B] hover:text-[#D90429]"
+                  >
+                    Cuban Wear
+                  </Link>
+                  <Link
+                    href="/#pants"
+                    onClick={closeMobileMenu}
+                    className="py-0.5 text-[#52525B] hover:text-[#D90429]"
+                  >
+                    Pants
+                  </Link>
+                </div>
+              )}
+            </div>
+
             <Link
               href="/#new-arrivals"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={closeMobileMenu}
               className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
             >
               <span>New Arrivals</span>
-              <span className="text-[#D90429]">06</span>
+              <span className="text-[#D90429]">03</span>
             </Link>
-            <div className="border-t border-[#E5E5E7] pt-3 flex flex-col gap-2.5">
-              {navCategories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/category/${cat.slug}`}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-[#52525B] hover:text-[#D90429]"
-                >
-                  {cat.name}
-                </Link>
-              ))}
-              <Link
-                href="/track-order"
-                onClick={() => setMobileMenuOpen(false)}
-                className="pt-2 text-[#0B0B0C] hover:text-[#D90429]"
-              >
-                Track Order →
-              </Link>
-            </div>
+
+            <Link
+              href="/category/top-collections"
+              onClick={closeMobileMenu}
+              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
+            >
+              <span>Top Collections</span>
+              <span className="text-[#D90429]">04</span>
+            </Link>
           </nav>
         </div>
       )}

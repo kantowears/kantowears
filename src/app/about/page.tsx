@@ -1,12 +1,30 @@
+import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SearchModal } from "@/components/SearchModal";
+import { JsonLd } from "@/components/JsonLd";
+import { buildBreadcrumbSchema } from "@/lib/seo";
 import Link from "next/link";
 
+export const metadata: Metadata = {
+  title: "About Brand",
+  description:
+    "Discover KANTO LUXURY WEARS — an independent Lagos-based architectural menswear and urban vintage fashion house built in red, black, and white.",
+  alternates: {
+    canonical: "/about",
+  },
+};
+
 export default function AboutPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "About Brand", path: "/about" },
+  ]);
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+      <JsonLd data={breadcrumbSchema} />
       <Navbar />
       <main
         id="main-content"

@@ -3,10 +3,12 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { useCurrency } from "@/context/CurrencyContext";
 import { Product } from "@/types/store";
 
 export function SearchModal() {
   const { isSearchOpen, closeSearch } = useCart();
+  const { formatPrice } = useCurrency();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
@@ -112,7 +114,7 @@ export function SearchModal() {
                   </div>
                 </div>
                 <span className="font-mono text-sm font-semibold text-[#0B0B0C]">
-                  ${item.price}
+                  {formatPrice(item.price)}
                 </span>
               </Link>
             ))

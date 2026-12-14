@@ -5,6 +5,8 @@ import Link from "next/link";
 import { SizeOption } from "@/types/store";
 import type { StoreProductWithStock } from "@/lib/store-data";
 import { useCart } from "@/context/CartContext";
+import { useCurrency } from "@/context/CurrencyContext";
+import { formatSizeWithCode, getSizeLabel } from "@/lib/sizes";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
@@ -23,24 +25,29 @@ export function ProductDetailClient({
   categories,
 }: ProductDetailClientProps) {
   const { addItem } = useCart();
+  const { formatPrice } = useCurrency();
 
-  const firstAvailableSize =
-    product.sizes.find((s) => (product.variationStock[s]?.stock ?? 0) > 0) ||
-    product.sizes[0] ||
-    "M";
-
-  const [selectedSize, setSelectedSize] = useState<SizeOption>(firstAvailableSize);
+  const [selectedSize, setSelectedSize] = useState<SizeOption | null>(null);
+  const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(
     product.images[0] || product.image
   );
   const [addedFeedback, setAddedFeedback] = useState(false);
 
-  const selectedStock = product.variationStock[selectedSize]?.stock ?? 0;
-  const isOutOfStock = selectedStock <= 0;
+  const isProductSoldOut = product.totalStock <= 0;
+  const selectedStock = selectedSize
+    ? (product.variationStock[selectedSize]?.stock ?? 0)
+    : 0;
+  const isSelectedOutOfStock = selectedSize ? selectedStock <= 0 : false;
 
   const handleAdd = () => {
-    if (isOutOfStock) return;
+    if (isProductSoldOut) return;
+    if (!selectedSize) {
+      setSizeError(true);
+      return;
+    }
+    if (isSelectedOutOfStock) return;
     for (let i = 0; i < Math.min(quantity, selectedStock); i++) {
       addItem(product, selectedSize, i === 0);
     }
@@ -134,11 +141,11 @@ export function ProductDetailClient({
 
               <div className="mt-6 flex items-baseline gap-3 border-y border-[#E5E5E7] py-5">
                 <span className="font-mono text-2xl font-semibold text-[#0B0B0C]">
-                  ${product.price}
+                  {formatPrice(product.price)}
                 </span>
                 {product.originalPrice && (
                   <span className="font-mono text-base text-[#52525B] line-through">
-                    ${product.originalPrice}
+                    {formatPrice(product.originalPrice)}
                   </span>
                 )}
                 <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]">
@@ -153,25 +160,34 @@ export function ProductDetailClient({
               </p>
 
               {/* Size Selector */}
-              <div className="mt-8">
+              <div
+                className={`mt-8 ${
+                  sizeError ? "border border-[#D90429] p-3 -mx-3 bg-[#D90429]/[0.03]" : ""
+                }`}
+              >
                 <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em]">
-                  <span>Select Size</span>
+                  <span>Select Size *</span>
                   <span
                     className={
-                      isOutOfStock ? "text-[#D90429]" : "text-[#52525B]"
+                      sizeError || isSelectedOutOfStock
+                        ? "text-[#D90429]"
+                        : "text-[#52525B]"
                     }
                   >
-                    {isOutOfStock
-                      ? `${selectedSize} — Out of Stock`
-                      : `${selectedStock} Available in ${selectedSize}`}
+                    {!selectedSize
+                      ? "Choose a size"
+                      : isSelectedOutOfStock
+                      ? `${formatSizeWithCode(selectedSize)} — Out of Stock`
+                      : `${selectedStock} Available in ${formatSizeWithCode(selectedSize)}`}
                   </span>
                 </div>
 
-                <div className="mt-3 grid grid-cols-4 gap-2.5">
+                <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {product.sizes.map((size) => {
                     const active = selectedSize === size;
                     const stock = product.variationStock[size]?.stock ?? 0;
                     const disabled = stock <= 0;
+                    const fullLabel = getSizeLabel(size);
                     return (
                       <button
                         key={size}
@@ -179,9 +195,11 @@ export function ProductDetailClient({
                         disabled={disabled}
                         onClick={() => {
                           setSelectedSize(size);
+                          setSizeError(false);
                           setQuantity(1);
                         }}
-                        className={`h-12 border font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                        aria-pressed={active}
+                        className={`flex flex-col items-center justify-center py-2.5 px-2 border font-mono transition-colors ${
                           disabled
                             ? "border-[#E5E5E7] bg-[#F5F5F6] text-[#52525B] line-through cursor-not-allowed"
                             : active
@@ -189,15 +207,36 @@ export function ProductDetailClient({
                             : "border-[#E5E5E7] bg-white text-[#0B0B0C] hover:border-[#0B0B0C]"
                         }`}
                       >
-                        {size}
+                        <span className="text-xs font-semibold uppercase tracking-[0.14em]">
+                          {size}
+                        </span>
+                        {fullLabel !== size && (
+                          <span
+                            className={`mt-0.5 text-[10px] uppercase tracking-[0.1em] ${
+                              active ? "text-white/80" : "text-[#52525B]"
+                            }`}
+                          >
+                            {fullLabel}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
                 </div>
+
+                {sizeError && (
+                  <p
+                    role="alert"
+                    className="mt-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#D90429]"
+                  >
+                    Please select a size (Small, Medium, Large, or Extra Large)
+                    before adding to bag.
+                  </p>
+                )}
               </div>
 
               {/* Quantity Selector */}
-              {!isOutOfStock && (
+              {!isProductSoldOut && selectedSize && !isSelectedOutOfStock && (
                 <div className="mt-6 flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-[0.14em]">
                     Quantity
@@ -231,19 +270,21 @@ export function ProductDetailClient({
               {/* Add to Bag CTA */}
               <button
                 type="button"
-                disabled={isOutOfStock}
+                disabled={isProductSoldOut || isSelectedOutOfStock}
                 onClick={handleAdd}
                 className={`mt-6 w-full py-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors ease-kanto ${
-                  isOutOfStock
+                  isProductSoldOut || isSelectedOutOfStock
                     ? "bg-[#52525B] cursor-not-allowed"
                     : "bg-[#0B0B0C] hover:bg-[#D90429]"
                 }`}
               >
-                {isOutOfStock
+                {isProductSoldOut || isSelectedOutOfStock
                   ? "Out of Stock"
+                  : !selectedSize
+                  ? `Select a Size — ${formatPrice(product.price)}`
                   : addedFeedback
-                  ? `Added (${selectedSize}) to Bag`
-                  : `Add to Bag — $${(product.price * quantity).toFixed(2)}`}
+                  ? `Added (${formatSizeWithCode(selectedSize)}) to Bag`
+                  : `Add to Bag — ${formatPrice(product.price * quantity)}`}
               </button>
 
               {/* Construction Details */}

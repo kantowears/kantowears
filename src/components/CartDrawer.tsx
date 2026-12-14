@@ -3,6 +3,8 @@
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { useCurrency } from "@/context/CurrencyContext";
+import { formatSizeWithCode } from "@/lib/sizes";
 
 interface CartDrawerProps {
   /**
@@ -22,6 +24,7 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
     removeItem,
     clearCart,
   } = useCart();
+  const { formatPrice, formatPriceDetailed } = useCurrency();
 
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -78,7 +81,7 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
           <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#0B0B0C]">
             {remaining === 0
               ? "Unlocked: Complimentary Express Shipping"
-              : `Add $${remaining.toFixed(0)} more for free express shipping`}
+              : `Add ${formatPrice(remaining)} more for free express shipping`}
           </p>
           <div className="mt-2 h-1 w-full bg-[#E5E5E7]">
             <div
@@ -129,20 +132,38 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
                   <div className="flex flex-1 flex-col justify-between">
                     <div className="flex items-start justify-between gap-2">
                       <div>
+                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B]">
+                          {product.category} · {product.colorway}
+                        </p>
                         <Link
                           href={`/product/${product.slug}`}
                           onClick={closeCart}
-                          className="text-sm font-semibold text-[#0B0B0C] hover:text-[#D90429] transition-colors"
+                          className="mt-0.5 inline-block text-sm font-semibold text-[#0B0B0C] hover:text-[#D90429] transition-colors"
                         >
                           {product.name}
                         </Link>
                         <p className="mt-0.5 text-[11px] font-mono uppercase tracking-[0.12em] text-[#52525B]">
-                          Size: <span className="text-[#0B0B0C]">{size}</span> ·{" "}
-                          {product.sku}
+                          Size:{" "}
+                          <span className="text-[#0B0B0C]">
+                            {formatSizeWithCode(size)}
+                          </span>{" "}
+                          · {product.sku}
                         </p>
+                        {product.description && (
+                          <p className="mt-1.5 text-xs leading-snug text-[#52525B] line-clamp-2">
+                            {product.description}
+                          </p>
+                        )}
+                        <Link
+                          href={`/product/${product.slug}`}
+                          onClick={closeCart}
+                          className="mt-1.5 inline-block font-mono text-[10px] uppercase tracking-[0.14em] text-[#0B0B0C] underline underline-offset-4 hover:text-[#D90429] transition-colors"
+                        >
+                          Product Info & Size →
+                        </Link>
                       </div>
-                      <span className="font-mono text-sm font-semibold">
-                        ${(product.price * quantity).toFixed(0)}
+                      <span className="font-mono text-sm font-semibold shrink-0">
+                        {formatPrice(product.price * quantity)}
                       </span>
                     </div>
 
@@ -196,7 +217,7 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
                 Subtotal
               </span>
               <span className="font-mono text-base font-semibold">
-                ${subtotal.toFixed(2)}
+                {formatPriceDetailed(subtotal)}
               </span>
             </div>
             <p className="mt-1 text-[11px] text-[#52525B]">

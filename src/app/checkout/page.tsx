@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+import { useCurrency } from "@/context/CurrencyContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -19,6 +20,7 @@ interface StoreConfigPayload {
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart } = useCart();
+  const { formatPriceDetailed } = useCurrency();
 
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -297,8 +299,7 @@ export default function CheckoutPage() {
                       </div>
                     </div>
                     <span className="font-mono text-xs font-semibold">
-                      {config.currencySymbol}
-                      {(product.price * quantity).toFixed(2)}
+                      {formatPriceDetailed(product.price * quantity)}
                     </span>
                   </li>
                 ))}
@@ -307,25 +308,19 @@ export default function CheckoutPage() {
               <div className="mt-5 space-y-2.5 font-mono text-xs uppercase tracking-[0.12em]">
                 <div className="flex justify-between">
                   <span className="text-[#52525B]">Subtotal</span>
-                  <span>
-                    {config.currencySymbol}
-                    {subtotal.toFixed(2)}
-                  </span>
+                  <span>{formatPriceDetailed(subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#52525B]">Delivery Fee ({stateValue || "Standard"})</span>
                   <span>
                     {deliveryFee === 0
                       ? "COMPLIMENTARY"
-                      : `${config.currencySymbol}${deliveryFee.toFixed(2)}`}
+                      : formatPriceDetailed(deliveryFee)}
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-[#0B0B0C] pt-3 text-sm font-bold">
                   <span>Total</span>
-                  <span>
-                    {config.currencySymbol}
-                    {totalAmount.toFixed(2)}
-                  </span>
+                  <span>{formatPriceDetailed(totalAmount)}</span>
                 </div>
               </div>
 
@@ -374,7 +369,7 @@ export default function CheckoutPage() {
               >
                 {submitting
                   ? "Placing Order..."
-                  : `Place Order — ${config.currencySymbol}${totalAmount.toFixed(2)} →`}
+                  : `Place Order — ${formatPriceDetailed(totalAmount)} →`}
               </button>
 
               <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-[#52525B]">

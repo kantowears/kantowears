@@ -9,7 +9,6 @@ import type {
 } from "@/lib/store-data";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
-import { DropTicker } from "./DropTicker";
 import { ProductGrid } from "./ProductGrid";
 import { ProductCard } from "./ProductCard";
 import { LookbookSection } from "./LookbookSection";
@@ -62,7 +61,6 @@ export function StorefrontClient({
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* 2. Main Editorial Hero */}
         <HeroSection banners={heroBanners} />
-        <DropTicker />
 
         {/* 3. Shop by Category */}
         {categories.length > 0 && (

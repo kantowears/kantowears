@@ -3,7 +3,7 @@ export const BUSINESS_INFO = {
   tradingName: "KANTO WEARS",
   tagline: "Architectural Menswear & Urban Vintage Studio",
   address: "14 Admiralty Way, Lekki Phase 1, Lagos, Nigeria",
-  supportEmail: "concierge@kantowears.com",
+  supportEmail: "contact@kanto.shop",
   privacyEmail: "privacy@kantowears.com",
   supportPhone: "+234 800 526 8600",
   hours: [

@@ -47,10 +47,6 @@ export default function PrivacyPolicyPage() {
             email or phone number to display current fulfillment status.
           </li>
           <li>
-            <strong>Newsletter / Drop Alerts (Optional):</strong> Email address,
-            only when you explicitly opt in via the newsletter checkbox.
-          </li>
-          <li>
             <strong>Essential Browser Storage:</strong> Local storage for your
             shopping bag (<code>kanto_wears_bag_v1</code>) and cookie consent
             preference (<code>kanto_cookie_consent_v1</code>).

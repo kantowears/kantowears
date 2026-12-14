@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Product, SizeOption } from "@/types/store";
 import { useCart } from "@/context/CartContext";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface ProductCardProps {
   product: Product;
@@ -11,6 +12,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart();
+  const { formatPrice } = useCurrency();
   const [addedSize, setAddedSize] = useState<SizeOption | null>(null);
 
   const totalStock =
@@ -121,11 +123,11 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="flex items-center gap-2 shrink-0">
           {product.originalPrice && (
             <span className="font-mono text-xs text-[#52525B] line-through">
-              ${product.originalPrice}
+              {formatPrice(product.originalPrice)}
             </span>
           )}
           <span className="font-mono text-sm font-semibold text-[#0B0B0C]">
-            ${product.price}
+            {formatPrice(product.price)}
           </span>
         </div>
       </div>

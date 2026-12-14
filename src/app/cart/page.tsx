@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { useCurrency } from "@/context/CurrencyContext";
+import { formatSizeWithCode } from "@/lib/sizes";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -10,6 +12,7 @@ import { SearchModal } from "@/components/SearchModal";
 
 export default function CartPage() {
   const { items, subtotal, updateQuantity, removeItem, clearCart } = useCart();
+  const { formatPriceDetailed } = useCurrency();
   const [config, setConfig] = useState({
     defaultDeliveryFee: 15,
     freeShippingThreshold: 120,
@@ -97,20 +100,44 @@ export default function CartPage() {
                   </Link>
 
                   <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
+                    <div className="max-w-md">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#52525B]">
+                        {product.category} · {product.sku}
+                      </p>
                       <Link
                         href={`/product/${product.slug}`}
-                        className="text-base font-semibold hover:text-[#D90429]"
+                        className="mt-0.5 inline-block text-base font-semibold hover:text-[#D90429] transition-colors"
                       >
                         {product.name}
                       </Link>
                       <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]">
-                        Size: {size} · {product.colorway}
+                        Size:{" "}
+                        <span className="text-[#0B0B0C]">
+                          {formatSizeWithCode(size)}
+                        </span>{" "}
+                        · {product.colorway}
                       </p>
-                      <p className="mt-1 font-mono text-xs text-[#0B0B0C]">
-                        {config.currencySymbol}
-                        {product.price.toFixed(2)} each
-                      </p>
+                      {product.description && (
+                        <p className="mt-2 text-xs leading-relaxed text-[#52525B] line-clamp-2">
+                          {product.description}
+                        </p>
+                      )}
+                      {product.details?.length > 0 && (
+                        <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#52525B]">
+                          {product.details.slice(0, 2).join(" · ")}
+                        </p>
+                      )}
+                      <div className="mt-2 flex items-center gap-4">
+                        <span className="font-mono text-xs text-[#0B0B0C]">
+                          {formatPriceDetailed(product.price)} each
+                        </span>
+                        <Link
+                          href={`/product/${product.slug}`}
+                          className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#0B0B0C] underline underline-offset-4 hover:text-[#D90429] transition-colors"
+                        >
+                          View Product & Select Size →
+                        </Link>
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-6">
@@ -140,9 +167,8 @@ export default function CartPage() {
                         </button>
                       </div>
 
-                      <span className="w-20 text-right font-mono text-sm font-semibold">
-                        {config.currencySymbol}
-                        {(product.price * quantity).toFixed(2)}
+                      <span className="w-24 text-right font-mono text-sm font-semibold">
+                        {formatPriceDetailed(product.price * quantity)}
                       </span>
 
                       <button
@@ -165,25 +191,19 @@ export default function CartPage() {
               <div className="mt-5 space-y-3 border-t border-[#E5E5E7] pt-4 text-xs font-mono uppercase tracking-[0.12em]">
                 <div className="flex justify-between">
                   <span className="text-[#52525B]">Subtotal</span>
-                  <span>
-                    {config.currencySymbol}
-                    {subtotal.toFixed(2)}
-                  </span>
+                  <span>{formatPriceDetailed(subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#52525B]">Estimated Delivery</span>
                   <span>
                     {deliveryFee === 0
                       ? "COMPLIMENTARY"
-                      : `${config.currencySymbol}${deliveryFee.toFixed(2)}`}
+                      : formatPriceDetailed(deliveryFee)}
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-[#E5E5E7] pt-3 text-sm font-semibold">
                   <span>Total</span>
-                  <span>
-                    {config.currencySymbol}
-                    {total.toFixed(2)}
-                  </span>
+                  <span>{formatPriceDetailed(total)}</span>
                 </div>
               </div>
 

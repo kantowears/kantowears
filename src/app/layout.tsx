@@ -6,8 +6,15 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
+import { CurrencyProvider } from "@/context/CurrencyContext";
 import { PwaManager } from "@/components/PwaManager";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+  getSiteUrl,
+} from "@/lib/seo";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -35,9 +42,64 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "KANTO WEARS — Crimson Monolith | Architectural Street-Editorial",
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: "KANTO WEARS — Crimson Monolith | Architectural Luxury Streetwear",
+    template: "%s | KANTO WEARS",
+  },
   description:
-    "Kanto Wears. Cut in red, black, and white. Shop limited-run outerwear, structured shirting, and technical streetwear.",
+    "KANTO LUXURY WEARS. Cut in red, black, and white. Shop limited-run outerwear, Cuban wear, vintage shirting, and precision-tailored trousers.",
+  keywords: [
+    "KANTO WEARS",
+    "KANTO LUXURY WEARS",
+    "architectural streetwear",
+    "luxury menswear",
+    "Cuban wear",
+    "vintage shirting",
+    "Lagos fashion studio",
+    "limited-run outerwear",
+  ],
+  authors: [{ name: "KANTO LUXURY WEARS" }],
+  creator: "KANTO LUXURY WEARS",
+  publisher: "KANTO LUXURY WEARS",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "KANTO LUXURY WEARS",
+    title: "KANTO WEARS — Crimson Monolith | Architectural Luxury Streetwear",
+    description:
+      "Cut in red, black, and white. Shop limited-run outerwear, Cuban wear, structured shirting, and tailored trousers.",
+    url: "/",
+    images: [
+      {
+        url: "/images/hero-monolith.jpg",
+        width: 1200,
+        height: 630,
+        alt: "KANTO LUXURY WEARS — Crimson Monolith Editorial",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KANTO WEARS — Crimson Monolith | Architectural Luxury Streetwear",
+    description:
+      "Cut in red, black, and white. Shop limited-run outerwear, Cuban wear, structured shirting, and tailored trousers.",
+    images: ["/images/hero-monolith.jpg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -59,19 +121,25 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const orgSchema = buildOrganizationSchema();
+  const siteSchema = buildWebSiteSchema();
+
   return (
     <html
       lang="en"
       className={`${cormorant.variable} ${jakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#0B0B0C] selection:bg-[#D90429] selection:text-white">
+        <JsonLd data={[orgSchema, siteSchema]} />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-[#0B0B0C] focus:px-4 focus:py-2.5 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.14em] focus:text-white"
         >
           Skip to main content
         </a>
-        <CartProvider>{children}</CartProvider>
+        <CurrencyProvider>
+          <CartProvider>{children}</CartProvider>
+        </CurrencyProvider>
         <CookieConsentBanner />
         <PwaManager />
       </body>
