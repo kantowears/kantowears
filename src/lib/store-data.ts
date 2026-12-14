@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { HERO_SLIDES, PRODUCTS } from "@/data/products";
 import type { Product, ProductBadge, SizeOption } from "@/types/store";
 
 export interface StoreCategory {
@@ -103,6 +104,19 @@ function mapProductRecord(record: {
   };
 }
 
+function getFallbackProducts(): StoreProductWithStock[] {
+  return PRODUCTS.map((p, idx) => ({
+    ...p,
+    images: [p.image],
+    totalStock: 20,
+    isBestSeller: idx < 3,
+    isNewArrival: idx < 3,
+    variationStock: Object.fromEntries(
+      p.sizes.map((s) => [s, { id: `${p.id}-${s}`, stock: 5 }])
+    ),
+  }));
+}
+
 export async function getPublishedProducts(filters?: {
   categorySlug?: string;
   query?: string;
@@ -115,25 +129,31 @@ export async function getPublishedProducts(filters?: {
   bestSellersOnly?: boolean;
   sort?: string;
 }): Promise<StoreProductWithStock[]> {
-  const rows = await prisma.product.findMany({
-    where: {
-      isPublished: true,
-      ...(filters?.categorySlug && filters.categorySlug !== "all"
-        ? { category: { slug: filters.categorySlug.toLowerCase() } }
-        : {}),
-      ...(filters?.featuredOnly ? { isFeatured: true } : {}),
-      ...(filters?.newArrivalsOnly ? { isNewArrival: true } : {}),
-      ...(filters?.bestSellersOnly ? { isBestSeller: true } : {}),
-    },
-    include: {
-      category: { select: { name: true, slug: true } },
-      images: { orderBy: { displayOrder: "asc" } },
-      variations: true,
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  let mapped: StoreProductWithStock[] = [];
+  try {
+    const rows = await prisma.product.findMany({
+      where: {
+        isPublished: true,
+        ...(filters?.categorySlug && filters.categorySlug !== "all"
+          ? { category: { slug: filters.categorySlug.toLowerCase() } }
+          : {}),
+        ...(filters?.featuredOnly ? { isFeatured: true } : {}),
+        ...(filters?.newArrivalsOnly ? { isNewArrival: true } : {}),
+        ...(filters?.bestSellersOnly ? { isBestSeller: true } : {}),
+      },
+      include: {
+        category: { select: { name: true, slug: true } },
+        images: { orderBy: { displayOrder: "asc" } },
+        variations: true,
+      },
+      orderBy: { createdAt: "desc" },
+    });
 
-  let mapped = rows.map(mapProductRecord);
+    mapped = rows.map(mapProductRecord);
+  } catch (err) {
+    console.error("[store-data] getPublishedProducts fallback:", err);
+    mapped = getFallbackProducts();
+  }
 
   if (filters?.query?.trim()) {
     const q = filters.query.trim().toLowerCase();
@@ -176,49 +196,99 @@ export async function getPublishedProducts(filters?: {
 export async function getPublishedProductBySlug(
   slug: string
 ): Promise<StoreProductWithStock | null> {
-  const row = await prisma.product.findFirst({
-    where: { slug, isPublished: true },
-    include: {
-      category: { select: { name: true, slug: true } },
-      images: { orderBy: { displayOrder: "asc" } },
-      variations: true,
-    },
-  });
-  if (!row) return null;
-  return mapProductRecord(row);
+  try {
+    const row = await prisma.product.findFirst({
+      where: { slug, isPublished: true },
+      include: {
+        category: { select: { name: true, slug: true } },
+        images: { orderBy: { displayOrder: "asc" } },
+        variations: true,
+      },
+    });
+    if (!row) return null;
+    return mapProductRecord(row);
+  } catch (err) {
+    console.error("[store-data] getPublishedProductBySlug fallback:", err);
+    return getFallbackProducts().find((p) => p.slug === slug) ?? null;
+  }
 }
 
 export async function getActiveCategories(): Promise<StoreCategory[]> {
-  const rows = await prisma.category.findMany({
-    where: { isActive: true },
-    orderBy: { displayOrder: "asc" },
-    include: {
-      _count: {
-        select: { products: { where: { isPublished: true } } },
+  try {
+    const rows = await prisma.category.findMany({
+      where: { isActive: true },
+      orderBy: { displayOrder: "asc" },
+      include: {
+        _count: {
+          select: { products: { where: { isPublished: true } } },
+        },
       },
-    },
-  });
+    });
 
-  return rows.map((c) => ({
-    id: c.id,
-    name: c.name,
-    slug: c.slug,
-    description: c.description,
-    image: c.image,
-    productCount: c._count.products,
-  }));
+    return rows.map((c) => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      description: c.description,
+      image: c.image,
+      productCount: c._count.products,
+    }));
+  } catch (err) {
+    console.error("[store-data] getActiveCategories fallback:", err);
+    return [
+      {
+        id: "cat-outerwear",
+        name: "Outerwear",
+        slug: "outerwear",
+        description: "Architectural trenches, vests, and technical jackets.",
+        image: "/images/product-trench.jpg",
+        productCount: 3,
+      },
+      {
+        id: "cat-tops",
+        name: "Tops",
+        slug: "tops",
+        description: "Heavyweight poplin shirting and boxy jersey tees.",
+        image: "/images/product-shirt.jpg",
+        productCount: 2,
+      },
+      {
+        id: "cat-bottoms",
+        name: "Bottoms",
+        slug: "bottoms",
+        description: "Wide-leg tailored cargo and utility trousers.",
+        image: "/images/product-trouser.jpg",
+        productCount: 1,
+      },
+    ];
+  }
 }
 
 export async function getActiveBanners(
   placement?: "HERO" | "MID_PAGE"
 ): Promise<StoreBanner[]> {
-  return prisma.promotionalBanner.findMany({
-    where: {
-      isActive: true,
-      ...(placement ? { placement } : {}),
-    },
-    orderBy: { displayOrder: "asc" },
-  });
+  try {
+    return await prisma.promotionalBanner.findMany({
+      where: {
+        isActive: true,
+        ...(placement ? { placement } : {}),
+      },
+      orderBy: { displayOrder: "asc" },
+    });
+  } catch (err) {
+    console.error("[store-data] getActiveBanners fallback:", err);
+    if (placement === "MID_PAGE") return [];
+    return HERO_SLIDES.map((s, idx) => ({
+      id: `fallback-hero-${idx + 1}`,
+      title: s.headline,
+      subtitle: `${s.collection} — ${s.subcopy}`,
+      ctaLabel: s.ctaLabel,
+      destinationUrl: "/shop",
+      imageUrl: s.image,
+      placement: "HERO",
+      displayOrder: idx + 1,
+    }));
+  }
 }
 
 export async function getStoreConfig() {

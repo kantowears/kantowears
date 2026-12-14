@@ -15,13 +15,30 @@ export function PwaManager() {
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
-    // Register Service Worker
+    // Only register Service Worker in production; in dev, unregister to avoid stale chunks
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
-        .catch(() => {
-          // Ignore registration errors in unsupported environments
+      if (process.env.NODE_ENV === "production") {
+        navigator.serviceWorker
+          .register("/sw.js", { scope: "/" })
+          .catch(() => {
+            // Ignore registration errors in unsupported environments
+          });
+      } else {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          for (const reg of regs) {
+            reg.unregister();
+          }
         });
+        if ("caches" in window) {
+          caches.keys().then((keys) => {
+            for (const key of keys) {
+              if (key.startsWith("kanto-wears-")) {
+                caches.delete(key);
+              }
+            }
+          });
+        }
+      }
     }
 
     // Check if already installed or dismissed

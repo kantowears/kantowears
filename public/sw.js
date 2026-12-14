@@ -1,8 +1,7 @@
-const CACHE_VERSION = "kanto-wears-v1";
+const CACHE_VERSION = "kanto-wears-v2";
 const OFFLINE_URL = "/offline";
 
 const PRECACHE_URLS = [
-  "/",
   "/offline",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
@@ -37,9 +36,10 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Never intercept cross-origin requests or API / admin routes
+  // Never intercept cross-origin requests, Next.js build chunks, or API / admin routes
   if (
     url.origin !== self.location.origin ||
+    url.pathname.startsWith("/_next/") ||
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/admin")
   ) {
@@ -49,26 +49,16 @@ self.addEventListener("fetch", (event) => {
   // Navigation requests: Network-first with offline fallback
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-          return caches.match(OFFLINE_URL);
-        })
+      fetch(request).catch(async () => {
+        const cached = await caches.match(OFFLINE_URL);
+        return cached || Response.error();
+      })
     );
     return;
   }
 
-  // Static assets & images: Cache-first, then network
+  // Brand images & icons: Cache-first, then network
   if (
-    url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/images/") ||
     url.pathname.startsWith("/icons/")
   ) {
