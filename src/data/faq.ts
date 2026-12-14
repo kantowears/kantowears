@@ -18,7 +18,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Sizing & Fit",
     question: "How do KANTO WEARS sizes run?",
     answer:
-      "Our silhouettes are tailored with an architectural, slightly boxy street-editorial drape. Shirts and Cuban wear run true to size for a relaxed structured fit, while outerwear allows light layering underneath. Available sizes (typically S, M, L, XL) and live stock counts are displayed on each product page.",
+      "Our silhouettes are tailored with an architectural, slightly boxy street-editorial drape. Shirts and Cuban wear run true to size for a relaxed structured fit, while outerwear allows light layering underneath. Available sizes (Small, Medium, Large, Extra Large) and live stock counts are displayed on each product page.",
+  },
+  {
+    category: "Sizing & Fit",
+    question: "What is the difference between a Guayabera and a Cuban / Camp Collar shirt, and how should I wear it?",
+    answer:
+      "The traditional guayabera is a formal or semi-formal tropical button-front featuring vertical alforza pleats or embroidery, patch pockets, and side vents, while the Cuban (camp) collar shirt has a flat, one-piece open notched collar with no top button for a relaxed resort cut. Both feature a straight hem designed to be worn untucked—pair them with straight or relaxed trousers, tailored shorts, or chinos, or wear open-knit and printed camp-collar shirts layered unbuttoned over a plain tee.",
   },
   {
     category: "Orders & Checkout",

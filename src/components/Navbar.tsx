@@ -57,12 +57,13 @@ export function Navbar(props: NavbarProps) {
 
           <Link
             href="/"
-            className="font-sans text-xl sm:text-[22px] font-bold tracking-[0.2em] uppercase text-[#0B0B0C] flex items-center gap-1.5"
+            aria-label="KANTO Fashion House Home"
+            className="inline-flex items-center bg-[#0B0B0C] px-2.5 py-1.5 transition-opacity hover:opacity-90"
           >
-            <span>KANTO</span>
-            <span
-              className="inline-block h-2 w-2 bg-[#D90429]"
-              aria-hidden="true"
+            <img
+              src="/images/kanto-logo.png"
+              alt="KANTO Fashion House"
+              className="h-6 sm:h-7 w-auto"
             />
           </Link>
         </div>

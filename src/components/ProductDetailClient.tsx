@@ -7,6 +7,7 @@ import type { StoreProductWithStock } from "@/lib/store-data";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { formatSizeWithCode, getSizeLabel } from "@/lib/sizes";
+import { CUBAN_WEAR_STYLING_TIPS } from "@/data/cuban-wear-guide";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
@@ -36,6 +37,9 @@ export function ProductDetailClient({
   const [addedFeedback, setAddedFeedback] = useState(false);
 
   const isProductSoldOut = product.totalStock <= 0;
+  const isCubanProduct =
+    product.category.toUpperCase().includes("CUBAN") ||
+    product.name.toLowerCase().includes("cuban");
   const selectedStock = selectedSize
     ? (product.variationStock[selectedSize]?.stock ?? 0)
     : 0;
@@ -298,6 +302,37 @@ export function ProductDetailClient({
                       <li key={detail} className="flex items-start gap-2.5">
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#D90429]" />
                         <span>{detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Cuban Wear Fit & Styling Panel */}
+              {isCubanProduct && (
+                <div className="mt-8 border border-[#E5E5E7] bg-[#F5F5F6] p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0B0B0C]">
+                      Cuban Wear Fit & Styling
+                    </p>
+                    <Link
+                      href="/category/cuban-wear"
+                      className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D90429] hover:underline"
+                    >
+                      Full Guide →
+                    </Link>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
+                    Cut with an open notched camp collar and straight hem for
+                    breathable warm-weather drape.
+                  </p>
+                  <ul className="mt-3 space-y-2 text-xs text-[#52525B]">
+                    {CUBAN_WEAR_STYLING_TIPS.map((tip) => (
+                      <li key={tip.label}>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#0B0B0C]">
+                          {tip.label}:
+                        </span>{" "}
+                        {tip.detail}
                       </li>
                     ))}
                   </ul>

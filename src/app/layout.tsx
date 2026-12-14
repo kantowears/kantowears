@@ -9,6 +9,7 @@ import { CartProvider } from "@/context/CartContext";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { PwaManager } from "@/components/PwaManager";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { SplashScreen } from "@/components/SplashScreen";
 import { JsonLd } from "@/components/JsonLd";
 import {
   buildOrganizationSchema,
@@ -130,6 +131,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${cormorant.variable} ${jakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#0B0B0C] selection:bg-[#D90429] selection:text-white">
+        <SplashScreen />
         <JsonLd data={[orgSchema, siteSchema]} />
         <a
           href="#main-content"

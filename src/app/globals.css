@@ -91,3 +91,41 @@ body {
   outline: 2px solid var(--kanto-crimson);
   outline-offset: 2px;
 }
+
+/* Splash screen entrance sequence */
+@keyframes kanto-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes kanto-rise-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kanto-splash-brand {
+  opacity: 0;
+  animation: kanto-slide-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+}
+
+.kanto-splash-cuban {
+  opacity: 0;
+  animation: kanto-rise-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+}
+
+.kanto-splash-wears {
+  opacity: 0;
+  animation: kanto-rise-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards;
+}

@@ -199,7 +199,7 @@ export function StorefrontClient({
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 bg-[#D90429]" />
                   <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
-                    CAMP COLLAR · OPEN KNIT
+                    CAMP COLLAR · GUAYABERA HERITAGE
                   </span>
                 </div>
                 <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em]">
@@ -207,14 +207,16 @@ export function StorefrontClient({
                 </h2>
                 <div className="mt-4 h-[2px] w-12 bg-[#D90429]" />
                 <p className="mt-4 text-sm leading-relaxed text-[#52525B]">
-                  Relaxed camp-collar silhouettes crafted in breathable open-knit
-                  weaves, resort prints, and minimal embroidered poplin.
+                  Relaxed boxy camp-collar silhouettes rooted in classic
+                  guayabera and resort tailoring. Crafted in breathable open-knit
+                  weaves, combed cotton twill, and embroidered poplin with
+                  straight hems designed to wear untucked.
                 </p>
                 <Link
-                  href="/shop"
+                  href="/category/cuban-wear"
                   className="mt-6 inline-flex items-center gap-3 bg-[#0B0B0C] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.16em] text-white hover:bg-[#D90429] transition-colors"
                 >
-                  <span>Explore Cuban Wear</span>
+                  <span>Explore Cuban Wear & Guide</span>
                   <span aria-hidden="true">→</span>
                 </Link>
               </div>

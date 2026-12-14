@@ -58,10 +58,17 @@ export function AdminShell({
         <div className="h-16 flex items-center justify-between px-5 border-b border-[#27272A]">
           <Link
             href="/admin"
-            className="font-display text-sm font-extrabold uppercase tracking-[0.14em] flex items-center gap-2"
+            className="flex items-center gap-2.5"
+            aria-label="KANTO Admin Home"
           >
-            <span>KANTO ADMIN</span>
-            <span className="h-2 w-2 bg-[#D90429]" />
+            <img
+              src="/images/kanto-logo.png"
+              alt="KANTO Fashion House"
+              className="h-6 w-auto"
+            />
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D90429] border border-[#27272A] px-1.5 py-0.5">
+              ADMIN
+            </span>
           </Link>
         </div>
 
@@ -122,10 +129,17 @@ export function AdminShell({
         <header className="lg:hidden h-14 bg-[#0B0B0C] text-white px-4 flex items-center justify-between border-b border-[#27272A]">
           <Link
             href="/admin"
-            className="font-display text-sm font-extrabold uppercase tracking-[0.14em] flex items-center gap-2"
+            className="flex items-center gap-2.5"
+            aria-label="KANTO Admin Home"
           >
-            <span>KANTO ADMIN</span>
-            <span className="h-2 w-2 bg-[#D90429]" />
+            <img
+              src="/images/kanto-logo.png"
+              alt="KANTO Fashion House"
+              className="h-6 w-auto"
+            />
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D90429] border border-[#27272A] px-1.5 py-0.5">
+              ADMIN
+            </span>
           </Link>
           <button
             type="button"

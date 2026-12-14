@@ -81,9 +81,6 @@ export function HeroSection({ banners }: HeroSectionProps) {
   };
 
   const slide = slides[activeSlide] ?? slides[0];
-  const indexLabel = `${String(activeSlide + 1).padStart(2, "0")} / ${String(
-    slides.length
-  ).padStart(2, "0")}`;
 
   return (
     <section
@@ -119,50 +116,6 @@ export function HeroSection({ banners }: HeroSectionProps) {
               </div>
             </div>
 
-            {/* Slide Switcher & Swipe Buttons */}
-            {slides.length > 1 && (
-              <div className="mt-12 flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[#E5E5E7]">
-                <div className="flex items-center gap-4">
-                  <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[#0B0B0C]">
-                    {indexLabel}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {slides.map((s, idx) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setActiveSlide(idx)}
-                        aria-label={`View hero slide ${idx + 1}`}
-                        className={`h-[2px] transition-all duration-300 ease-kanto ${
-                          idx === activeSlide
-                            ? "w-10 bg-[#D90429]"
-                            : "w-5 bg-[#0B0B0C]/25 hover:bg-[#0B0B0C]"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={goToPrev}
-                    aria-label="Previous slide"
-                    className="inline-flex h-10 w-10 items-center justify-center border border-[#0B0B0C] bg-white text-[#0B0B0C] hover:bg-[#0B0B0C] hover:text-white transition-colors"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goToNext}
-                    aria-label="Next slide"
-                    className="inline-flex h-10 items-center justify-center border border-[#0B0B0C] bg-white text-[#0B0B0C] hover:bg-[#D90429] hover:border-[#D90429] hover:text-white transition-colors"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Right: Sideways Slideshow Gallery-Framed Menswear Visual */}
@@ -196,26 +149,21 @@ export function HeroSection({ banners }: HeroSectionProps) {
                   <button
                     type="button"
                     onClick={goToPrev}
-                    aria-label="Swipe to previous slide"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center border border-[#0B0B0C] bg-white/95 text-[#0B0B0C] shadow-sm hover:bg-[#0B0B0C] hover:text-white transition-colors"
+                    aria-label="Previous slide"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-12 w-10 items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:text-[#D90429] hover:scale-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]"
                   >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    <ChevronLeft className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={goToNext}
-                    aria-label="Swipe to next slide"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center border border-[#0B0B0C] bg-white/95 text-[#0B0B0C] shadow-sm hover:bg-[#D90429] hover:border-[#D90429] hover:text-white transition-colors"
+                    aria-label="Next slide"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-12 w-10 items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:text-[#D90429] hover:scale-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]"
                   >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    <ChevronRight className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </>
               )}
-              <div className="absolute left-4 bottom-4 bg-white/95 border border-[#0B0B0C] px-3.5 py-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0B0B0C]">
-                  STUDIO PHOTOGRAPHY // NATURAL LIGHT
-                </span>
-              </div>
             </div>
           </div>
         </div>

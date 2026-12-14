@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import type { StoreCategory, StoreProductWithStock } from "@/lib/store-data";
+import { formatSizeWithCode } from "@/lib/sizes";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
@@ -15,6 +17,7 @@ interface ShopCatalogClientProps {
   initialQuery?: string;
   pageTitle?: string;
   pageSubtitle?: string;
+  afterGridContent?: React.ReactNode;
 }
 
 const SIZE_OPTIONS = ["ALL", "S", "M", "L", "XL", "ONE SIZE"];
@@ -26,6 +29,7 @@ export function ShopCatalogClient({
   initialQuery = "",
   pageTitle = "The Full Catalogue",
   pageSubtitle = "Search and filter every published KANTO LUXURY WEARS piece by silhouette, size, price, and availability.",
+  afterGridContent,
 }: ShopCatalogClientProps) {
   const [query, setQuery] = useState(initialQuery);
   const [categoryFilter, setCategoryFilter] = useState(
@@ -35,6 +39,62 @@ export function ShopCatalogClient({
   const [maxPrice, setMaxPrice] = useState<string>("");
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortOrder, setSortOrder] = useState("featured");
+
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [draftCategory, setDraftCategory] = useState(
+    initialCategorySlug.toLowerCase()
+  );
+  const [draftSize, setDraftSize] = useState("ALL");
+  const [draftMaxPrice, setDraftMaxPrice] = useState<string>("");
+  const [draftInStockOnly, setDraftInStockOnly] = useState(false);
+  const [draftSortOrder, setDraftSortOrder] = useState("featured");
+
+  const activeFilterCount =
+    (categoryFilter !== "all" &&
+    categoryFilter !== initialCategorySlug.toLowerCase()
+      ? 1
+      : categoryFilter !== "all" && initialCategorySlug === "all"
+      ? 1
+      : 0) +
+    (sizeFilter !== "ALL" ? 1 : 0) +
+    (maxPrice ? 1 : 0) +
+    (inStockOnly ? 1 : 0) +
+    (sortOrder !== "featured" ? 1 : 0);
+
+  const handleToggleFilters = () => {
+    if (!isFiltersOpen) {
+      setDraftCategory(categoryFilter);
+      setDraftSize(sizeFilter);
+      setDraftMaxPrice(maxPrice);
+      setDraftInStockOnly(inStockOnly);
+      setDraftSortOrder(sortOrder);
+    }
+    setIsFiltersOpen((prev) => !prev);
+  };
+
+  const handleApplyFilters = () => {
+    setCategoryFilter(draftCategory);
+    setSizeFilter(draftSize);
+    setMaxPrice(draftMaxPrice);
+    setInStockOnly(draftInStockOnly);
+    setSortOrder(draftSortOrder);
+    setIsFiltersOpen(false);
+  };
+
+  const handleResetFilters = () => {
+    const defaultCat = initialCategorySlug.toLowerCase();
+    setQuery("");
+    setCategoryFilter(defaultCat);
+    setSizeFilter("ALL");
+    setMaxPrice("");
+    setInStockOnly(false);
+    setSortOrder("featured");
+    setDraftCategory(defaultCat);
+    setDraftSize("ALL");
+    setDraftMaxPrice("");
+    setDraftInStockOnly(false);
+    setDraftSortOrder("featured");
+  };
 
   const filtered = useMemo(() => {
     let list = [...initialProducts];
@@ -116,122 +176,168 @@ export function ShopCatalogClient({
           </p>
         </div>
 
-        {/* Filter Bar */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 border border-[#E5E5E7] bg-[#F5F5F6] p-4">
-          <div className="lg:col-span-2">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1.5">
-              Search
-            </label>
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Name, SKU, colorway..."
-              className="w-full border border-[#E5E5E7] bg-white px-3 py-2 text-xs text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1.5">
-              Category
-            </label>
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs uppercase text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
-            >
-              <option value="all">ALL CATEGORIES</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.slug.toLowerCase()}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1.5">
-              Size
-            </label>
-            <select
-              value={sizeFilter}
-              onChange={(e) => setSizeFilter(e.target.value)}
-              className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs uppercase text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
-            >
-              {SIZE_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {s === "ALL" ? "ALL SIZES" : s}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1.5">
-              Max Price ($)
-            </label>
-            <input
-              type="number"
-              min={0}
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              placeholder="Any"
-              className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
-            />
-          </div>
-
-          <div className="flex flex-col justify-between">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1.5">
-              Sort & Stock
-            </label>
-            <div className="flex items-center gap-2">
-              <select
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value)}
-                className="w-full border border-[#E5E5E7] bg-white px-2 py-2 font-mono text-xs uppercase text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
-              >
-                <option value="featured">Featured</option>
-                <option value="price-asc">Low → High</option>
-                <option value="price-desc">High → Low</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="sm:col-span-2 lg:col-span-6 flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#E5E5E7]">
-            <label className="inline-flex items-center gap-2 cursor-pointer font-mono text-xs uppercase tracking-[0.12em]">
-              <input
-                type="checkbox"
-                checked={inStockOnly}
-                onChange={(e) => setInStockOnly(e.target.checked)}
-                className="accent-[#D90429]"
+        {/* Compact Search + Accordion Filter Bar */}
+        <div className="mt-6 border border-[#E5E5E7] bg-[#F5F5F6]">
+          <div className="flex items-center gap-2 p-2.5 sm:p-3">
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52525B]"
+                aria-hidden="true"
               />
-              <span>In Stock Only</span>
-            </label>
-
-            <div className="flex items-center gap-4">
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]">
-                Showing {filtered.length} of {initialProducts.length} pieces
-              </span>
-              {(query ||
-                categoryFilter !== "all" ||
-                sizeFilter !== "ALL" ||
-                maxPrice ||
-                inStockOnly) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setCategoryFilter("all");
-                    setSizeFilter("ALL");
-                    setMaxPrice("");
-                    setInStockOnly(false);
-                  }}
-                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D90429] hover:underline"
-                >
-                  Reset Filters
-                </button>
-              )}
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by name, SKU, colorway..."
+                aria-label="Search catalogue"
+                className="w-full border border-[#E5E5E7] bg-white pl-9 pr-3 py-2 text-xs text-[#0B0B0C] placeholder:text-[#52525B] focus:border-[#0B0B0C] focus:outline-none"
+              />
             </div>
+
+            <button
+              type="button"
+              onClick={handleToggleFilters}
+              aria-expanded={isFiltersOpen}
+              aria-controls="catalog-filter-accordion"
+              className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-xs uppercase tracking-[0.12em] transition-colors shrink-0 ${
+                isFiltersOpen || activeFilterCount > 0
+                  ? "border-[#0B0B0C] bg-[#0B0B0C] text-white"
+                  : "border-[#E5E5E7] bg-white text-[#0B0B0C] hover:border-[#0B0B0C]"
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Filter</span>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center bg-[#D90429] px-1 text-[10px] font-semibold text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  isFiltersOpen ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+
+          {/* Accordion Drawer */}
+          {isFiltersOpen && (
+            <div
+              id="catalog-filter-accordion"
+              className="border-t border-[#E5E5E7] bg-white p-4"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1">
+                    Category
+                  </label>
+                  <select
+                    value={draftCategory}
+                    onChange={(e) => setDraftCategory(e.target.value)}
+                    className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs uppercase text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
+                  >
+                    <option value="all">ALL CATEGORIES</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.slug.toLowerCase()}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1">
+                    Size
+                  </label>
+                  <select
+                    value={draftSize}
+                    onChange={(e) => setDraftSize(e.target.value)}
+                    className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs uppercase text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
+                  >
+                    {SIZE_OPTIONS.map((s) => (
+                      <option key={s} value={s}>
+                        {s === "ALL" ? "ALL SIZES" : formatSizeWithCode(s)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1">
+                    Max Price ($)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={draftMaxPrice}
+                    onChange={(e) => setDraftMaxPrice(e.target.value)}
+                    placeholder="Any"
+                    className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1">
+                    Sort By
+                  </label>
+                  <select
+                    value={draftSortOrder}
+                    onChange={(e) => setDraftSortOrder(e.target.value)}
+                    className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs uppercase text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
+                  >
+                    <option value="featured">Featured</option>
+                    <option value="price-asc">Price: Low → High</option>
+                    <option value="price-desc">Price: High → Low</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5E7] pt-3">
+                <label className="inline-flex items-center gap-2 cursor-pointer font-mono text-xs uppercase tracking-[0.12em]">
+                  <input
+                    type="checkbox"
+                    checked={draftInStockOnly}
+                    onChange={(e) => setDraftInStockOnly(e.target.checked)}
+                    className="accent-[#D90429]"
+                  />
+                  <span>In Stock Only</span>
+                </label>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="border border-[#E5E5E7] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B] hover:border-[#0B0B0C] hover:text-[#0B0B0C] transition-colors"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleApplyFilters}
+                    className="bg-[#0B0B0C] px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#D90429] transition-colors"
+                  >
+                    Apply Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Slim Status Strip */}
+          <div className="flex items-center justify-between border-t border-[#E5E5E7] px-3 py-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]">
+              Showing {filtered.length} of {initialProducts.length} pieces
+            </span>
+            {(query || activeFilterCount > 0) && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D90429] hover:underline"
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
         </div>
 
@@ -249,6 +355,8 @@ export function ShopCatalogClient({
             ))}
           </div>
         )}
+
+        {afterGridContent}
       </main>
 
       <Footer />

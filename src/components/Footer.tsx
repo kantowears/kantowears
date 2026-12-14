@@ -1,38 +1,97 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { BUSINESS_INFO } from "@/lib/business-info";
 import { openCookieSettings } from "@/components/CookieConsentBanner";
 import { useCurrency } from "@/context/CurrencyContext";
 
+type FooterSectionId = "storefront" | "kanto" | "legal";
+
+interface FooterLinkItem {
+  label: string;
+  href?: string;
+  onClick?: () => void;
+}
+
 export function Footer() {
   const { currency, setCurrency } = useCurrency();
+  const [openSection, setOpenSection] = useState<FooterSectionId | null>(null);
+
+  const toggleSection = (id: FooterSectionId) => {
+    setOpenSection((prev) => (prev === id ? null : id));
+  };
+
+  const sections: Array<{
+    id: FooterSectionId;
+    title: string;
+    items: FooterLinkItem[];
+  }> = [
+    {
+      id: "storefront",
+      title: "Storefront",
+      items: [
+        { label: "Shop All", href: "/shop" },
+        { label: "Vintage", href: "/category/vintage" },
+        { label: "Cuban Wear", href: "/category/cuban-wear" },
+        { label: "Pants", href: "/category/pants" },
+      ],
+    },
+    {
+      id: "kanto",
+      title: "KANTO",
+      items: [
+        { label: "About Brand", href: "/about" },
+        { label: "FAQ", href: "/faq" },
+        { label: "Contact", href: "/contact" },
+      ],
+    },
+    {
+      id: "legal",
+      title: "Legal",
+      items: [
+        { label: "Privacy Policy", href: "/privacy-policy" },
+        { label: "Terms of Service", href: "/terms-of-service" },
+        { label: "Refund Policy", href: "/refund-policy" },
+        { label: "Cookie Policy", href: "/cookie-policy" },
+        { label: "Cookie Preferences", onClick: openCookieSettings },
+      ],
+    },
+  ];
+
   return (
     <footer className="w-full bg-[#0B0B0C] text-white border-t border-[#27272A] overflow-hidden">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 pt-16 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-[#27272A]">
-          {/* Brand Identity + Business Details */}
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4D4D8]">
-                ARCHITECTURAL STREET-EDITORIAL
-              </span>
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 pt-10 pb-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#27272A]">
+          {/* 1. Brand Identity + Contact Hierarchy */}
+          <div className="md:col-span-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4D4D8]">
+                  ARCHITECTURAL STREET-EDITORIAL
+                </span>
+              </div>
+              <Link href="/" className="mt-2 inline-block">
+                <img
+                  src="/images/kanto-logo.png"
+                  alt={BUSINESS_INFO.tradingName}
+                  className="h-9 sm:h-10 w-auto"
+                />
+                <span className="sr-only">{BUSINESS_INFO.tradingName}</span>
+              </Link>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA] max-w-sm">
+                {BUSINESS_INFO.tagline}. Limited-run outerwear, Cuban wear, and
+                tailored silhouettes.
+              </p>
             </div>
-            <h2 className="mt-3 font-display text-2xl font-extrabold uppercase tracking-[-0.02em]">
-              {BUSINESS_INFO.tradingName}
-            </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#D4D4D8] max-w-sm">
-              {BUSINESS_INFO.tagline}. Limited-run outerwear, structured
-              shirting, Cuban wear, and precision-tailored silhouettes cut in
-              red, black, and white.
-            </p>
 
-            {/* Business Details */}
-            <div className="mt-8 border-t border-[#27272A] pt-5 space-y-1 font-mono text-[11px] text-[#D4D4D8]">
-              <p className="font-semibold text-white">{BUSINESS_INFO.legalName}</p>
-              <p>{BUSINESS_INFO.address}</p>
+            <div className="mt-5 border-t border-[#27272A] pt-4 space-y-1 font-mono text-[11px] text-[#D4D4D8]">
+              <p className="font-semibold text-white">
+                {BUSINESS_INFO.legalName}
+              </p>
+              <p className="text-[#A1A1AA]">{BUSINESS_INFO.address}</p>
               <p>
                 <a
                   href={`mailto:${BUSINESS_INFO.supportEmail}`}
@@ -45,126 +104,69 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Navigation Columns */}
-          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-8 font-mono text-xs uppercase tracking-[0.14em]">
-            <div>
-              <p className="text-[#D4D4D8] font-semibold mb-4">Storefront</p>
-              <ul className="space-y-2.5 text-[#E4E4E7]">
-                <li>
-                  <Link href="/shop" className="hover:text-[#FF4D6D]">
-                    Shop All
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/category/vintage" className="hover:text-[#FF4D6D]">
-                    Vintage
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/category/cuban-wear" className="hover:text-[#FF4D6D]">
-                    Cuban Wear
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/category/pants" className="hover:text-[#FF4D6D]">
-                    Pants
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-[#D4D4D8] font-semibold mb-4">Client Care</p>
-              <ul className="space-y-2.5 text-[#E4E4E7]">
-                <li>
-                  <Link href="/track-order" className="hover:text-[#FF4D6D]">
-                    Track Order
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/cart" className="hover:text-[#FF4D6D]">
-                    Shopping Bag
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/checkout" className="hover:text-[#FF4D6D]">
-                    Guest Checkout
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/refund-policy" className="hover:text-[#FF4D6D]">
-                    Refund Policy
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-[#D4D4D8] font-semibold mb-4">KANTO</p>
-              <ul className="space-y-2.5 text-[#E4E4E7]">
-                <li>
-                  <Link href="/about" className="hover:text-[#FF4D6D]">
-                    About Brand
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/faq" className="hover:text-[#FF4D6D]">
-                    FAQ
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/contact" className="hover:text-[#FF4D6D]">
-                    Contact
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/licenses" className="hover:text-[#FF4D6D]">
-                    Licenses
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-[#D4D4D8] font-semibold mb-4">Legal</p>
-              <ul className="space-y-2.5 text-[#E4E4E7]">
-                <li>
-                  <Link href="/privacy-policy" className="hover:text-[#FF4D6D]">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms-of-service" className="hover:text-[#FF4D6D]">
-                    Terms of Service
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/cookie-policy" className="hover:text-[#FF4D6D]">
-                    Cookie Policy
-                  </Link>
-                </li>
-                <li>
+          {/* 2. Collapsible Accordion Navigation */}
+          <div className="md:col-span-7 divide-y divide-[#27272A] border-y border-[#27272A] self-start">
+            {sections.map((section) => {
+              const isOpen = openSection === section.id;
+              return (
+                <div key={section.id}>
                   <button
                     type="button"
-                    onClick={openCookieSettings}
-                    className="text-left uppercase hover:text-[#FF4D6D] underline"
+                    onClick={() => toggleSection(section.id)}
+                    aria-expanded={isOpen}
+                    aria-controls={`footer-panel-${section.id}`}
+                    className="flex w-full items-center justify-between py-3.5 text-left font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white hover:text-[#FF4D6D] transition-colors"
                   >
-                    Cookie Preferences
+                    <span>{section.title}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 text-[#A1A1AA] transition-transform duration-300 ${
+                        isOpen ? "rotate-180 text-[#D90429]" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
                   </button>
-                </li>
-              </ul>
-            </div>
+
+                  {isOpen && (
+                    <ul
+                      id={`footer-panel-${section.id}`}
+                      className="pb-4 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#D4D4D8]"
+                    >
+                      {section.items.map((item) => (
+                        <li key={item.label}>
+                          {item.href ? (
+                            <Link
+                              href={item.href}
+                              className="hover:text-[#FF4D6D] transition-colors"
+                            >
+                              {item.label}
+                            </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={item.onClick}
+                              className="text-left uppercase underline hover:text-[#FF4D6D] transition-colors"
+                            >
+                              {item.label}
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Bottom Copyright + Currency Selector */}
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#D4D4D8]">
+        {/* 3. Bottom Copyright + Currency Selector */}
+        <div className="pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A1A1AA]">
           <p>
             © {new Date().getFullYear()} {BUSINESS_INFO.legalName}. ALL RIGHTS
             RESERVED.
           </p>
           <div className="flex items-center gap-2" aria-label="Currency selector">
-            <span className="text-[#A1A1AA]">CURRENCY:</span>
+            <span>CURRENCY:</span>
             <button
               type="button"
               onClick={() => setCurrency("NGN")}
