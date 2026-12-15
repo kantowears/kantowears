@@ -81,7 +81,14 @@ export function LegalPageLayout({
           </p>
           <p className="text-[#525866]">{BUSINESS_INFO.address}</p>
           <p className="font-mono text-[#181A1F]">
-            Email:{" "}
+            Contact:{" "}
+            <a
+              href={`mailto:${BUSINESS_INFO.contactEmail}`}
+              className="underline hover:text-[#9E1B24]"
+            >
+              {BUSINESS_INFO.contactEmail}
+            </a>{" "}
+            · Support:{" "}
             <a
               href={`mailto:${BUSINESS_INFO.supportEmail}`}
               className="underline hover:text-[#9E1B24]"

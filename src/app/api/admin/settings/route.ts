@@ -67,7 +67,7 @@ export async function PATCH(request: NextRequest) {
         id: "default",
         storeName: body.storeName?.trim() || "KANTO LUXURY WEARS",
         storeLogoUrl: body.storeLogoUrl?.trim() || null,
-        supportEmail: body.supportEmail?.trim() || "concierge@kantowears.com",
+        supportEmail: body.supportEmail?.trim() || "support@kantoluxuryfashion.shop",
         supportPhone: body.supportPhone?.trim() || "+234 800 526 8600",
         currency: body.currency?.trim().toUpperCase() || "USD",
         currencySymbol: body.currencySymbol?.trim() || "$",

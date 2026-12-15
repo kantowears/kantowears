@@ -32,7 +32,7 @@ async function main() {
     create: {
       id: "default",
       storeName: "KANTO LUXURY WEARS",
-      supportEmail: "kantowears@gmail.com",
+      supportEmail: "support@kantoluxuryfashion.shop",
       supportPhone: "+234 800 526 8600",
       currency: "USD",
       currencySymbol: "$",

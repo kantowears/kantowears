@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import {
   absoluteUrl,
   buildBreadcrumbSchema,
@@ -8,8 +8,20 @@ import {
   buildWebSiteSchema,
   getSiteUrl,
 } from "@/lib/seo";
+import { BUSINESS_INFO } from "@/lib/business-info";
 import { FAQ_ITEMS } from "@/data/faq";
 import type { StoreProductWithStock } from "@/lib/store-data";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
+
+vi.mock("@/lib/store-data", () => ({
+  getActiveCategories: vi.fn().mockResolvedValue([
+    { slug: "cuban-wear", name: "CUBAN WEAR", productCount: 2 },
+  ]),
+  getPublishedProducts: vi.fn().mockResolvedValue([
+    { slug: "burgundy-open-knit-cuban", name: "Burgundy Open-Knit Cuban" },
+  ]),
+}));
 
 describe("SEO & AEO helpers", () => {
   const originalUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -22,29 +34,57 @@ describe("SEO & AEO helpers", () => {
     }
   });
 
-  it("normalizes site URL and resolves absolute paths", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://kantowears.com/";
-    expect(getSiteUrl()).toBe("https://kantowears.com");
-    expect(absoluteUrl("/")).toBe("https://kantowears.com");
-    expect(absoluteUrl("/faq")).toBe("https://kantowears.com/faq");
-    expect(absoluteUrl("shop")).toBe("https://kantowears.com/shop");
+  it("defaults to kantofashionluxury.shop and resolves absolute paths", () => {
+    delete process.env.NEXT_PUBLIC_SITE_URL;
+    expect(getSiteUrl()).toBe("https://kantofashionluxury.shop");
+    expect(absoluteUrl("/")).toBe("https://kantofashionluxury.shop");
+    expect(absoluteUrl("/faq")).toBe("https://kantofashionluxury.shop/faq");
+
+    process.env.NEXT_PUBLIC_SITE_URL = "https://kantofashionluxury.shop/";
+    expect(getSiteUrl()).toBe("https://kantofashionluxury.shop");
+    expect(absoluteUrl("shop")).toBe("https://kantofashionluxury.shop/shop");
     expect(absoluteUrl("https://cdn.example.com/img.jpg")).toBe(
       "https://cdn.example.com/img.jpg"
     );
   });
 
+  it("exposes configured contact and support emails", () => {
+    expect(BUSINESS_INFO.contactEmail).toBe("contact@kantoluxuryfashion.shop");
+    expect(BUSINESS_INFO.supportEmail).toBe("support@kantoluxuryfashion.shop");
+  });
+
+  it("generates sitemap and robots for kantofashionluxury.shop", async () => {
+    delete process.env.NEXT_PUBLIC_SITE_URL;
+    const entries = await sitemap();
+    const urls = entries.map((e) => e.url);
+
+    expect(urls).toContain("https://kantofashionluxury.shop");
+    expect(urls).toContain("https://kantofashionluxury.shop/shop");
+    expect(urls).toContain("https://kantofashionluxury.shop/category/cuban-wear");
+    expect(urls).toContain(
+      "https://kantofashionluxury.shop/product/burgundy-open-knit-cuban"
+    );
+
+    const robotsConfig = robots();
+    expect(robotsConfig.sitemap).toBe(
+      "https://kantofashionluxury.shop/sitemap.xml"
+    );
+    expect(robotsConfig.host).toBe("https://kantofashionluxury.shop");
+  });
+
   it("builds valid Organization and WebSite JSON-LD schemas", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://kantowears.com";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://kantofashionluxury.shop";
     const org = buildOrganizationSchema();
     const site = buildWebSiteSchema();
 
     expect(org["@type"]).toBe("ClothingStore");
-    expect(org.url).toBe("https://kantowears.com");
+    expect(org.url).toBe("https://kantofashionluxury.shop");
+    expect(org.email).toBe("support@kantoluxuryfashion.shop");
     expect(org.address["@type"]).toBe("PostalAddress");
     expect(site["@type"]).toBe("WebSite");
     expect(site.potentialAction["@type"]).toBe("SearchAction");
     expect(site.potentialAction.target.urlTemplate).toBe(
-      "https://kantowears.com/shop?q={search_term_string}"
+      "https://kantofashionluxury.shop/shop?q={search_term_string}"
     );
   });
 

@@ -259,7 +259,7 @@ export const getStoreConfig = unstable_cache(
     const fallback = {
       id: "default",
       storeName: "KANTO LUXURY WEARS",
-      supportEmail: "contact@kanto.shop",
+      supportEmail: "support@kantoluxuryfashion.shop",
       supportPhone: "+234 800 526 8600",
       currency: "USD",
       currencySymbol: "$",

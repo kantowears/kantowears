@@ -3,8 +3,9 @@ export const BUSINESS_INFO = {
   tradingName: "KANTO WEARS",
   tagline: "Architectural Cuban Wear & Tailored Pants Studio",
   address: "14 Admiralty Way, Lekki Phase 1, Lagos, Nigeria",
-  supportEmail: "contact@kanto.shop",
-  privacyEmail: "privacy@kantowears.com",
+  contactEmail: "contact@kantoluxuryfashion.shop",
+  supportEmail: "support@kantoluxuryfashion.shop",
+  privacyEmail: "contact@kantoluxuryfashion.shop",
   supportPhone: "+234 800 526 8600",
   hours: [
     "Monday – Friday: 09:00 – 18:00 WAT",

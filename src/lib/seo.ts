@@ -9,7 +9,7 @@ export interface FaqItem {
 
 export function getSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!raw) return "https://kantowears.com";
+  if (!raw) return "https://kantofashionluxury.shop";
   return raw.replace(/\/+$/, "");
 }
 

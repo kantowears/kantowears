@@ -316,7 +316,7 @@ model StoreConfig {
   id                       String   @id @default("default")
   storeName                String   @default("KANTO LUXURY WEARS")
   storeLogoUrl             String?
-  supportEmail             String   @default("concierge@kantowears.com")
+  supportEmail             String   @default("support@kantoluxuryfashion.shop")
   supportPhone             String   @default("+234 800 000 0000")
   currency                 String   @default("USD")
   currencySymbol           String   @default("$")

@@ -93,6 +93,13 @@ export function Footer() {
               <p className="text-[#A1A1AA]">{BUSINESS_INFO.address}</p>
               <p>
                 <a
+                  href={`mailto:${BUSINESS_INFO.contactEmail}`}
+                  className="underline hover:text-[#E0525E]"
+                >
+                  {BUSINESS_INFO.contactEmail}
+                </a>{" "}
+                ·{" "}
+                <a
                   href={`mailto:${BUSINESS_INFO.supportEmail}`}
                   className="underline hover:text-[#E0525E]"
                 >

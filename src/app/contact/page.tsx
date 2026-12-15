@@ -66,12 +66,21 @@ export default async function ContactPage() {
                 {BUSINESS_INFO.address}
               </p>
               <p>
-                <span className="text-[#525866]">EMAIL: </span>
+                <span className="text-[#525866]">CONTACT: </span>
                 <a
-                  href={`mailto:${config.supportEmail}`}
+                  href={`mailto:${BUSINESS_INFO.contactEmail}`}
                   className="underline hover:text-[#9E1B24]"
                 >
-                  {config.supportEmail}
+                  {BUSINESS_INFO.contactEmail}
+                </a>
+              </p>
+              <p>
+                <span className="text-[#525866]">SUPPORT: </span>
+                <a
+                  href={`mailto:${BUSINESS_INFO.supportEmail}`}
+                  className="underline hover:text-[#9E1B24]"
+                >
+                  {BUSINESS_INFO.supportEmail}
                 </a>
               </p>
               <p>
