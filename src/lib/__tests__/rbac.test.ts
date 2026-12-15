@@ -50,5 +50,20 @@ describe("RBAC and permissions", () => {
     ]);
     expect(sanitized).toEqual(["manage_orders"]);
     expect(DEFAULT_STAFF_PERMISSIONS).toContain("manage_inventory");
+    expect(DEFAULT_STAFF_PERMISSIONS).toContain("view_bus_parks");
+  });
+
+  it("allows staff with view_bus_parks to view but not manage unless granted manage_bus_parks", () => {
+    const viewOnlyStaff = { role: "STAFF", permissions: ["view_bus_parks"] };
+    expect(hasPermission(viewOnlyStaff, "view_bus_parks")).toBe(true);
+    expect(hasPermission(viewOnlyStaff, "manage_bus_parks")).toBe(false);
+
+    const managerStaff = {
+      role: "STAFF",
+      permissions: ["manage_bus_parks", "manage_invoices"],
+    };
+    expect(hasPermission(managerStaff, "view_bus_parks")).toBe(true);
+    expect(hasPermission(managerStaff, "manage_bus_parks")).toBe(true);
+    expect(hasPermission(managerStaff, "manage_invoices")).toBe(true);
   });
 });

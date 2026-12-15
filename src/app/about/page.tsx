@@ -23,7 +23,7 @@ export default function AboutPage() {
   ]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+    <div className="min-h-screen flex flex-col bg-white text-[#181A1F]">
       <JsonLd data={breadcrumbSchema} />
       <Navbar />
       <main
@@ -31,10 +31,10 @@ export default function AboutPage() {
         tabIndex={-1}
         className="flex-1 mx-auto w-full max-w-[1100px] px-4 sm:px-8 py-16 space-y-10 focus:outline-none"
       >
-        <div className="border-b border-[#E5E5E7] pb-8">
+        <div className="border-b border-[#DCE1EA] pb-8">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 bg-[#D90429]" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+            <span className="h-2 w-2 bg-[#9E1B24]" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
               BRAND MANIFESTO
             </span>
           </div>
@@ -44,15 +44,15 @@ export default function AboutPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-          <div className="aspect-[3/4] overflow-hidden border border-[#E5E5E7] bg-[#F5F5F6]">
+          <div className="aspect-[3/4] overflow-hidden border border-[#DCE1EA] bg-[#F2F4F8]">
             <img
               src="/images/catalogue/kanto-burgundy-knit-cuban.jpg"
               alt="KANTO LUXURY WEARS Editorial"
               className="h-full w-full object-cover"
             />
           </div>
-          <div className="space-y-5 text-sm leading-relaxed text-[#52525B]">
-            <p className="text-[#0B0B0C] font-semibold text-base">
+          <div className="space-y-5 text-sm leading-relaxed text-[#525866]">
+            <p className="text-[#181A1F] font-semibold text-base">
               Built in contrast. Cut in Red, Black, and White.
             </p>
             <p>
@@ -66,7 +66,7 @@ export default function AboutPage() {
             </p>
             <Link
               href="/shop"
-              className="inline-flex bg-[#0B0B0C] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#D90429] transition-colors"
+              className="inline-flex bg-[#181A1F] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#9E1B24] transition-colors"
             >
               Explore Current Drop →
             </Link>

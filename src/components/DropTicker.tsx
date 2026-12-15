@@ -14,7 +14,7 @@ export function DropTicker() {
   ];
 
   return (
-    <div className="w-full overflow-hidden bg-[#0B0B0C] text-white border-y border-[#0B0B0C] py-2.5">
+    <div className="w-full overflow-hidden bg-[#181A1F] text-white border-y border-[#181A1F] py-2.5">
       <div className="animate-kanto-marquee">
         {[0, 1].map((dup) => (
           <div key={dup} className="flex items-center shrink-0">
@@ -24,7 +24,7 @@ export function DropTicker() {
                 className="flex items-center gap-6 px-6 text-[11px] font-mono uppercase tracking-[0.2em]"
               >
                 <span>{item}</span>
-                <span className="text-[#D90429] text-xs" aria-hidden="true">
+                <span className="text-[#9E1B24] text-xs" aria-hidden="true">
                   ◆
                 </span>
               </div>

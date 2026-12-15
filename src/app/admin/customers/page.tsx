@@ -58,7 +58,9 @@ export default async function AdminCustomersPage() {
         email: o.customerEmail,
         name: o.customerName,
         phone: o.customerPhone,
-        deliveryAddress: `${o.deliveryAddress}, ${o.city}, ${o.state}`,
+        deliveryAddress: o.busParkName
+          ? `${o.busParkName} (${o.busParkCity || o.city}, ${o.busParkState || o.state})`
+          : `${o.city}, ${o.state}`,
         orderCount: 1,
         totalSpent: spent,
         lastOrderDate: o.createdAt.toISOString(),

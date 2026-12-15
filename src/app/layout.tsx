@@ -37,7 +37,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#D90429",
+  themeColor: "#9E1B24",
   width: "device-width",
   initialScale: 1,
 };
@@ -130,12 +130,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${cormorant.variable} ${jakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#0B0B0C] selection:bg-[#D90429] selection:text-white">
+      <body className="min-h-full flex flex-col bg-white text-[#181A1F] selection:bg-[#9E1B24] selection:text-white">
         <SplashScreen />
         <JsonLd data={[orgSchema, siteSchema]} />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-[#0B0B0C] focus:px-4 focus:py-2.5 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.14em] focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-[#181A1F] focus:px-4 focus:py-2.5 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.14em] focus:text-white"
         >
           Skip to main content
         </a>

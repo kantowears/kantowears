@@ -49,7 +49,7 @@ export function StorefrontClient({
     pantsProducts.length > 0 ? pantsProducts : products.slice(0, 3);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+    <div className="min-h-screen flex flex-col bg-transparent text-[#181A1F]">
       {/* 1. Header & Navigation */}
       <Navbar categories={categories} />
 
@@ -61,14 +61,14 @@ export function StorefrontClient({
         {categories.length > 0 && (
           <section
             id="categories"
-            className="w-full bg-white border-b border-[#E5E5E7] py-16"
+            className="w-full bg-white border-b border-[#DCE1EA] py-16"
           >
             <div className="mx-auto max-w-[1440px] px-4 sm:px-8">
-              <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#E5E5E7]">
+              <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#DCE1EA]">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 bg-[#D90429]" />
-                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+                    <span className="h-2 w-2 bg-[#9E1B24]" />
+                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
                       CURATED DEPARTMENTS
                     </span>
                   </div>
@@ -78,7 +78,7 @@ export function StorefrontClient({
                 </div>
                 <Link
                   href="/shop"
-                  className="font-mono text-xs uppercase tracking-[0.16em] text-[#0B0B0C] hover:text-[#D90429]"
+                  className="font-mono text-xs uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
                 >
                   All Categories →
                 </Link>
@@ -89,16 +89,16 @@ export function StorefrontClient({
                   <Link
                     key={cat.id}
                     href={`/category/${cat.slug}`}
-                    className="group relative aspect-[3/4] overflow-hidden border border-[#E5E5E7] bg-[#F7F7F7] hover:border-[#0B0B0C] transition-colors"
+                    className="group relative aspect-[3/4] overflow-hidden border border-[#DCE1EA] bg-[#EEF1F7] hover:border-[#181A1F] transition-colors"
                   >
                     <img
                       src={cat.image || "/images/catalogue/kanto-burgundy-knit-cuban.jpg"}
                       alt={`${cat.name} category collection`}
                       className="h-full w-full object-cover object-center transition-transform duration-500 ease-kanto group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/90 via-[#0B0B0C]/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#181A1F]/90 via-[#181A1F]/20 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#D90429] bg-white px-2 py-0.5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9E1B24] bg-white px-2 py-0.5">
                         {cat.productCount} PIECES
                       </span>
                       <h3 className="mt-2 font-display text-2xl font-bold tracking-tight">
@@ -119,13 +119,13 @@ export function StorefrontClient({
         {newArrivals.length > 0 && (
           <section
             id="new-arrivals"
-            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-b border-[#E5E5E7]"
+            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-b border-[#DCE1EA]"
           >
-            <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#E5E5E7]">
+            <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#DCE1EA]">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#D90429]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+                  <span className="h-2 w-2 bg-[#9E1B24]" />
+                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
                     JUST LANDED
                   </span>
                 </div>
@@ -135,7 +135,7 @@ export function StorefrontClient({
               </div>
               <Link
                 href="/shop"
-                className="font-mono text-xs uppercase tracking-[0.16em] text-[#0B0B0C] hover:text-[#D90429]"
+                className="font-mono text-xs uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
               >
                 Shop All →
               </Link>
@@ -152,21 +152,21 @@ export function StorefrontClient({
         {displayCuban.length > 0 && (
           <section
             id="cuban-wear"
-            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-b border-[#E5E5E7]"
+            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-b border-[#DCE1EA]"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-4 lg:sticky lg:top-24">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#D90429]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+                  <span className="h-2 w-2 bg-[#9E1B24]" />
+                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
                     CAMP COLLAR · GUAYABERA HERITAGE
                   </span>
                 </div>
                 <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em]">
                   Cuban Wear Edit
                 </h2>
-                <div className="mt-4 h-[2px] w-12 bg-[#D90429]" />
-                <p className="mt-4 text-sm leading-relaxed text-[#52525B]">
+                <div className="mt-4 h-[2px] w-12 bg-[#9E1B24]" />
+                <p className="mt-4 text-sm leading-relaxed text-[#525866]">
                   Relaxed boxy camp-collar silhouettes rooted in classic
                   guayabera and resort tailoring. Crafted in breathable open-knit
                   weaves, combed cotton twill, and embroidered poplin with
@@ -174,7 +174,7 @@ export function StorefrontClient({
                 </p>
                 <Link
                   href="/category/cuban-wear"
-                  className="mt-6 inline-flex items-center gap-3 bg-[#0B0B0C] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.16em] text-white hover:bg-[#D90429] transition-colors"
+                  className="mt-6 inline-flex items-center gap-3 bg-[#181A1F] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.16em] text-white hover:bg-[#9E1B24] transition-colors"
                 >
                   <span>Explore Cuban Wear & Guide</span>
                   <span aria-hidden="true">→</span>
@@ -194,13 +194,13 @@ export function StorefrontClient({
         {displayPants.length > 0 && (
           <section
             id="pants"
-            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-b border-[#E5E5E7]"
+            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-b border-[#DCE1EA]"
           >
-            <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#E5E5E7]">
+            <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#DCE1EA]">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#D90429]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+                  <span className="h-2 w-2 bg-[#9E1B24]" />
+                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
                     TAILORED & RELAXED FITS
                   </span>
                 </div>
@@ -210,7 +210,7 @@ export function StorefrontClient({
               </div>
               <Link
                 href="/shop"
-                className="font-mono text-xs uppercase tracking-[0.16em] text-[#0B0B0C] hover:text-[#D90429]"
+                className="font-mono text-xs uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
               >
                 Shop Pants →
               </Link>
@@ -236,13 +236,13 @@ export function StorefrontClient({
         {bestSellers.length > 0 && (
           <section
             id="best-sellers"
-            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-t border-[#E5E5E7]"
+            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-t border-[#DCE1EA]"
           >
-            <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#E5E5E7]">
+            <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#DCE1EA]">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#D90429]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+                  <span className="h-2 w-2 bg-[#9E1B24]" />
+                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
                     MOST COVETED
                   </span>
                 </div>
@@ -252,7 +252,7 @@ export function StorefrontClient({
               </div>
               <Link
                 href="/shop"
-                className="font-mono text-xs uppercase tracking-[0.16em] text-[#0B0B0C] hover:text-[#D90429]"
+                className="font-mono text-xs uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
               >
                 View All →
               </Link>
@@ -260,7 +260,7 @@ export function StorefrontClient({
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {bestSellers.map((p, idx) => (
                 <div key={`best-${p.id}`} className="relative">
-                  <span className="mb-2 inline-block font-mono text-xs font-semibold text-[#D90429]">
+                  <span className="mb-2 inline-block font-mono text-xs font-semibold text-[#9E1B24]">
                     0{idx + 1}
                   </span>
                   <ProductCard product={p} />
@@ -272,7 +272,7 @@ export function StorefrontClient({
 
         {/* 10. Promotional Banner / Lookbook */}
         {midBanner ? (
-          <section className="w-full bg-[#0B0B0C] text-white border-t border-[#27272A]">
+          <section className="w-full bg-[#181A1F] text-white border-t border-[#27272A]">
             <div className="mx-auto max-w-[1440px] grid grid-cols-1 lg:grid-cols-12">
               <div className="lg:col-span-7 relative min-h-[420px] lg:min-h-[540px] overflow-hidden">
                 <img
@@ -283,7 +283,7 @@ export function StorefrontClient({
               </div>
               <div className="lg:col-span-5 flex flex-col justify-center p-8 sm:p-12 lg:p-16">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
+                  <span className="h-2 w-2 bg-[#9E1B24]" aria-hidden="true" />
                   <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4D4D8]">
                     CAMPAIGN SPOTLIGHT
                   </span>
@@ -299,7 +299,7 @@ export function StorefrontClient({
                 <div className="mt-8">
                   <Link
                     href={midBanner.destinationUrl || "/shop"}
-                    className="inline-flex items-center gap-3 bg-[#D90429] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-white hover:text-[#0B0B0C] transition-colors"
+                    className="inline-flex items-center gap-3 bg-[#9E1B24] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-white hover:text-[#181A1F] transition-colors"
                   >
                     <span>{midBanner.ctaLabel || "EXPLORE"}</span>
                     <span aria-hidden="true">→</span>

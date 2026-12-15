@@ -150,18 +150,18 @@ export function StaffManager({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#E5E5E7] pb-5">
+      <div className="border-b border-[#DCE1EA] pb-5">
         <h1 className="font-display text-3xl font-extrabold uppercase">
           Staff &amp; Permissions
         </h1>
-        <p className="text-xs text-[#52525B] mt-1">
+        <p className="text-xs text-[#525866] mt-1">
           Create staff accounts, assign granular module permissions, and enforce server-side access control.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="border border-[#E5E5E7] bg-white p-6 space-y-5"
+        className="border border-[#DCE1EA] bg-white p-6 space-y-5"
       >
         <div className="flex items-center justify-between">
           <h2 className="font-mono text-xs uppercase font-bold">
@@ -171,7 +171,7 @@ export function StaffManager({
             <button
               type="button"
               onClick={resetForm}
-              className="font-mono text-[10px] uppercase text-[#52525B] underline"
+              className="font-mono text-[10px] uppercase text-[#525866] underline"
             >
               Cancel Edit
             </button>
@@ -179,14 +179,14 @@ export function StaffManager({
         </div>
 
         {error && (
-          <div className="border border-[#D90429] bg-[#D90429]/5 p-3 text-xs text-[#D90429]">
+          <div className="border border-[#9E1B24] bg-[#9E1B24]/5 p-3 text-xs text-[#9E1B24]">
             {error}
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Full Name *
             </label>
             <input
@@ -195,11 +195,11 @@ export function StaffManager({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Amina Bello"
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-xs"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-xs"
             />
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Email *
             </label>
             <input
@@ -209,11 +209,11 @@ export function StaffManager({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="staff@kantowears.com"
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-xs disabled:bg-[#F5F5F6]"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-xs disabled:bg-[#F2F4F8]"
             />
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               {editingId ? "Reset Password (Optional)" : "Password (min 8 chars) *"}
             </label>
             <input
@@ -223,17 +223,17 @@ export function StaffManager({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-xs"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-xs"
             />
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Role
             </label>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as "STAFF" | "ADMIN")}
-              className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-xs"
+              className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-xs"
             >
               <option value="STAFF">STAFF (Restricted)</option>
               <option value="ADMIN">ADMIN (Full Access)</option>
@@ -242,15 +242,15 @@ export function StaffManager({
         </div>
 
         {role === "STAFF" && (
-          <div className="space-y-2 pt-2 border-t border-[#E5E5E7]">
-            <p className="font-mono text-[10px] uppercase text-[#52525B]">
+          <div className="space-y-2 pt-2 border-t border-[#DCE1EA]">
+            <p className="font-mono text-[10px] uppercase text-[#525866]">
               Staff Permissions (Administrator settings, staff management &amp; security logs are always blocked for Staff)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {ASSIGNABLE_DEFS.map((perm) => (
                 <label
                   key={perm.key}
-                  className="flex items-start gap-2.5 border border-[#E5E5E7] p-3 text-xs cursor-pointer hover:bg-[#F5F5F6]/50"
+                  className="flex items-start gap-2.5 border border-[#DCE1EA] p-3 text-xs cursor-pointer hover:bg-[#F2F4F8]/50"
                 >
                   <input
                     type="checkbox"
@@ -260,7 +260,7 @@ export function StaffManager({
                   />
                   <div>
                     <p className="font-semibold">{perm.label}</p>
-                    <p className="text-[11px] text-[#52525B]">
+                    <p className="text-[11px] text-[#525866]">
                       {perm.description}
                     </p>
                   </div>
@@ -273,7 +273,7 @@ export function StaffManager({
         <button
           type="submit"
           disabled={saving}
-          className="bg-[#0B0B0C] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#D90429] transition-colors disabled:opacity-50"
+          className="bg-[#181A1F] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24] transition-colors disabled:opacity-50"
         >
           {saving
             ? "Saving..."
@@ -284,9 +284,9 @@ export function StaffManager({
       </form>
 
       {/* Accounts Table */}
-      <div className="border border-[#E5E5E7] bg-white overflow-x-auto">
+      <div className="border border-[#DCE1EA] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E5E7] bg-[#F5F5F6] font-mono text-[10px] uppercase text-[#52525B]">
+          <thead className="border-b border-[#DCE1EA] bg-[#F2F4F8] font-mono text-[10px] uppercase text-[#525866]">
             <tr>
               <th className="p-4">User</th>
               <th className="p-4">Role</th>
@@ -296,12 +296,12 @@ export function StaffManager({
               <th className="p-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5E5E7]">
+          <tbody className="divide-y divide-[#DCE1EA]">
             {users.map((u) => (
               <tr key={u.id}>
                 <td className="p-4">
                   <p className="font-semibold">{u.name}</p>
-                  <p className="font-mono text-[10px] text-[#52525B]">
+                  <p className="font-mono text-[10px] text-[#525866]">
                     {u.email}
                   </p>
                 </td>
@@ -309,21 +309,21 @@ export function StaffManager({
                   <span
                     className={`font-mono text-[10px] uppercase px-2 py-0.5 ${
                       u.role === "ADMIN"
-                        ? "bg-[#D90429] text-white"
-                        : "bg-[#0B0B0C] text-white"
+                        ? "bg-[#9E1B24] text-white"
+                        : "bg-[#181A1F] text-white"
                     }`}
                   >
                     {u.role}
                   </span>
                 </td>
-                <td className="p-4 font-mono text-[10px] text-[#52525B] max-w-xs">
+                <td className="p-4 font-mono text-[10px] text-[#525866] max-w-xs">
                   {u.role === "ADMIN"
                     ? "ALL PERMISSIONS"
                     : u.permissions.length > 0
                     ? u.permissions.join(", ")
                     : "None"}
                 </td>
-                <td className="p-4 font-mono text-[10px] text-[#52525B]">
+                <td className="p-4 font-mono text-[10px] text-[#525866]">
                   {u.lastLoginAt
                     ? new Date(u.lastLoginAt).toLocaleString()
                     : "Never"}
@@ -335,8 +335,8 @@ export function StaffManager({
                     onClick={() => toggleActive(u)}
                     className={`font-mono text-[10px] uppercase px-2 py-1 ${
                       u.isActive
-                        ? "bg-[#0B0B0C] text-white"
-                        : "bg-[#F5F5F6] text-[#52525B]"
+                        ? "bg-[#181A1F] text-white"
+                        : "bg-[#F2F4F8] text-[#525866]"
                     } disabled:opacity-60`}
                   >
                     {u.isActive ? "Active" : "Disabled"}
@@ -346,7 +346,7 @@ export function StaffManager({
                   <button
                     type="button"
                     onClick={() => startEdit(u)}
-                    className="font-mono text-[10px] uppercase text-[#0B0B0C] hover:underline"
+                    className="font-mono text-[10px] uppercase text-[#181A1F] hover:underline"
                   >
                     Edit
                   </button>
@@ -354,7 +354,7 @@ export function StaffManager({
                     <button
                       type="button"
                       onClick={() => handleDelete(u)}
-                      className="font-mono text-[10px] uppercase text-[#D90429] hover:underline"
+                      className="font-mono text-[10px] uppercase text-[#9E1B24] hover:underline"
                     >
                       Delete
                     </button>

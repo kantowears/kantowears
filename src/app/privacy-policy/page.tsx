@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPageLayout eyebrow="LEGAL // DATA PROTECTION" title="Privacy Policy">
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           1. Who We Are
         </h2>
         <p>
@@ -26,7 +26,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           2. Data We Collect &amp; Why
         </h2>
         <p>
@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           3. Third-Party Service Providers
         </h2>
         <p>
@@ -85,7 +85,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           4. Data Retention &amp; Security
         </h2>
         <p>
@@ -97,7 +97,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           5. Your Rights
         </h2>
         <p>
@@ -105,21 +105,21 @@ export default function PrivacyPolicyPage() {
           data, or withdraw marketing consent at any time by emailing{" "}
           <a
             href={`mailto:${BUSINESS_INFO.privacyEmail}`}
-            className="underline text-[#0B0B0C] hover:text-[#D90429]"
+            className="underline text-[#181A1F] hover:text-[#9E1B24]"
           >
             {BUSINESS_INFO.privacyEmail}
           </a>{" "}
           or{" "}
           <a
             href={`mailto:${BUSINESS_INFO.supportEmail}`}
-            className="underline text-[#0B0B0C] hover:text-[#D90429]"
+            className="underline text-[#181A1F] hover:text-[#9E1B24]"
           >
             {BUSINESS_INFO.supportEmail}
           </a>
           . You can also review our{" "}
           <Link
             href="/cookie-policy"
-            className="underline text-[#0B0B0C] hover:text-[#D90429]"
+            className="underline text-[#181A1F] hover:text-[#9E1B24]"
           >
             Cookie Policy
           </Link>{" "}

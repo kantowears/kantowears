@@ -60,14 +60,14 @@ export function Footer() {
   ];
 
   return (
-    <footer className="w-full bg-[#0B0B0C] text-white border-t border-[#27272A] overflow-hidden">
+    <footer className="w-full bg-[#181A1F] text-white border-t border-[#27272A] overflow-hidden">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 pt-10 pb-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#27272A]">
           {/* 1. Brand Identity + Contact Hierarchy */}
           <div className="md:col-span-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
+                <span className="h-2 w-2 bg-[#9E1B24]" aria-hidden="true" />
                 <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4D4D8]">
                   ARCHITECTURAL STREET-EDITORIAL
                 </span>
@@ -94,7 +94,7 @@ export function Footer() {
               <p>
                 <a
                   href={`mailto:${BUSINESS_INFO.supportEmail}`}
-                  className="underline hover:text-[#FF4D6D]"
+                  className="underline hover:text-[#E0525E]"
                 >
                   {BUSINESS_INFO.supportEmail}
                 </a>{" "}
@@ -114,12 +114,12 @@ export function Footer() {
                     onClick={() => toggleSection(section.id)}
                     aria-expanded={isOpen}
                     aria-controls={`footer-panel-${section.id}`}
-                    className="flex w-full items-center justify-between py-3.5 text-left font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white hover:text-[#FF4D6D] transition-colors"
+                    className="flex w-full items-center justify-between py-3.5 text-left font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white hover:text-[#E0525E] transition-colors"
                   >
                     <span>{section.title}</span>
                     <ChevronDown
                       className={`h-4 w-4 text-[#A1A1AA] transition-transform duration-300 ${
-                        isOpen ? "rotate-180 text-[#D90429]" : ""
+                        isOpen ? "rotate-180 text-[#9E1B24]" : ""
                       }`}
                       aria-hidden="true"
                     />
@@ -135,7 +135,7 @@ export function Footer() {
                           {item.href ? (
                             <Link
                               href={item.href}
-                              className="hover:text-[#FF4D6D] transition-colors"
+                              className="hover:text-[#E0525E] transition-colors"
                             >
                               {item.label}
                             </Link>
@@ -143,7 +143,7 @@ export function Footer() {
                             <button
                               type="button"
                               onClick={item.onClick}
-                              className="text-left uppercase underline hover:text-[#FF4D6D] transition-colors"
+                              className="text-left uppercase underline hover:text-[#E0525E] transition-colors"
                             >
                               {item.label}
                             </button>
@@ -171,7 +171,7 @@ export function Footer() {
               onClick={() => setCurrency("NGN")}
               className={`px-2 py-0.5 border transition-colors ${
                 currency === "NGN"
-                  ? "border-[#D90429] bg-[#D90429] text-white"
+                  ? "border-[#9E1B24] bg-[#9E1B24] text-white"
                   : "border-[#3F3F46] text-[#D4D4D8] hover:border-white"
               }`}
             >
@@ -182,7 +182,7 @@ export function Footer() {
               onClick={() => setCurrency("USD")}
               className={`px-2 py-0.5 border transition-colors ${
                 currency === "USD"
-                  ? "border-[#D90429] bg-[#D90429] text-white"
+                  ? "border-[#9E1B24] bg-[#9E1B24] text-white"
                   : "border-[#3F3F46] text-[#D4D4D8] hover:border-white"
               }`}
             >

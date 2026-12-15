@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { calculateDeliveryFee, generateOrderReference } from "@/lib/orders";
-import { getStoreConfig } from "@/lib/store-data";
+import { generateOrderReference } from "@/lib/orders";
 import { sendOrderConfirmationEmail } from "@/lib/email";
 
 interface CheckoutItemInput {
@@ -14,9 +13,8 @@ interface CheckoutRequestBody {
   customerName: string;
   customerEmail: string;
   customerPhone: string;
-  deliveryAddress: string;
-  state: string;
-  city: string;
+  busParkId: string;
+  busParkConfirmed?: boolean;
   deliveryNotes?: string;
   items: CheckoutItemInput[];
 }
@@ -36,6 +34,10 @@ export async function GET(request: NextRequest) {
       include: {
         items: true,
         statusHistory: { orderBy: { createdAt: "desc" } },
+        invoices: {
+          where: { isAttachedToOrder: true },
+          orderBy: { createdAt: "desc" },
+        },
       },
     });
 
@@ -60,21 +62,13 @@ export async function POST(request: NextRequest) {
     const customerName = body.customerName?.trim();
     const customerEmail = body.customerEmail?.trim();
     const customerPhone = body.customerPhone?.trim();
-    const deliveryAddress = body.deliveryAddress?.trim();
-    const state = body.state?.trim();
-    const city = body.city?.trim();
+    const busParkId = body.busParkId?.trim();
+    const busParkConfirmed = Boolean(body.busParkConfirmed);
     const deliveryNotes = body.deliveryNotes?.trim() || null;
 
-    if (
-      !customerName ||
-      !customerEmail ||
-      !customerPhone ||
-      !deliveryAddress ||
-      !state ||
-      !city
-    ) {
+    if (!customerName || !customerEmail || !customerPhone) {
       return NextResponse.json(
-        { error: "Please complete all required shipping fields." },
+        { error: "Please provide your full name, phone number, and email address." },
         { status: 400 }
       );
     }
@@ -86,6 +80,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!busParkId) {
+      return NextResponse.json(
+        { error: "Please select an approved bus park for order pickup." },
+        { status: 400 }
+      );
+    }
+
+    if (!busParkConfirmed) {
+      return NextResponse.json(
+        { error: "Please confirm your selected pickup bus park before placing the order." },
+        { status: 400 }
+      );
+    }
+
     if (!Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json(
         { error: "Your shopping bag is empty." },
@@ -93,7 +101,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const storeConfig = await getStoreConfig();
+    const busPark = await prisma.busPark.findUnique({
+      where: { id: busParkId },
+    });
+
+    if (!busPark || !busPark.isActive || !busPark.isApproved) {
+      return NextResponse.json(
+        { error: "Selected bus park is not available. Please choose another active pickup location." },
+        { status: 400 }
+      );
+    }
 
     const order = await prisma.$transaction(async (tx) => {
       const verifiedItems: Array<{
@@ -165,8 +182,8 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      const deliveryFee = calculateDeliveryFee(subtotal, state, storeConfig);
-      const totalAmount = Number((subtotal + deliveryFee).toFixed(2));
+      const transportCharge = Number(busPark.transportCharge.toFixed(2));
+      const totalAmount = Number((subtotal + transportCharge).toFixed(2));
       const orderReference = generateOrderReference();
 
       return tx.order.create({
@@ -175,14 +192,22 @@ export async function POST(request: NextRequest) {
           customerName,
           customerEmail,
           customerPhone,
-          deliveryAddress,
-          state,
-          city,
+          deliveryAddress: "",
+          state: busPark.state,
+          city: busPark.city,
           deliveryNotes,
+          busParkId: busPark.id,
+          busParkName: busPark.name,
+          busParkAddress: busPark.address,
+          busParkState: busPark.state,
+          busParkCity: busPark.city,
+          busParkContact: busPark.contactInfo,
+          busParkInstructions: busPark.pickupInstructions,
+          transportCharge,
           subtotal,
-          deliveryFee,
+          deliveryFee: transportCharge,
           totalAmount,
-          status: "PROCESSING",
+          status: "PENDING",
           paymentStatus: "PENDING",
           stockDeducted: true,
           items: {
@@ -190,8 +215,8 @@ export async function POST(request: NextRequest) {
           },
           statusHistory: {
             create: {
-              status: "PROCESSING",
-              note: "Guest order placed from storefront",
+              status: "PENDING",
+              note: `Order placed for pickup at ${busPark.name} (${busPark.city}, ${busPark.state})`,
               changedBy: "SYSTEM",
             },
           },
@@ -205,6 +230,9 @@ export async function POST(request: NextRequest) {
       customerName: order.customerName,
       customerEmail: order.customerEmail,
       totalAmount: order.totalAmount,
+      busParkName: order.busParkName,
+      busParkAddress: order.busParkAddress,
+      busParkInstructions: order.busParkInstructions,
       items: order.items,
     });
 

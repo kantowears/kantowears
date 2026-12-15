@@ -150,12 +150,12 @@ export function InventoryManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E7] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE1EA] pb-5">
         <div>
           <h1 className="font-display text-3xl font-extrabold uppercase">
             Inventory Management
           </h1>
-          <p className="text-xs text-[#52525B] mt-1">
+          <p className="text-xs text-[#525866] mt-1">
             Independent variation tracking by Size × Colour. Low-stock threshold: {defaultThreshold} units.
           </p>
         </div>
@@ -166,7 +166,7 @@ export function InventoryManager({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search product, colour, SKU..."
-            className="border border-[#E5E5E7] bg-white px-3 py-2 text-xs normal-case"
+            className="border border-[#DCE1EA] bg-white px-3 py-2 text-xs normal-case"
           />
           {(["ALL", "LOW", "OUT"] as const).map((tab) => (
             <button
@@ -175,8 +175,8 @@ export function InventoryManager({
               onClick={() => setFilter(tab)}
               className={`px-4 py-2 border ${
                 filter === tab
-                  ? "border-[#0B0B0C] bg-[#0B0B0C] text-white"
-                  : "border-[#E5E5E7] bg-white text-[#0B0B0C]"
+                  ? "border-[#181A1F] bg-[#181A1F] text-white"
+                  : "border-[#DCE1EA] bg-white text-[#181A1F]"
               }`}
             >
               {tab === "ALL" ? "All SKUs" : tab === "LOW" ? "Low Stock" : "Out of Stock"}
@@ -187,33 +187,33 @@ export function InventoryManager({
 
       {/* Inventory Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="border border-[#E5E5E7] bg-white p-4">
-          <p className="font-mono text-[10px] uppercase text-[#52525B]">
+        <div className="border border-[#DCE1EA] bg-white p-4">
+          <p className="font-mono text-[10px] uppercase text-[#525866]">
             Total Stock Units
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold">{totalUnitsLive}</p>
         </div>
-        <div className="border border-[#E5E5E7] bg-white p-4">
-          <p className="font-mono text-[10px] uppercase text-[#52525B]">
+        <div className="border border-[#DCE1EA] bg-white p-4">
+          <p className="font-mono text-[10px] uppercase text-[#525866]">
             Products In Stock
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold">
             {summary.inStockProducts}
           </p>
         </div>
-        <div className="border border-[#0B0B0C] bg-white p-4">
-          <p className="font-mono text-[10px] uppercase text-[#52525B]">
+        <div className="border border-[#181A1F] bg-white p-4">
+          <p className="font-mono text-[10px] uppercase text-[#525866]">
             Low-Stock Products
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold">
             {summary.lowStockProducts}
           </p>
         </div>
-        <div className="border border-[#D90429] bg-white p-4">
-          <p className="font-mono text-[10px] uppercase text-[#D90429]">
+        <div className="border border-[#9E1B24] bg-white p-4">
+          <p className="font-mono text-[10px] uppercase text-[#9E1B24]">
             Out-of-Stock Products
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-[#D90429]">
+          <p className="mt-1.5 font-mono text-2xl font-bold text-[#9E1B24]">
             {summary.outOfStockProducts}
           </p>
         </div>
@@ -224,31 +224,31 @@ export function InventoryManager({
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <form
             onSubmit={handleAdjustSubmit}
-            className="bg-white border border-[#0B0B0C] p-6 w-full max-w-md space-y-4"
+            className="bg-white border border-[#181A1F] p-6 w-full max-w-md space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#E5E5E7] pb-3">
+            <div className="flex items-center justify-between border-b border-[#DCE1EA] pb-3">
               <div>
-                <p className="font-mono text-[10px] uppercase text-[#D90429]">
+                <p className="font-mono text-[10px] uppercase text-[#9E1B24]">
                   Stock Adjustment
                 </p>
                 <h2 className="font-display text-lg font-bold uppercase">
                   {activeVar.product.name}
                 </h2>
-                <p className="font-mono text-[11px] text-[#52525B]">
+                <p className="font-mono text-[11px] text-[#525866]">
                   Size {activeVar.size} · {activeVar.color} · Current: {activeVar.stock} units
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveVar(null)}
-                className="font-mono text-xs uppercase text-[#52525B]"
+                className="font-mono text-xs uppercase text-[#525866]"
               >
                 Close
               </button>
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
                 Adjustment Type
               </label>
               <select
@@ -258,7 +258,7 @@ export function InventoryManager({
                   setAdjType(next);
                   setAdjQty(next === "CORRECTION" ? String(activeVar.stock) : "1");
                 }}
-                className="w-full border border-[#E5E5E7] px-3 py-2 text-xs font-mono"
+                className="w-full border border-[#DCE1EA] px-3 py-2 text-xs font-mono"
               >
                 <option value="ADD">ADD — Add New Stock</option>
                 <option value="REDUCE">REDUCE — Reduce Stock</option>
@@ -267,7 +267,7 @@ export function InventoryManager({
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
                 {adjType === "CORRECTION" ? "New Exact Quantity" : "Quantity"}
               </label>
               <input
@@ -276,12 +276,12 @@ export function InventoryManager({
                 required
                 value={adjQty}
                 onChange={(e) => setAdjQty(e.target.value)}
-                className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-sm"
+                className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-sm"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
                 Reason *
               </label>
               <input
@@ -290,7 +290,7 @@ export function InventoryManager({
                 value={adjReason}
                 onChange={(e) => setAdjReason(e.target.value)}
                 placeholder="e.g. New shipment received, damaged units, audit count"
-                className="w-full border border-[#E5E5E7] px-3 py-2 text-xs"
+                className="w-full border border-[#DCE1EA] px-3 py-2 text-xs"
               />
             </div>
 
@@ -298,14 +298,14 @@ export function InventoryManager({
               <button
                 type="button"
                 onClick={() => setActiveVar(null)}
-                className="border border-[#E5E5E7] px-4 py-2 font-mono text-xs uppercase"
+                className="border border-[#DCE1EA] px-4 py-2 font-mono text-xs uppercase"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="bg-[#0B0B0C] px-5 py-2 font-mono text-xs uppercase text-white hover:bg-[#D90429]"
+                className="bg-[#181A1F] px-5 py-2 font-mono text-xs uppercase text-white hover:bg-[#9E1B24]"
               >
                 {saving ? "Saving..." : "Record Adjustment"}
               </button>
@@ -315,9 +315,9 @@ export function InventoryManager({
       )}
 
       {/* Variation Inventory Table */}
-      <div className="border border-[#E5E5E7] bg-white overflow-x-auto">
+      <div className="border border-[#DCE1EA] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E5E7] bg-[#F5F5F6] font-mono text-[10px] uppercase text-[#52525B]">
+          <thead className="border-b border-[#DCE1EA] bg-[#F2F4F8] font-mono text-[10px] uppercase text-[#525866]">
             <tr>
               <th className="p-4">Product</th>
               <th className="p-4">Variation SKU</th>
@@ -328,7 +328,7 @@ export function InventoryManager({
               <th className="p-4 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5E5E7]">
+          <tbody className="divide-y divide-[#DCE1EA]">
             {filtered.map((v) => {
               const threshold = v.lowStockThreshold || defaultThreshold;
               const statusLabel =
@@ -339,15 +339,15 @@ export function InventoryManager({
                   : "IN STOCK";
               const statusClass =
                 v.stock === 0
-                  ? "bg-[#D90429] text-white"
+                  ? "bg-[#9E1B24] text-white"
                   : v.stock <= threshold
-                  ? "bg-[#0B0B0C] text-white"
-                  : "bg-[#F5F5F6] text-[#0B0B0C]";
+                  ? "bg-[#181A1F] text-white"
+                  : "bg-[#F2F4F8] text-[#181A1F]";
 
               return (
                 <tr key={v.id}>
                   <td className="p-4 font-semibold">{v.product.name}</td>
-                  <td className="p-4 font-mono text-[#52525B]">{v.sku}</td>
+                  <td className="p-4 font-mono text-[#525866]">{v.sku}</td>
                   <td className="p-4 font-mono font-bold">{v.size}</td>
                   <td className="p-4">{v.color}</td>
                   <td className="p-4 font-mono font-bold">{v.stock}</td>
@@ -362,7 +362,7 @@ export function InventoryManager({
                     <button
                       type="button"
                       onClick={() => openAdjustModal(v)}
-                      className="border border-[#0B0B0C] px-3 py-1 font-mono text-[10px] uppercase hover:bg-[#0B0B0C] hover:text-white transition-colors"
+                      className="border border-[#181A1F] px-3 py-1 font-mono text-[10px] uppercase hover:bg-[#181A1F] hover:text-white transition-colors"
                     >
                       Adjust Stock
                     </button>
@@ -375,18 +375,18 @@ export function InventoryManager({
       </div>
 
       {/* Inventory Adjustment History */}
-      <div className="border border-[#E5E5E7] bg-white p-6 space-y-4">
+      <div className="border border-[#DCE1EA] bg-white p-6 space-y-4">
         <h2 className="font-display text-base font-bold uppercase">
           Inventory Adjustment History
         </h2>
         {adjustments.length === 0 ? (
-          <p className="text-xs text-[#52525B]">
+          <p className="text-xs text-[#525866]">
             No stock adjustments have been recorded yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E5E5E7] font-mono text-[10px] uppercase text-[#52525B]">
+              <thead className="border-b border-[#DCE1EA] font-mono text-[10px] uppercase text-[#525866]">
                 <tr>
                   <th className="py-2 pr-4">Date &amp; Time</th>
                   <th className="py-2 pr-4">Product / Variation</th>
@@ -396,15 +396,15 @@ export function InventoryManager({
                   <th className="py-2">User</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F5F5F6]">
+              <tbody className="divide-y divide-[#F2F4F8]">
                 {adjustments.map((adj) => (
                   <tr key={adj.id}>
-                    <td className="py-2.5 pr-4 font-mono text-[10px] text-[#52525B]">
+                    <td className="py-2.5 pr-4 font-mono text-[10px] text-[#525866]">
                       {new Date(adj.createdAt).toLocaleString()}
                     </td>
                     <td className="py-2.5 pr-4">
                       <p className="font-semibold">{adj.productName}</p>
-                      <p className="font-mono text-[10px] text-[#52525B]">
+                      <p className="font-mono text-[10px] text-[#525866]">
                         {adj.variationLabel}
                       </p>
                     </td>
@@ -415,14 +415,14 @@ export function InventoryManager({
                       {adj.previousQuantity} → {adj.newQuantity}{" "}
                       <span
                         className={
-                          adj.delta >= 0 ? "text-emerald-700" : "text-[#D90429]"
+                          adj.delta >= 0 ? "text-emerald-700" : "text-[#9E1B24]"
                         }
                       >
                         ({adj.delta >= 0 ? `+${adj.delta}` : adj.delta})
                       </span>
                     </td>
                     <td className="py-2.5 pr-4">{adj.reason}</td>
-                    <td className="py-2.5 font-mono text-[10px] text-[#52525B]">
+                    <td className="py-2.5 font-mono text-[10px] text-[#525866]">
                       {adj.userName} ({adj.userEmail})
                     </td>
                   </tr>

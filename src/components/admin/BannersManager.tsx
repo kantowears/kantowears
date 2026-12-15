@@ -158,18 +158,18 @@ export function BannersManager({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#E5E5E7] pb-5">
+      <div className="border-b border-[#DCE1EA] pb-5">
         <h1 className="font-display text-3xl font-extrabold uppercase">
           Promotional Banners
         </h1>
-        <p className="text-xs text-[#52525B] mt-1">
+        <p className="text-xs text-[#525866] mt-1">
           Create, edit, reorder, and toggle homepage hero slides and mid-page editorial banners.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="border border-[#E5E5E7] bg-white p-6 space-y-4"
+        className="border border-[#DCE1EA] bg-white p-6 space-y-4"
       >
         <div className="flex items-center justify-between">
           <h2 className="font-mono text-xs uppercase font-bold">
@@ -179,7 +179,7 @@ export function BannersManager({
             <button
               type="button"
               onClick={resetForm}
-              className="font-mono text-[10px] uppercase text-[#52525B] underline"
+              className="font-mono text-[10px] uppercase text-[#525866] underline"
             >
               Cancel Edit
             </button>
@@ -188,7 +188,7 @@ export function BannersManager({
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Title *
             </label>
             <input
@@ -197,11 +197,11 @@ export function BannersManager({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="AUTUMN DROP 01"
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-xs"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-xs"
             />
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Subtitle
             </label>
             <input
@@ -209,22 +209,22 @@ export function BannersManager({
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
               placeholder="Limited capsule"
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-xs"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-xs"
             />
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Destination URL
             </label>
             <input
               type="text"
               value={destinationUrl}
               onChange={(e) => setDestinationUrl(e.target.value)}
-              className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-xs"
+              className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-xs"
             />
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Placement &amp; Order
             </label>
             <div className="flex gap-2">
@@ -233,7 +233,7 @@ export function BannersManager({
                 onChange={(e) =>
                   setPlacement(e.target.value as "HERO" | "MID_PAGE")
                 }
-                className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-xs"
+                className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-xs"
               >
                 <option value="HERO">Hero Slide</option>
                 <option value="MID_PAGE">Mid-Page Banner</option>
@@ -242,7 +242,7 @@ export function BannersManager({
                 type="number"
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                className="w-20 border border-[#E5E5E7] px-2 py-2 font-mono text-xs"
+                className="w-20 border border-[#DCE1EA] px-2 py-2 font-mono text-xs"
                 title="Display order"
               />
             </div>
@@ -251,7 +251,7 @@ export function BannersManager({
 
         <div className="flex flex-wrap items-end gap-4">
           <div className="flex-1 min-w-[240px]">
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Banner Image
             </label>
             <div className="flex gap-2">
@@ -259,9 +259,9 @@ export function BannersManager({
                 type="text"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                className="flex-1 border border-[#E5E5E7] px-3 py-2 font-mono text-xs"
+                className="flex-1 border border-[#DCE1EA] px-3 py-2 font-mono text-xs"
               />
-              <label className="border border-[#E5E5E7] px-3 py-2 font-mono text-xs uppercase cursor-pointer hover:bg-[#F5F5F6]">
+              <label className="border border-[#DCE1EA] px-3 py-2 font-mono text-xs uppercase cursor-pointer hover:bg-[#F2F4F8]">
                 Upload
                 <input
                   type="file"
@@ -273,20 +273,20 @@ export function BannersManager({
             </div>
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               CTA Label
             </label>
             <input
               type="text"
               value={ctaLabel}
               onChange={(e) => setCtaLabel(e.target.value)}
-              className="w-40 border border-[#E5E5E7] px-3 py-2 font-mono text-xs"
+              className="w-40 border border-[#DCE1EA] px-3 py-2 font-mono text-xs"
             />
           </div>
           <button
             type="submit"
             disabled={saving}
-            className="bg-[#0B0B0C] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#D90429]"
+            className="bg-[#181A1F] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24]"
           >
             {saving
               ? "Saving..."
@@ -301,17 +301,17 @@ export function BannersManager({
         {banners.map((b) => (
           <div
             key={b.id}
-            className="border border-[#E5E5E7] bg-white overflow-hidden flex flex-col"
+            className="border border-[#DCE1EA] bg-white overflow-hidden flex flex-col"
           >
             <img
               src={b.imageUrl}
               alt={b.title}
-              className="h-44 w-full object-cover border-b border-[#E5E5E7]"
+              className="h-44 w-full object-cover border-b border-[#DCE1EA]"
             />
             <div className="p-4 flex-1 flex flex-col justify-between gap-3">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] uppercase text-[#D90429]">
+                  <span className="font-mono text-[10px] uppercase text-[#9E1B24]">
                     {b.placement} · Order #{b.displayOrder}
                   </span>
                   <button
@@ -319,8 +319,8 @@ export function BannersManager({
                     onClick={() => toggleActive(b)}
                     className={`font-mono text-[10px] uppercase px-2 py-0.5 ${
                       b.isActive
-                        ? "bg-[#0B0B0C] text-white"
-                        : "bg-[#F5F5F6] text-[#52525B]"
+                        ? "bg-[#181A1F] text-white"
+                        : "bg-[#F2F4F8] text-[#525866]"
                     }`}
                   >
                     {b.isActive ? "Active" : "Inactive"}
@@ -330,18 +330,18 @@ export function BannersManager({
                   {b.title}
                 </h3>
                 {b.subtitle && (
-                  <p className="text-xs text-[#52525B]">{b.subtitle}</p>
+                  <p className="text-xs text-[#525866]">{b.subtitle}</p>
                 )}
-                <p className="font-mono text-[10px] text-[#52525B] mt-1">
+                <p className="font-mono text-[10px] text-[#525866] mt-1">
                   → {b.destinationUrl}
                 </p>
               </div>
-              <div className="flex items-center justify-between border-t border-[#F5F5F6] pt-3">
+              <div className="flex items-center justify-between border-t border-[#F2F4F8] pt-3">
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => moveOrder(b, -1)}
-                    className="p-1.5 border border-[#E5E5E7] hover:bg-[#F5F5F6]"
+                    className="p-1.5 border border-[#DCE1EA] hover:bg-[#F2F4F8]"
                     title="Move up"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
@@ -349,7 +349,7 @@ export function BannersManager({
                   <button
                     type="button"
                     onClick={() => moveOrder(b, 1)}
-                    className="p-1.5 border border-[#E5E5E7] hover:bg-[#F5F5F6]"
+                    className="p-1.5 border border-[#DCE1EA] hover:bg-[#F2F4F8]"
                     title="Move down"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
@@ -359,14 +359,14 @@ export function BannersManager({
                   <button
                     type="button"
                     onClick={() => startEdit(b)}
-                    className="font-mono text-[10px] uppercase text-[#0B0B0C] hover:underline"
+                    className="font-mono text-[10px] uppercase text-[#181A1F] hover:underline"
                   >
                     Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(b.id)}
-                    className="font-mono text-[10px] uppercase text-[#D90429] hover:underline"
+                    className="font-mono text-[10px] uppercase text-[#9E1B24] hover:underline"
                   >
                     Delete
                   </button>

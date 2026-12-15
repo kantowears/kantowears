@@ -84,7 +84,7 @@ export function HeroSection({ banners }: HeroSectionProps) {
 
   return (
     <section
-      className="relative w-full bg-[#F7F7F7] border-b border-[#E5E5E7]"
+      className="relative w-full bg-[#EEF1F7] border-b border-[#DCE1EA]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -93,14 +93,14 @@ export function HeroSection({ banners }: HeroSectionProps) {
           {/* Left: Editorial Copy & Minimalist CTA */}
           <div className="lg:col-span-6 flex flex-col justify-between">
             <div>
-              <h1 className="font-display text-4xl sm:text-6xl lg:text-[68px] font-bold tracking-[-0.02em] leading-[0.98] text-[#0B0B0C]">
+              <h1 className="font-display text-4xl sm:text-6xl lg:text-[68px] font-bold tracking-[-0.02em] leading-[0.98] text-[#181A1F]">
                 {slide.title}
               </h1>
 
-              <div className="mt-6 h-[2px] w-14 bg-[#D90429]" />
+              <div className="mt-6 h-[2px] w-14 bg-[#9E1B24]" />
 
               {slide.subtitle && (
-                <p className="mt-5 max-w-lg text-sm sm:text-base leading-relaxed text-[#52525B]">
+                <p className="mt-5 max-w-lg text-sm sm:text-base leading-relaxed text-[#525866]">
                   {slide.subtitle}
                 </p>
               )}
@@ -108,7 +108,7 @@ export function HeroSection({ banners }: HeroSectionProps) {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   href={slide.destinationUrl || "/shop"}
-                  className="inline-flex items-center gap-3 bg-[#0B0B0C] px-7 py-4 text-xs font-mono uppercase tracking-[0.18em] text-white hover:bg-[#D90429] transition-colors ease-kanto"
+                  className="inline-flex items-center gap-3 bg-[#181A1F] px-7 py-4 text-xs font-mono uppercase tracking-[0.18em] text-white hover:bg-[#9E1B24] transition-colors ease-kanto"
                 >
                   <span>{slide.ctaLabel || "SHOP THE COLLECTION"}</span>
                   <span aria-hidden="true">→</span>
@@ -121,7 +121,7 @@ export function HeroSection({ banners }: HeroSectionProps) {
           {/* Right: Sideways Slideshow Gallery-Framed Menswear Visual */}
           <div className="lg:col-span-6 relative">
             <div
-              className="relative mx-auto max-w-[520px] aspect-[4/5] overflow-hidden border border-[#0B0B0C] bg-white touch-pan-y"
+              className="relative mx-auto max-w-[520px] aspect-[4/5] overflow-hidden border border-[#181A1F] bg-white touch-pan-y"
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
@@ -141,7 +141,7 @@ export function HeroSection({ banners }: HeroSectionProps) {
               </div>
               {/* Minimalist Red Corner Accent */}
               <div
-                className="absolute right-0 top-0 h-16 w-2 bg-[#D90429]"
+                className="absolute right-0 top-0 h-16 w-2 bg-[#9E1B24]"
                 aria-hidden="true"
               />
               {slides.length > 1 && (
@@ -150,7 +150,7 @@ export function HeroSection({ banners }: HeroSectionProps) {
                     type="button"
                     onClick={goToPrev}
                     aria-label="Previous slide"
-                    className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-12 w-10 items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:text-[#D90429] hover:scale-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-12 w-10 items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:text-[#9E1B24] hover:scale-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B24]"
                   >
                     <ChevronLeft className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
                   </button>
@@ -158,7 +158,7 @@ export function HeroSection({ banners }: HeroSectionProps) {
                     type="button"
                     onClick={goToNext}
                     aria-label="Next slide"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-12 w-10 items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:text-[#D90429] hover:scale-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-12 w-10 items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:text-[#9E1B24] hover:scale-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B24]"
                   >
                     <ChevronRight className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
                   </button>

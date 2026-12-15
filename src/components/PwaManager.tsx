@@ -88,10 +88,10 @@ export function PwaManager() {
   if (!installPrompt || dismissed) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 max-w-xs border border-[#0B0B0C] bg-[#0B0B0C] text-white p-4 shadow-none">
+    <div className="fixed bottom-4 right-4 z-50 max-w-xs border border-[#181A1F] bg-[#181A1F] text-white p-4 shadow-none">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
+          <span className="h-2 w-2 bg-[#9E1B24]" aria-hidden="true" />
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#D4D4D8]">
             KANTO APP
           </span>
@@ -111,7 +111,7 @@ export function PwaManager() {
       <button
         type="button"
         onClick={handleInstall}
-        className="mt-3 w-full bg-[#D90429] py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#B00320] transition-colors"
+        className="mt-3 w-full bg-[#9E1B24] py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#7D141C] transition-colors"
       >
         Install App →
       </button>

@@ -16,8 +16,10 @@ interface CategoryRow {
 
 export function CategoriesManager({
   initialCategories,
+  initialError = null,
 }: {
   initialCategories: CategoryRow[];
+  initialError?: string | null;
 }) {
   const [categories, setCategories] = useState(initialCategories);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function CategoriesManager({
     setEditingId(cat.id);
     setName(cat.name);
     setDescription(cat.description || "");
-    setImage(cat.image || "/images/product-trench.jpg");
+    setImage(cat.image || "");
     setDisplayOrder(cat.displayOrder);
     setShowOnHomepage(cat.showOnHomepage);
   };
@@ -167,18 +169,27 @@ export function CategoriesManager({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#E5E5E7] pb-5">
+      <div className="border-b border-[#DCE1EA] pb-5">
         <h1 className="font-display text-3xl font-extrabold uppercase">
           Category Management
         </h1>
-        <p className="text-xs text-[#52525B] mt-1">
+        <p className="text-xs text-[#525866] mt-1">
           Create, edit, upload imagery, and control homepage category visibility.
         </p>
       </div>
 
+      {initialError && (
+        <div
+          role="alert"
+          className="border border-[#9E1B24] bg-[#FFF5F6] px-4 py-3 text-xs text-[#9E1B24]"
+        >
+          {initialError}
+        </div>
+      )}
+
       <form
         onSubmit={handleSubmit}
-        className="border border-[#E5E5E7] bg-white p-6 space-y-4"
+        className="border border-[#DCE1EA] bg-white p-6 space-y-4"
       >
         <div className="flex items-center justify-between">
           <h2 className="font-mono text-xs uppercase font-bold">
@@ -188,7 +199,7 @@ export function CategoriesManager({
             <button
               type="button"
               onClick={resetForm}
-              className="font-mono text-[10px] uppercase text-[#52525B] underline"
+              className="font-mono text-[10px] uppercase text-[#525866] underline"
             >
               Cancel Edit
             </button>
@@ -197,7 +208,7 @@ export function CategoriesManager({
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Name *
             </label>
             <input
@@ -206,11 +217,11 @@ export function CategoriesManager({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="CUBAN WEAR"
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-xs uppercase"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-xs uppercase"
             />
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Description
             </label>
             <input
@@ -218,11 +229,11 @@ export function CategoriesManager({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Short description"
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-xs"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-xs"
             />
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Category Image
             </label>
             <div className="flex gap-2">
@@ -230,9 +241,9 @@ export function CategoriesManager({
                 type="text"
                 value={image}
                 onChange={(e) => setImage(e.target.value)}
-                className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-xs"
+                className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-xs"
               />
-              <label className="border border-[#E5E5E7] px-3 py-2 font-mono text-[10px] uppercase cursor-pointer hover:bg-[#F5F5F6] shrink-0">
+              <label className="border border-[#DCE1EA] px-3 py-2 font-mono text-[10px] uppercase cursor-pointer hover:bg-[#F2F4F8] shrink-0">
                 {uploading ? "..." : "Upload"}
                 <input
                   type="file"
@@ -244,14 +255,14 @@ export function CategoriesManager({
             </div>
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Display Order
             </label>
             <input
               type="number"
               value={displayOrder}
               onChange={(e) => setDisplayOrder(Number(e.target.value))}
-              className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-xs"
+              className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-xs"
             />
           </div>
         </div>
@@ -268,7 +279,7 @@ export function CategoriesManager({
           <button
             type="submit"
             disabled={saving}
-            className="bg-[#0B0B0C] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#D90429] transition-colors disabled:opacity-50"
+            className="bg-[#181A1F] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24] transition-colors disabled:opacity-50"
           >
             {saving
               ? "Saving..."
@@ -279,9 +290,9 @@ export function CategoriesManager({
         </div>
       </form>
 
-      <div className="border border-[#E5E5E7] bg-white overflow-x-auto">
+      <div className="border border-[#DCE1EA] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E5E7] bg-[#F5F5F6] font-mono text-[10px] uppercase text-[#52525B]">
+          <thead className="border-b border-[#DCE1EA] bg-[#F2F4F8] font-mono text-[10px] uppercase text-[#525866]">
             <tr>
               <th className="p-4">Category</th>
               <th className="p-4">Slug</th>
@@ -292,7 +303,7 @@ export function CategoriesManager({
               <th className="p-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5E5E7]">
+          <tbody className="divide-y divide-[#DCE1EA]">
             {categories.map((cat) => (
               <tr key={cat.id}>
                 <td className="p-4 flex items-center gap-3">
@@ -300,17 +311,17 @@ export function CategoriesManager({
                     <img
                       src={cat.image}
                       alt={cat.name}
-                      className="h-10 w-10 object-cover border border-[#E5E5E7]"
+                      className="h-10 w-10 object-cover border border-[#DCE1EA]"
                     />
                   )}
                   <div>
                     <p className="font-semibold">{cat.name}</p>
-                    <p className="text-[11px] text-[#52525B]">
+                    <p className="text-[11px] text-[#525866]">
                       {cat.description || "—"}
                     </p>
                   </div>
                 </td>
-                <td className="p-4 font-mono text-[#52525B]">{cat.slug}</td>
+                <td className="p-4 font-mono text-[#525866]">{cat.slug}</td>
                 <td className="p-4 font-mono">{cat.displayOrder}</td>
                 <td className="p-4 font-mono">{cat._count?.products ?? 0}</td>
                 <td className="p-4">
@@ -319,8 +330,8 @@ export function CategoriesManager({
                     onClick={() => toggleHomepage(cat)}
                     className={`font-mono text-[10px] uppercase px-2 py-1 border ${
                       cat.showOnHomepage
-                        ? "border-[#0B0B0C] bg-[#F5F5F6] text-[#0B0B0C]"
-                        : "border-[#E5E5E7] text-[#52525B]"
+                        ? "border-[#181A1F] bg-[#F2F4F8] text-[#181A1F]"
+                        : "border-[#DCE1EA] text-[#525866]"
                     }`}
                   >
                     {cat.showOnHomepage ? "Visible" : "Hidden"}
@@ -332,8 +343,8 @@ export function CategoriesManager({
                     onClick={() => toggleActive(cat)}
                     className={`font-mono text-[10px] uppercase px-2 py-1 ${
                       cat.isActive
-                        ? "bg-[#0B0B0C] text-white"
-                        : "bg-[#F5F5F6] text-[#52525B]"
+                        ? "bg-[#181A1F] text-white"
+                        : "bg-[#F2F4F8] text-[#525866]"
                     }`}
                   >
                     {cat.isActive ? "Active" : "Inactive"}
@@ -343,14 +354,14 @@ export function CategoriesManager({
                   <button
                     type="button"
                     onClick={() => startEdit(cat)}
-                    className="font-mono text-[10px] uppercase text-[#0B0B0C] hover:underline"
+                    className="font-mono text-[10px] uppercase text-[#181A1F] hover:underline"
                   >
                     Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(cat.id)}
-                    className="font-mono text-[10px] uppercase text-[#D90429] hover:underline"
+                    className="font-mono text-[10px] uppercase text-[#9E1B24] hover:underline"
                   >
                     Delete
                   </button>

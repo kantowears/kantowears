@@ -10,6 +10,7 @@ export async function GET() {
     include: {
       items: true,
       payments: { orderBy: { createdAt: "desc" } },
+      invoices: { orderBy: { createdAt: "desc" } },
       statusHistory: { orderBy: { createdAt: "desc" } },
     },
     orderBy: { createdAt: "desc" },

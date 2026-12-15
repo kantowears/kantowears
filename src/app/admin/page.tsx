@@ -97,15 +97,22 @@ export default async function AdminDashboardPage() {
   // Order statistics
   const totalOrders = orders.length;
   const newOrders = orders.filter(
-    (o) => o.status === "PENDING_PAYMENT" || o.status === "PAID"
+    (o) =>
+      o.status === "PENDING" ||
+      o.status === "PENDING_PAYMENT" ||
+      o.status === "PAID"
   ).length;
   const processingOrders = orders.filter(
     (o) =>
       o.status === "PROCESSING" ||
       o.status === "READY_FOR_DISPATCH" ||
+      o.status === "DISPATCHED_TO_BUS_PARK" ||
+      o.status === "READY_FOR_PICKUP" ||
       o.status === "SHIPPED"
   ).length;
-  const completedOrders = orders.filter((o) => o.status === "DELIVERED").length;
+  const completedOrders = orders.filter(
+    (o) => o.status === "COLLECTED" || o.status === "DELIVERED"
+  ).length;
   const cancelledOrders = orders.filter(
     (o) => o.status === "CANCELLED" || o.status === "REFUNDED"
   ).length;
@@ -169,11 +176,11 @@ export default async function AdminDashboardPage() {
       adminPermissions={admin.permissions}
     >
       <div className="space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E7] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE1EA] pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 bg-[#D90429]" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+              <span className="h-2 w-2 bg-[#9E1B24]" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
                 STORE CONTROL CENTRE
               </span>
             </div>
@@ -184,7 +191,7 @@ export default async function AdminDashboardPage() {
           {canAccessPage(admin, { permission: "manage_products" }) && (
             <Link
               href="/admin/products"
-              className="bg-[#0B0B0C] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#D90429] transition-colors"
+              className="bg-[#181A1F] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24] transition-colors"
             >
               + Add Product
             </Link>
@@ -193,51 +200,51 @@ export default async function AdminDashboardPage() {
 
         {/* Sales Statistics */}
         <section className="space-y-2">
-          <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#52525B]">
+          <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#525866]">
             Sales Statistics
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="border border-[#E5E5E7] bg-white p-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#52525B]">
+            <div className="border border-[#DCE1EA] bg-white p-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#525866]">
                 Total Revenue
               </p>
               <p className="mt-2 font-mono text-2xl font-bold">
                 {formatAdminNgn(totalRevenue)}
               </p>
-              <p className="mt-1 font-mono text-[11px] text-[#52525B]">
+              <p className="mt-1 font-mono text-[11px] text-[#525866]">
                 {paidOrders.length} verified paid orders
               </p>
             </div>
-            <div className="border border-[#E5E5E7] bg-white p-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#52525B]">
+            <div className="border border-[#DCE1EA] bg-white p-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#525866]">
                 Today&apos;s Sales
               </p>
               <p className="mt-2 font-mono text-2xl font-bold">
                 {formatAdminNgn(todaysSales)}
               </p>
-              <p className="mt-1 font-mono text-[11px] text-[#52525B]">
+              <p className="mt-1 font-mono text-[11px] text-[#525866]">
                 {todayStr}
               </p>
             </div>
-            <div className="border border-[#E5E5E7] bg-white p-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#52525B]">
+            <div className="border border-[#DCE1EA] bg-white p-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#525866]">
                 Monthly Sales
               </p>
               <p className="mt-2 font-mono text-2xl font-bold">
                 {formatAdminNgn(monthlySales)}
               </p>
-              <p className="mt-1 font-mono text-[11px] text-[#52525B]">
+              <p className="mt-1 font-mono text-[11px] text-[#525866]">
                 Current month ({monthPrefix})
               </p>
             </div>
-            <div className="border border-[#E5E5E7] bg-white p-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#52525B]">
+            <div className="border border-[#DCE1EA] bg-white p-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#525866]">
                 Average Order Value
               </p>
               <p className="mt-2 font-mono text-2xl font-bold">
                 {formatAdminNgn(averageOrderValue)}
               </p>
-              <p className="mt-1 font-mono text-[11px] text-[#52525B]">
+              <p className="mt-1 font-mono text-[11px] text-[#525866]">
                 Across paid orders
               </p>
             </div>
@@ -247,39 +254,39 @@ export default async function AdminDashboardPage() {
         {/* Product & Order Statistics */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <section className="space-y-2">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#52525B]">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#525866]">
               Product &amp; Stock Statistics
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="border border-[#E5E5E7] bg-white p-4">
-                <p className="font-mono text-[10px] uppercase text-[#52525B]">
+              <div className="border border-[#DCE1EA] bg-white p-4">
+                <p className="font-mono text-[10px] uppercase text-[#525866]">
                   Listed Products
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold">
                   {totalProducts}
                 </p>
               </div>
-              <div className="border border-[#E5E5E7] bg-white p-4">
-                <p className="font-mono text-[10px] uppercase text-[#52525B]">
+              <div className="border border-[#DCE1EA] bg-white p-4">
+                <p className="font-mono text-[10px] uppercase text-[#525866]">
                   Units In Stock
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold">
                   {totalUnitsInStock}
                 </p>
               </div>
-              <div className="border border-[#0B0B0C] bg-white p-4">
-                <p className="font-mono text-[10px] uppercase text-[#52525B]">
+              <div className="border border-[#181A1F] bg-white p-4">
+                <p className="font-mono text-[10px] uppercase text-[#525866]">
                   Low-Stock Prod.
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold">
                   {lowStockProductsCount}
                 </p>
               </div>
-              <div className="border border-[#D90429] bg-white p-4">
-                <p className="font-mono text-[10px] uppercase text-[#D90429]">
+              <div className="border border-[#9E1B24] bg-white p-4">
+                <p className="font-mono text-[10px] uppercase text-[#9E1B24]">
                   Out-of-Stock
                 </p>
-                <p className="mt-1.5 font-mono text-xl font-bold text-[#D90429]">
+                <p className="mt-1.5 font-mono text-xl font-bold text-[#9E1B24]">
                   {outOfStockProductsCount}
                 </p>
               </div>
@@ -287,42 +294,42 @@ export default async function AdminDashboardPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#52525B]">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#525866]">
               Order Statistics
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div className="border border-[#E5E5E7] bg-white p-4">
-                <p className="font-mono text-[10px] uppercase text-[#52525B]">
+              <div className="border border-[#DCE1EA] bg-white p-4">
+                <p className="font-mono text-[10px] uppercase text-[#525866]">
                   Total
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold">
                   {totalOrders}
                 </p>
               </div>
-              <div className="border border-[#E5E5E7] bg-white p-4">
-                <p className="font-mono text-[10px] uppercase text-[#52525B]">
+              <div className="border border-[#DCE1EA] bg-white p-4">
+                <p className="font-mono text-[10px] uppercase text-[#525866]">
                   New
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold">{newOrders}</p>
               </div>
-              <div className="border border-[#E5E5E7] bg-white p-4">
-                <p className="font-mono text-[10px] uppercase text-[#52525B]">
+              <div className="border border-[#DCE1EA] bg-white p-4">
+                <p className="font-mono text-[10px] uppercase text-[#525866]">
                   Processing
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold">
                   {processingOrders}
                 </p>
               </div>
-              <div className="border border-[#E5E5E7] bg-white p-4">
-                <p className="font-mono text-[10px] uppercase text-[#52525B]">
+              <div className="border border-[#DCE1EA] bg-white p-4">
+                <p className="font-mono text-[10px] uppercase text-[#525866]">
                   Completed
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold">
                   {completedOrders}
                 </p>
               </div>
-              <div className="border border-[#E5E5E7] bg-white p-4">
-                <p className="font-mono text-[10px] uppercase text-[#D90429]">
+              <div className="border border-[#DCE1EA] bg-white p-4">
+                <p className="font-mono text-[10px] uppercase text-[#9E1B24]">
                   Cancelled
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold">
@@ -335,7 +342,7 @@ export default async function AdminDashboardPage() {
 
         {/* 7-Day Sales Performance + Inventory Alerts */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 border border-[#E5E5E7] bg-white p-6">
+          <div className="lg:col-span-7 border border-[#DCE1EA] bg-white p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="font-display text-base font-bold uppercase">
                 7-Day Sales Performance
@@ -343,13 +350,13 @@ export default async function AdminDashboardPage() {
               {canAccessPage(admin, { permission: "view_analytics" }) && (
                 <Link
                   href="/admin/analytics"
-                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D90429] hover:underline"
+                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9E1B24] hover:underline"
                 >
                   Full Analytics →
                 </Link>
               )}
             </div>
-            <div className="grid grid-cols-7 gap-3 items-end h-44 pt-4 border-b border-[#E5E5E7]">
+            <div className="grid grid-cols-7 gap-3 items-end h-44 pt-4 border-b border-[#DCE1EA]">
               {last7Days.map((d) => {
                 const heightPct = Math.max(
                   6,
@@ -360,14 +367,14 @@ export default async function AdminDashboardPage() {
                     key={d.label}
                     className="flex flex-col items-center gap-2 h-full justify-end"
                   >
-                    <span className="font-mono text-[10px] text-[#52525B]">
+                    <span className="font-mono text-[10px] text-[#525866]">
                       {formatAdminNgn(d.rev)}
                     </span>
                     <div
-                      className="w-full bg-[#0B0B0C] hover:bg-[#D90429] transition-colors"
+                      className="w-full bg-[#181A1F] hover:bg-[#9E1B24] transition-colors"
                       style={{ height: `${heightPct}%` }}
                     />
-                    <span className="font-mono text-[10px] uppercase text-[#52525B]">
+                    <span className="font-mono text-[10px] uppercase text-[#525866]">
                       {d.label}
                     </span>
                   </div>
@@ -376,7 +383,7 @@ export default async function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 border border-[#E5E5E7] bg-white p-6">
+          <div className="lg:col-span-5 border border-[#DCE1EA] bg-white p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-base font-bold uppercase">
                 Inventory Alerts ({lowStockVariations.length + outOfStockVariations.length})
@@ -384,7 +391,7 @@ export default async function AdminDashboardPage() {
               {canAccessPage(admin, { permission: "manage_inventory" }) && (
                 <Link
                   href="/admin/inventory"
-                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D90429] hover:underline"
+                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9E1B24] hover:underline"
                 >
                   Manage Stock →
                 </Link>
@@ -393,7 +400,7 @@ export default async function AdminDashboardPage() {
             <div className="space-y-2.5 max-h-56 overflow-y-auto">
               {outOfStockVariations.length === 0 &&
               lowStockVariations.length === 0 ? (
-                <p className="text-xs text-[#52525B]">
+                <p className="text-xs text-[#525866]">
                   All variations are above low-stock thresholds ({defaultThreshold} units).
                 </p>
               ) : (
@@ -402,19 +409,19 @@ export default async function AdminDashboardPage() {
                   .map((v) => (
                     <div
                       key={v.id}
-                      className="flex items-center justify-between border-b border-[#F5F5F6] pb-2 text-xs"
+                      className="flex items-center justify-between border-b border-[#F2F4F8] pb-2 text-xs"
                     >
                       <div>
                         <p className="font-semibold">{v.product.name}</p>
-                        <p className="font-mono text-[10px] text-[#52525B]">
+                        <p className="font-mono text-[10px] text-[#525866]">
                           {v.size} · {v.color} · {v.sku}
                         </p>
                       </div>
                       <span
                         className={`font-mono text-[11px] font-bold px-2 py-0.5 ${
                           v.stock === 0
-                            ? "bg-[#D90429] text-white"
-                            : "bg-[#F5F5F6] text-[#0B0B0C]"
+                            ? "bg-[#9E1B24] text-white"
+                            : "bg-[#F2F4F8] text-[#181A1F]"
                         }`}
                       >
                         {v.stock === 0 ? "OUT" : `${v.stock} LEFT`}
@@ -428,25 +435,25 @@ export default async function AdminDashboardPage() {
 
         {/* Best-Selling Products + Recent Stock Adjustments */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="border border-[#E5E5E7] bg-white p-6">
+          <div className="border border-[#DCE1EA] bg-white p-6">
             <h2 className="font-display text-base font-bold uppercase mb-4">
               Best-Selling Products
             </h2>
             {bestSellers.length === 0 ? (
-              <p className="text-xs text-[#52525B]">No verified sales yet.</p>
+              <p className="text-xs text-[#525866]">No verified sales yet.</p>
             ) : (
               <div className="space-y-2.5 text-xs">
                 {bestSellers.map((p, idx) => (
                   <div
                     key={`${p.name}-${idx}`}
-                    className="flex items-center justify-between border-b border-[#F5F5F6] pb-2"
+                    className="flex items-center justify-between border-b border-[#F2F4F8] pb-2"
                   >
                     <span className="font-semibold">
                       {idx + 1}. {p.name}
                     </span>
-                    <span className="font-mono text-[#52525B]">
+                    <span className="font-mono text-[#525866]">
                       {p.units} sold ·{" "}
-                      <strong className="text-[#0B0B0C]">
+                      <strong className="text-[#181A1F]">
                         ${p.revenue.toFixed(2)}
                       </strong>
                     </span>
@@ -456,7 +463,7 @@ export default async function AdminDashboardPage() {
             )}
           </div>
 
-          <div className="border border-[#E5E5E7] bg-white p-6">
+          <div className="border border-[#DCE1EA] bg-white p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-base font-bold uppercase">
                 Recent Stock Adjustments
@@ -464,14 +471,14 @@ export default async function AdminDashboardPage() {
               {canAccessPage(admin, { permission: "manage_inventory" }) && (
                 <Link
                   href="/admin/inventory"
-                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D90429] hover:underline"
+                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9E1B24] hover:underline"
                 >
                   Full History →
                 </Link>
               )}
             </div>
             {recentAdjustments.length === 0 ? (
-              <p className="text-xs text-[#52525B]">
+              <p className="text-xs text-[#525866]">
                 No stock adjustments recorded yet.
               </p>
             ) : (
@@ -479,17 +486,17 @@ export default async function AdminDashboardPage() {
                 {recentAdjustments.map((adj) => (
                   <div
                     key={adj.id}
-                    className="flex items-center justify-between border-b border-[#F5F5F6] pb-2"
+                    className="flex items-center justify-between border-b border-[#F2F4F8] pb-2"
                   >
                     <div>
                       <p className="font-semibold">{adj.productName}</p>
-                      <p className="font-mono text-[10px] text-[#52525B]">
+                      <p className="font-mono text-[10px] text-[#525866]">
                         {adj.variationLabel} · {adj.reason} · by {adj.userName}
                       </p>
                     </div>
                     <span
                       className={`font-mono text-[11px] font-bold ${
-                        adj.delta >= 0 ? "text-emerald-700" : "text-[#D90429]"
+                        adj.delta >= 0 ? "text-emerald-700" : "text-[#9E1B24]"
                       }`}
                     >
                       {adj.delta >= 0 ? `+${adj.delta}` : adj.delta} (
@@ -503,7 +510,7 @@ export default async function AdminDashboardPage() {
         </div>
 
         {/* Recent Orders */}
-        <div className="border border-[#E5E5E7] bg-white p-6">
+        <div className="border border-[#DCE1EA] bg-white p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-display text-base font-bold uppercase">
               Recent Orders
@@ -511,7 +518,7 @@ export default async function AdminDashboardPage() {
             {canAccessPage(admin, { permission: "manage_orders" }) && (
               <Link
                 href="/admin/orders"
-                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D90429] hover:underline"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9E1B24] hover:underline"
               >
                 All Orders →
               </Link>
@@ -519,7 +526,7 @@ export default async function AdminDashboardPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E5E5E7] font-mono text-[10px] uppercase text-[#52525B]">
+              <thead className="border-b border-[#DCE1EA] font-mono text-[10px] uppercase text-[#525866]">
                 <tr>
                   <th className="py-2 pr-4">Reference</th>
                   <th className="py-2 pr-4">Customer</th>
@@ -529,7 +536,7 @@ export default async function AdminDashboardPage() {
                   <th className="py-2">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F5F5F6]">
+              <tbody className="divide-y divide-[#F2F4F8]">
                 {orders.slice(0, 8).map((o) => (
                   <tr key={o.id}>
                     <td className="py-3 pr-4 font-mono font-semibold">

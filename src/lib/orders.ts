@@ -1,18 +1,41 @@
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 
-export const ORDER_STATUSES = [
-  "PENDING_PAYMENT",
-  "PAID",
+export const ORDER_FULFILMENT_FLOW = [
+  "PENDING",
   "PROCESSING",
   "READY_FOR_DISPATCH",
-  "SHIPPED",
-  "DELIVERED",
+  "DISPATCHED_TO_BUS_PARK",
+  "READY_FOR_PICKUP",
+  "COLLECTED",
+] as const;
+
+export const ORDER_STATUSES = [
+  ...ORDER_FULFILMENT_FLOW,
   "CANCELLED",
   "REFUNDED",
 ] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const ORDER_STATUS_LABELS: Record<string, string> = {
+  PENDING: "Pending",
+  PENDING_PAYMENT: "Pending Payment",
+  PAID: "Paid",
+  PROCESSING: "Processing",
+  READY_FOR_DISPATCH: "Ready for Dispatch",
+  DISPATCHED_TO_BUS_PARK: "Dispatched to Bus Park",
+  SHIPPED: "Dispatched to Bus Park",
+  READY_FOR_PICKUP: "Ready for Pickup",
+  COLLECTED: "Collected",
+  DELIVERED: "Collected",
+  CANCELLED: "Cancelled",
+  REFUNDED: "Refunded",
+};
+
+export function formatOrderStatus(status: string): string {
+  return ORDER_STATUS_LABELS[status] || status.replace(/_/g, " ");
+}
 
 export interface DeliveryRule {
   state: string;
@@ -161,8 +184,30 @@ export async function updateOrderStatusWithInventory(params: {
   note?: string;
   changedBy: string;
   restoreStock?: boolean;
+  dispatchDate?: Date | null;
+  transportCompany?: string | null;
+  waybillReference?: string | null;
+  collectionConfirmed?: boolean;
+  collectionNote?: string | null;
 }) {
-  const { orderId, newStatus, note, changedBy, restoreStock = false } = params;
+  const {
+    orderId,
+    newStatus,
+    note,
+    changedBy,
+    restoreStock = false,
+    dispatchDate,
+    transportCompany,
+    waybillReference,
+    collectionConfirmed = false,
+    collectionNote,
+  } = params;
+
+  if (newStatus === "COLLECTED" && !collectionConfirmed) {
+    throw new Error(
+      "Collection confirmation is required before marking an order as Collected."
+    );
+  }
 
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
@@ -209,6 +254,30 @@ export async function updateOrderStatusWithInventory(params: {
       }
     }
 
+    const now = new Date();
+    const resolvedDispatchDate =
+      dispatchDate !== undefined
+        ? dispatchDate
+        : newStatus === "DISPATCHED_TO_BUS_PARK" && !order.dispatchDate
+        ? now
+        : order.dispatchDate;
+
+    const resolvedReadyAt =
+      newStatus === "READY_FOR_PICKUP" && !order.readyForPickupAt
+        ? now
+        : order.readyForPickupAt;
+
+    const resolvedCollectedAt =
+      newStatus === "COLLECTED" ? now : order.collectedAt;
+
+    const resolvedNote =
+      note ||
+      (newStatus === "COLLECTED" && collectionNote
+        ? `Collection confirmed: ${collectionNote}`
+        : shouldRestoreStock
+        ? `Status updated to ${formatOrderStatus(newStatus)}; inventory restored.`
+        : `Status updated to ${formatOrderStatus(newStatus)}`);
+
     const updated = await tx.order.update({
       where: { id: orderId },
       data: {
@@ -216,14 +285,27 @@ export async function updateOrderStatusWithInventory(params: {
         stockDeducted: shouldRestoreStock ? false : order.stockDeducted,
         paymentStatus:
           newStatus === "REFUNDED" ? "REFUNDED" : order.paymentStatus,
+        dispatchDate: resolvedDispatchDate,
+        transportCompany:
+          transportCompany !== undefined
+            ? transportCompany
+            : order.transportCompany,
+        waybillReference:
+          waybillReference !== undefined
+            ? waybillReference
+            : order.waybillReference,
+        readyForPickupAt: resolvedReadyAt,
+        collectedAt: resolvedCollectedAt,
+        collectionConfirmedBy:
+          newStatus === "COLLECTED" ? changedBy : order.collectionConfirmedBy,
+        collectionNote:
+          newStatus === "COLLECTED"
+            ? collectionNote ?? order.collectionNote
+            : order.collectionNote,
         statusHistory: {
           create: {
             status: newStatus,
-            note:
-              note ||
-              (shouldRestoreStock
-                ? `Status updated to ${newStatus}; inventory restored.`
-                : `Status updated to ${newStatus}`),
+            note: resolvedNote,
             changedBy,
           },
         },
@@ -231,6 +313,7 @@ export async function updateOrderStatusWithInventory(params: {
       include: {
         items: true,
         payments: true,
+        invoices: { orderBy: { createdAt: "desc" } },
         statusHistory: { orderBy: { createdAt: "desc" } },
       },
     });

@@ -20,7 +20,7 @@ export function LegalPageLayout({
   children,
 }: LegalPageLayoutProps) {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+    <div className="min-h-screen flex flex-col bg-white text-[#181A1F]">
       <Navbar />
 
       <main
@@ -30,40 +30,40 @@ export function LegalPageLayout({
       >
         <nav
           aria-label="Legal navigation"
-          className="mb-8 flex flex-wrap items-center gap-4 border-b border-[#E5E5E7] pb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]"
+          className="mb-8 flex flex-wrap items-center gap-4 border-b border-[#DCE1EA] pb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#525866]"
         >
-          <Link href="/privacy-policy" className="hover:text-[#D90429]">
+          <Link href="/privacy-policy" className="hover:text-[#9E1B24]">
             Privacy Policy
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href="/terms-of-service" className="hover:text-[#D90429]">
+          <Link href="/terms-of-service" className="hover:text-[#9E1B24]">
             Terms of Service
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href="/refund-policy" className="hover:text-[#D90429]">
+          <Link href="/refund-policy" className="hover:text-[#9E1B24]">
             Refund Policy
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href="/cookie-policy" className="hover:text-[#D90429]">
+          <Link href="/cookie-policy" className="hover:text-[#9E1B24]">
             Cookie Policy
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href="/licenses" className="hover:text-[#D90429]">
+          <Link href="/licenses" className="hover:text-[#9E1B24]">
             Licenses
           </Link>
         </nav>
 
-        <header className="border-b border-[#E5E5E7] pb-8">
+        <header className="border-b border-[#DCE1EA] pb-8">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+            <span className="h-2 w-2 bg-[#9E1B24]" aria-hidden="true" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
               {eyebrow}
             </span>
           </div>
-          <h1 className="mt-3 font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-[-0.02em] text-[#0B0B0C]">
+          <h1 className="mt-3 font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-[-0.02em] text-[#181A1F]">
             {title}
           </h1>
-          <p className="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-[#52525B]">
+          <p className="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-[#525866]">
             Last Updated: {lastUpdated} · {BUSINESS_INFO.legalName}
           </p>
         </header>
@@ -72,19 +72,19 @@ export function LegalPageLayout({
           {children}
         </div>
 
-        <aside className="mt-12 border border-[#0B0B0C] bg-[#F5F5F6] p-6 space-y-2 text-xs">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B0B0C]">
+        <aside className="mt-12 border border-[#181A1F] bg-[#F2F4F8] p-6 space-y-2 text-xs">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#181A1F]">
             Business & Compliance Contact
           </p>
-          <p className="font-semibold text-[#0B0B0C]">
+          <p className="font-semibold text-[#181A1F]">
             {BUSINESS_INFO.legalName}
           </p>
-          <p className="text-[#52525B]">{BUSINESS_INFO.address}</p>
-          <p className="font-mono text-[#0B0B0C]">
+          <p className="text-[#525866]">{BUSINESS_INFO.address}</p>
+          <p className="font-mono text-[#181A1F]">
             Email:{" "}
             <a
               href={`mailto:${BUSINESS_INFO.supportEmail}`}
-              className="underline hover:text-[#D90429]"
+              className="underline hover:text-[#9E1B24]"
             >
               {BUSINESS_INFO.supportEmail}
             </a>{" "}

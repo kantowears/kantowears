@@ -81,31 +81,97 @@ model ProductVariation {
   @@index([productId])
 }
 
+model BusPark {
+  id                 String   @id @default(cuid())
+  name               String
+  state              String
+  city               String
+  address            String
+  latitude           Float
+  longitude          Float
+  contactInfo        String?
+  pickupInstructions String
+  transportCharge    Float    @default(0)
+  isActive           Boolean  @default(true)
+  isApproved         Boolean  @default(true)
+  orders             Order[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([state, city])
+  @@index([isActive, isApproved])
+}
+
 model Order {
-  id              String               @id @default(cuid())
-  orderReference  String               @unique
-  customerName    String
-  customerEmail   String
-  customerPhone   String
-  deliveryAddress String
-  state           String
-  city            String
-  deliveryNotes   String?
-  subtotal        Float
-  deliveryFee     Float
-  totalAmount     Float
-  status          String               @default("PENDING_PAYMENT")
-  paymentStatus   String               @default("UNPAID")
-  stockDeducted   Boolean              @default(false)
-  items           OrderItem[]
-  payments        PaymentTransaction[]
-  statusHistory   OrderStatusHistory[]
-  createdAt       DateTime             @default(now())
-  updatedAt       DateTime             @updatedAt
+  id                    String               @id @default(cuid())
+  orderReference        String               @unique
+  customerName          String
+  customerEmail         String
+  customerPhone         String
+  deliveryAddress       String               @default("")
+  state                 String               @default("")
+  city                  String               @default("")
+  deliveryNotes         String?
+  busParkId             String?
+  busPark               BusPark?             @relation(fields: [busParkId], references: [id], onDelete: SetNull)
+  busParkName           String?
+  busParkAddress        String?
+  busParkState          String?
+  busParkCity           String?
+  busParkContact        String?
+  busParkInstructions   String?
+  transportCharge       Float                @default(0)
+  subtotal              Float
+  deliveryFee           Float
+  totalAmount           Float
+  status                String               @default("PENDING")
+  paymentStatus         String               @default("UNPAID")
+  stockDeducted         Boolean              @default(false)
+  dispatchDate          DateTime?
+  transportCompany      String?
+  waybillReference      String?
+  readyForPickupAt      DateTime?
+  collectedAt           DateTime?
+  collectionConfirmedBy String?
+  collectionNote        String?
+  items                 OrderItem[]
+  payments              PaymentTransaction[]
+  statusHistory         OrderStatusHistory[]
+  invoices              Invoice[]
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
 
   @@index([customerEmail])
   @@index([status])
   @@index([paymentStatus])
+  @@index([busParkId])
+}
+
+model Invoice {
+  id                String   @id @default(cuid())
+  invoiceNumber     String   @unique
+  orderId           String
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderReference    String
+  invoiceDate       DateTime @default(now())
+  customerName      String
+  customerPhone     String
+  customerEmail     String
+  busParkName       String
+  busParkAddress    String
+  itemsJson         String
+  subtotal          Float
+  transportCharge   Float
+  totalAmount       Float
+  paymentStatus     String
+  isAttachedToOrder Boolean  @default(true)
+  generatedBy       String
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([invoiceNumber])
 }
 
 model OrderItem {

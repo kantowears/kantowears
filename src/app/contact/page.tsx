@@ -27,7 +27,7 @@ export default async function ContactPage() {
   ]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+    <div className="min-h-screen flex flex-col bg-white text-[#181A1F]">
       <JsonLd data={breadcrumbSchema} />
       <Navbar />
       <main
@@ -35,10 +35,10 @@ export default async function ContactPage() {
         tabIndex={-1}
         className="flex-1 mx-auto w-full max-w-[960px] px-4 sm:px-8 py-16 focus:outline-none"
       >
-        <div className="border-b border-[#E5E5E7] pb-8">
+        <div className="border-b border-[#DCE1EA] pb-8">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+            <span className="h-2 w-2 bg-[#9E1B24]" aria-hidden="true" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
               CLIENT CONCIERGE
             </span>
           </div>
@@ -48,40 +48,40 @@ export default async function ContactPage() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="border border-[#E5E5E7] p-8 space-y-4">
+          <div className="border border-[#DCE1EA] p-8 space-y-4">
             <h2 className="font-display text-xl font-bold uppercase">
               Business &amp; Concierge Details
             </h2>
-            <p className="text-xs text-[#52525B] leading-relaxed">
+            <p className="text-xs text-[#525866] leading-relaxed">
               For order inquiries, sizing guidance, returns, or privacy
               requests, contact our team directly.
             </p>
-            <div className="pt-2 space-y-2.5 font-mono text-xs text-[#0B0B0C]">
+            <div className="pt-2 space-y-2.5 font-mono text-xs text-[#181A1F]">
               <p>
-                <span className="text-[#52525B]">BUSINESS: </span>
+                <span className="text-[#525866]">BUSINESS: </span>
                 {BUSINESS_INFO.legalName}
               </p>
               <p>
-                <span className="text-[#52525B]">ADDRESS: </span>
+                <span className="text-[#525866]">ADDRESS: </span>
                 {BUSINESS_INFO.address}
               </p>
               <p>
-                <span className="text-[#52525B]">EMAIL: </span>
+                <span className="text-[#525866]">EMAIL: </span>
                 <a
                   href={`mailto:${config.supportEmail}`}
-                  className="underline hover:text-[#D90429]"
+                  className="underline hover:text-[#9E1B24]"
                 >
                   {config.supportEmail}
                 </a>
               </p>
               <p>
-                <span className="text-[#52525B]">PHONE: </span>
+                <span className="text-[#525866]">PHONE: </span>
                 {config.supportPhone}
               </p>
             </div>
           </div>
 
-          <div className="border border-[#0B0B0C] bg-[#0B0B0C] text-white p-8 space-y-4">
+          <div className="border border-[#181A1F] bg-[#181A1F] text-white p-8 space-y-4">
             <h2 className="font-display text-xl font-bold uppercase">
               Studio Hours
             </h2>

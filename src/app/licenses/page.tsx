@@ -15,7 +15,7 @@ export default function LicensesPage() {
       title="Fonts, Images &amp; Software Licenses"
     >
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           1. Typography Licenses
         </h2>
         <p>
@@ -29,7 +29,7 @@ export default function LicensesPage() {
               href="https://scripts.sil.org/OFL"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-[#0B0B0C] hover:text-[#D90429]"
+              className="underline text-[#181A1F] hover:text-[#9E1B24]"
             >
               SIL Open Font License 1.1 (OFL-1.1)
             </a>
@@ -41,7 +41,7 @@ export default function LicensesPage() {
               href="https://scripts.sil.org/OFL"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-[#0B0B0C] hover:text-[#D90429]"
+              className="underline text-[#181A1F] hover:text-[#9E1B24]"
             >
               SIL Open Font License 1.1 (OFL-1.1)
             </a>
@@ -53,7 +53,7 @@ export default function LicensesPage() {
               href="https://scripts.sil.org/OFL"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-[#0B0B0C] hover:text-[#D90429]"
+              className="underline text-[#181A1F] hover:text-[#9E1B24]"
             >
               SIL Open Font License 1.1 (OFL-1.1)
             </a>
@@ -63,7 +63,7 @@ export default function LicensesPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           2. Photography &amp; Visual Assets
         </h2>
         <p>
@@ -76,7 +76,7 @@ export default function LicensesPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           3. UI Icons &amp; Third-Party Packages
         </h2>
         <ul className="list-disc pl-5 space-y-2">

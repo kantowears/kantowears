@@ -26,6 +26,10 @@ export async function POST(request: NextRequest) {
       include: {
         items: true,
         statusHistory: { orderBy: { createdAt: "desc" } },
+        invoices: {
+          where: { isAttachedToOrder: true },
+          orderBy: { createdAt: "desc" },
+        },
       },
     });
 
@@ -53,17 +57,27 @@ export async function POST(request: NextRequest) {
       order: {
         orderReference: order.orderReference,
         customerName: order.customerName,
-        deliveryAddress: order.deliveryAddress,
-        city: order.city,
-        state: order.state,
+        busParkName: order.busParkName,
+        busParkAddress: order.busParkAddress,
+        busParkState: order.busParkState || order.state,
+        busParkCity: order.busParkCity || order.city,
+        busParkContact: order.busParkContact,
+        busParkInstructions: order.busParkInstructions,
+        transportCharge: order.transportCharge || order.deliveryFee,
         subtotal: order.subtotal,
         deliveryFee: order.deliveryFee,
         totalAmount: order.totalAmount,
         status: order.status,
         paymentStatus: order.paymentStatus,
+        dispatchDate: order.dispatchDate,
+        transportCompany: order.transportCompany,
+        waybillReference: order.waybillReference,
+        readyForPickupAt: order.readyForPickupAt,
+        collectedAt: order.collectedAt,
         createdAt: order.createdAt,
         items: order.items,
         statusHistory: order.statusHistory,
+        invoices: order.invoices,
       },
     });
   } catch (error) {

@@ -8,10 +8,12 @@ import {
   BarChart3,
   Boxes,
   CreditCard,
+  FileText,
   FolderTree,
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Menu,
   Package,
   Settings,
@@ -41,6 +43,8 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/categories", label: "Categories", icon: FolderTree, permission: "manage_categories" },
   { href: "/admin/inventory", label: "Inventory", icon: Boxes, permission: "manage_inventory" },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag, permission: "manage_orders" },
+  { href: "/admin/bus-parks", label: "Bus Parks", icon: MapPin, permission: "view_bus_parks" },
+  { href: "/admin/invoices", label: "Invoices", icon: FileText, permission: "manage_invoices" },
   { href: "/admin/payments", label: "Payments", icon: CreditCard, permission: "manage_orders" },
   { href: "/admin/customers", label: "Customers", icon: Users, permission: "view_customers" },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon, permission: "manage_banners" },
@@ -83,9 +87,9 @@ export function AdminShell({
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F5F5F6] text-[#0B0B0C]">
+    <div className="min-h-screen flex bg-[#F2F4F8] text-[#181A1F]">
       {/* Sidebar Desktop */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-[#0B0B0C] text-white border-r border-[#27272A]">
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-[#181A1F] text-white border-r border-[#27272A]">
         <div className="h-16 flex items-center justify-between px-5 border-b border-[#27272A]">
           <Link
             href="/admin"
@@ -97,7 +101,7 @@ export function AdminShell({
               alt="KANTO Fashion House"
               className="h-6 w-auto"
             />
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D90429] border border-[#27272A] px-1.5 py-0.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E1B24] border border-[#27272A] px-1.5 py-0.5">
               {normalizedRole}
             </span>
           </Link>
@@ -116,8 +120,8 @@ export function AdminShell({
                 href={item.href}
                 className={`flex items-center gap-3 px-3 py-2.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
                   active
-                    ? "bg-[#D90429] text-white font-semibold"
-                    : "text-[#A1A1AA] hover:bg-[#161618] hover:text-white"
+                    ? "bg-[#9E1B24] text-white font-semibold"
+                    : "text-[#A1A1AA] hover:bg-[#22252C] hover:text-white"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -150,7 +154,7 @@ export function AdminShell({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#D90429] hover:text-white"
+              className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E1B24] hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Logout</span>
@@ -162,7 +166,7 @@ export function AdminShell({
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Mobile Bar */}
-        <header className="lg:hidden h-14 bg-[#0B0B0C] text-white px-4 flex items-center justify-between border-b border-[#27272A]">
+        <header className="lg:hidden h-14 bg-[#181A1F] text-white px-4 flex items-center justify-between border-b border-[#27272A]">
           <Link
             href="/admin"
             className="flex items-center gap-2.5"
@@ -173,7 +177,7 @@ export function AdminShell({
               alt="KANTO Fashion House"
               className="h-6 w-auto"
             />
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D90429] border border-[#27272A] px-1.5 py-0.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E1B24] border border-[#27272A] px-1.5 py-0.5">
               {normalizedRole}
             </span>
           </Link>
@@ -188,7 +192,7 @@ export function AdminShell({
         </header>
 
         {mobileOpen && (
-          <div className="lg:hidden bg-[#0B0B0C] text-white border-b border-[#27272A] px-3 py-3 space-y-1">
+          <div className="lg:hidden bg-[#181A1F] text-white border-b border-[#27272A] px-3 py-3 space-y-1">
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const active =
@@ -201,7 +205,7 @@ export function AdminShell({
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
                   className={`flex items-center gap-3 px-3 py-2 font-mono text-xs uppercase ${
-                    active ? "bg-[#D90429] text-white" : "text-[#A1A1AA]"
+                    active ? "bg-[#9E1B24] text-white" : "text-[#A1A1AA]"
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -212,7 +216,7 @@ export function AdminShell({
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-3 py-2 font-mono text-xs uppercase text-[#D90429]"
+              className="w-full flex items-center gap-3 px-3 py-2 font-mono text-xs uppercase text-[#9E1B24]"
             >
               <LogOut className="h-4 w-4" />
               <span>Logout</span>

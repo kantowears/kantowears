@@ -26,18 +26,18 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+    <div className="min-h-screen flex flex-col bg-white text-[#181A1F]">
       <Navbar />
 
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 flex items-center justify-center px-4 py-16 bg-[#F5F5F6] focus:outline-none"
+        className="flex-1 flex items-center justify-center px-4 py-16 bg-[#F2F4F8] focus:outline-none"
       >
-        <div className="w-full max-w-md border border-[#0B0B0C] bg-white p-8 sm:p-10">
+        <div className="w-full max-w-md border border-[#181A1F] bg-white p-8 sm:p-10">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 bg-[#D90429]" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+            <span className="h-2 w-2 bg-[#9E1B24]" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
               KANTO WEARS // MEMBER ACCESS
             </span>
           </div>
@@ -47,7 +47,7 @@ export default function AuthPage() {
           </h1>
 
           {/* Mode Tabs */}
-          <div className="mt-6 grid grid-cols-2 border-b border-[#E5E5E7]">
+          <div className="mt-6 grid grid-cols-2 border-b border-[#DCE1EA]">
             <button
               type="button"
               onClick={() => {
@@ -56,8 +56,8 @@ export default function AuthPage() {
               }}
               className={`pb-3 font-mono text-xs uppercase tracking-[0.16em] border-b-2 transition-colors ${
                 mode === "signin"
-                  ? "border-[#D90429] text-[#0B0B0C] font-semibold"
-                  : "border-transparent text-[#52525B]"
+                  ? "border-[#9E1B24] text-[#181A1F] font-semibold"
+                  : "border-transparent text-[#525866]"
               }`}
             >
               Sign In
@@ -70,8 +70,8 @@ export default function AuthPage() {
               }}
               className={`pb-3 font-mono text-xs uppercase tracking-[0.16em] border-b-2 transition-colors ${
                 mode === "signup"
-                  ? "border-[#D90429] text-[#0B0B0C] font-semibold"
-                  : "border-transparent text-[#52525B]"
+                  ? "border-[#9E1B24] text-[#181A1F] font-semibold"
+                  : "border-transparent text-[#525866]"
               }`}
             >
               Register
@@ -79,14 +79,14 @@ export default function AuthPage() {
           </div>
 
           {submitted ? (
-            <div className="mt-6 border border-[#0B0B0C] bg-[#F5F5F6] p-4">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#0B0B0C]">
+            <div className="mt-6 border border-[#181A1F] bg-[#F2F4F8] p-4">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#181A1F]">
                 Auth Shell Ready
               </p>
-              <p className="mt-1 text-xs text-[#52525B]">
+              <p className="mt-1 text-xs text-[#525866]">
                 Design shell captured for <span className="font-mono">{email}</span>.
                 Connect your auth provider handler in{" "}
-                <code className="font-mono text-[#D90429]">src/app/auth/page.tsx</code>.
+                <code className="font-mono text-[#9E1B24]">src/app/auth/page.tsx</code>.
               </p>
             </div>
           ) : (
@@ -94,7 +94,7 @@ export default function AuthPage() {
               <div>
                 <label
                   htmlFor="auth-email"
-                  className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]"
+                  className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#525866]"
                 >
                   Email Address
                 </label>
@@ -105,14 +105,14 @@ export default function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@kantowears.com"
-                  className="mt-1.5 w-full border border-[#E5E5E7] px-3.5 py-3 text-sm focus:border-[#0B0B0C] focus:outline-none"
+                  className="mt-1.5 w-full border border-[#DCE1EA] px-3.5 py-3 text-sm focus:border-[#181A1F] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="auth-password"
-                  className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]"
+                  className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#525866]"
                 >
                   Password
                 </label>
@@ -123,7 +123,7 @@ export default function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="mt-1.5 w-full border border-[#E5E5E7] px-3.5 py-3 text-sm focus:border-[#0B0B0C] focus:outline-none"
+                  className="mt-1.5 w-full border border-[#DCE1EA] px-3.5 py-3 text-sm focus:border-[#181A1F] focus:outline-none"
                 />
               </div>
 
@@ -134,20 +134,20 @@ export default function AuthPage() {
                     required
                     checked={acceptedPolicy}
                     onChange={(e) => setAcceptedPolicy(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#D90429]"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#9E1B24]"
                   />
                   <span>
                     I agree to the{" "}
                     <Link
                       href="/terms-of-service"
-                      className="underline text-[#0B0B0C] hover:text-[#D90429]"
+                      className="underline text-[#181A1F] hover:text-[#9E1B24]"
                     >
                       Terms of Service
                     </Link>{" "}
                     and{" "}
                     <Link
                       href="/privacy-policy"
-                      className="underline text-[#0B0B0C] hover:text-[#D90429]"
+                      className="underline text-[#181A1F] hover:text-[#9E1B24]"
                     >
                       Privacy Policy
                     </Link>
@@ -158,17 +158,17 @@ export default function AuthPage() {
 
               <button
                 type="submit"
-                className="w-full bg-[#0B0B0C] py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#D90429] transition-colors"
+                className="w-full bg-[#181A1F] py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#9E1B24] transition-colors"
               >
                 {mode === "signin" ? "Enter Archive →" : "Create Access →"}
               </button>
             </form>
           )}
 
-          <div className="mt-6 border-t border-[#E5E5E7] pt-4 text-center">
+          <div className="mt-6 border-t border-[#DCE1EA] pt-4 text-center">
             <Link
               href="/"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B] hover:text-[#D90429]"
+              className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#525866] hover:text-[#9E1B24]"
             >
               ← Return to Storefront
             </Link>

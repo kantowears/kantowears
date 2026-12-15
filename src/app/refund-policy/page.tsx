@@ -15,7 +15,7 @@ export default function RefundPolicyPage() {
       title="Refund Policy"
     >
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           1. 14-Day Return Window
         </h2>
         <p>
@@ -27,14 +27,14 @@ export default function RefundPolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           2. How to Initiate a Return
         </h2>
         <p>
           Email{" "}
           <a
             href={`mailto:${BUSINESS_INFO.supportEmail}`}
-            className="underline text-[#0B0B0C] hover:text-[#D90429]"
+            className="underline text-[#181A1F] hover:text-[#9E1B24]"
           >
             {BUSINESS_INFO.supportEmail}
           </a>{" "}
@@ -46,7 +46,7 @@ export default function RefundPolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           3. Refund Processing &amp; Timeline
         </h2>
         <p>
@@ -60,7 +60,7 @@ export default function RefundPolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           4. Damaged or Incorrect Items
         </h2>
         <p>

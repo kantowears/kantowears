@@ -22,10 +22,39 @@ export default async function AdminCategoriesPage() {
     );
   }
 
-  const categories = await prisma.category.findMany({
-    orderBy: { displayOrder: "asc" },
-    include: { _count: { select: { products: true } } },
-  });
+  let categories: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    image: string | null;
+    displayOrder: number;
+    isActive: boolean;
+    showOnHomepage: boolean;
+    _count: { products: number };
+  }> = [];
+  let loadError: string | null = null;
+
+  try {
+    categories = await prisma.category.findMany({
+      orderBy: { displayOrder: "asc" },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        image: true,
+        displayOrder: true,
+        isActive: true,
+        showOnHomepage: true,
+        _count: { select: { products: true } },
+      },
+    });
+  } catch (err) {
+    console.error("[AdminCategoriesPage] Failed to load categories:", err);
+    loadError =
+      "Unable to load categories from the database. Please refresh or check your database connection.";
+  }
 
   return (
     <AdminShell
@@ -34,7 +63,10 @@ export default async function AdminCategoriesPage() {
       adminRole={admin.role}
       adminPermissions={admin.permissions}
     >
-      <CategoriesManager initialCategories={categories} />
+      <CategoriesManager
+        initialCategories={categories}
+        initialError={loadError}
+      />
     </AdminShell>
   );
 }

@@ -39,11 +39,11 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-white flex flex-col justify-center items-center px-4">
-      <div className="w-full max-w-md border border-[#27272A] bg-[#161618] p-8 sm:p-10">
+    <div className="min-h-screen bg-[#181A1F] text-white flex flex-col justify-center items-center px-4">
+      <div className="w-full max-w-md border border-[#27272A] bg-[#22252C] p-8 sm:p-10">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 bg-[#D90429]" />
+            <span className="h-2.5 w-2.5 bg-[#9E1B24]" />
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
               ADMIN CONTROL CENTRE
             </span>
@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           {error && (
-            <div className="border border-[#D90429] bg-[#D90429]/10 p-3 font-mono text-xs text-[#D90429]">
+            <div className="border border-[#9E1B24] bg-[#9E1B24]/10 p-3 font-mono text-xs text-[#9E1B24]">
               {error}
             </div>
           )}
@@ -79,7 +79,7 @@ export default function AdminLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-[#27272A] bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-white focus:border-[#D90429] focus:outline-none"
+              className="w-full border border-[#27272A] bg-[#181A1F] px-3.5 py-2.5 text-sm text-white focus:border-[#9E1B24] focus:outline-none"
             />
           </div>
 
@@ -93,14 +93,14 @@ export default function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full border border-[#27272A] bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-white focus:border-[#D90429] focus:outline-none"
+              className="w-full border border-[#27272A] bg-[#181A1F] px-3.5 py-2.5 text-sm text-white focus:border-[#9E1B24] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#D90429] py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#B00320] transition-colors disabled:opacity-50"
+            className="w-full bg-[#9E1B24] py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#7D141C] transition-colors disabled:opacity-50"
           >
             {loading ? "Authenticating..." : "Sign In to Dashboard →"}
           </button>

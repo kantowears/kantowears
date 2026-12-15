@@ -15,11 +15,19 @@ export async function GET() {
   const { error } = await requireAdminApi({ permission: "manage_categories" });
   if (error) return error;
 
-  const categories = await prisma.category.findMany({
-    orderBy: { displayOrder: "asc" },
-    include: { _count: { select: { products: true } } },
-  });
-  return NextResponse.json({ categories });
+  try {
+    const categories = await prisma.category.findMany({
+      orderBy: { displayOrder: "asc" },
+      include: { _count: { select: { products: true } } },
+    });
+    return NextResponse.json({ categories });
+  } catch (err) {
+    console.error("[GET /api/admin/categories]", err);
+    return NextResponse.json(
+      { error: "Failed to load categories" },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: NextRequest) {

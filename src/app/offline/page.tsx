@@ -5,10 +5,10 @@ import Link from "next/link";
 
 export default function OfflinePage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#0B0B0C] text-white px-6 text-center">
-      <div className="max-w-md border border-[#27272A] bg-[#161618] p-8 sm:p-10">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#181A1F] text-white px-6 text-center">
+      <div className="max-w-md border border-[#27272A] bg-[#22252C] p-8 sm:p-10">
         <div className="inline-flex items-center gap-2">
-          <span className="h-2.5 w-2.5 bg-[#D90429]" />
+          <span className="h-2.5 w-2.5 bg-[#9E1B24]" />
           <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A1A1AA]">
             OFFLINE MODE // NO SIGNAL
           </span>
@@ -27,7 +27,7 @@ export default function OfflinePage() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="bg-[#D90429] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#B00320] transition-colors"
+            className="bg-[#9E1B24] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#7D141C] transition-colors"
           >
             Retry Connection
           </button>

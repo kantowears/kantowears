@@ -35,7 +35,7 @@ export default function FaqPage() {
   ]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+    <div className="min-h-screen flex flex-col bg-white text-[#181A1F]">
       <JsonLd data={[faqSchema, breadcrumbSchema]} />
       <Navbar />
 
@@ -46,27 +46,27 @@ export default function FaqPage() {
       >
         {/* Breadcrumb */}
         <nav
-          className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#52525B]"
+          className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#525866]"
           aria-label="Breadcrumb"
         >
-          <Link href="/" className="hover:text-[#D90429]">
+          <Link href="/" className="hover:text-[#9E1B24]">
             Home
           </Link>
           <span aria-hidden="true">/</span>
-          <span className="text-[#0B0B0C]">FAQ</span>
+          <span className="text-[#181A1F]">FAQ</span>
         </nav>
 
-        <header className="border-b border-[#E5E5E7] pb-8">
+        <header className="border-b border-[#DCE1EA] pb-8">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+            <span className="h-2 w-2 bg-[#9E1B24]" aria-hidden="true" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
               CLIENT CARE // KNOWLEDGE BASE
             </span>
           </div>
           <h1 className="mt-3 font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-[-0.02em]">
             Frequently Asked Questions
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#52525B] max-w-2xl">
+          <p className="mt-3 text-sm leading-relaxed text-[#525866] max-w-2xl">
             Direct answers on {BUSINESS_INFO.tradingName} drops, architectural
             sizing, guest checkout, order tracking, delivery, and garment care.
           </p>
@@ -79,22 +79,22 @@ export default function FaqPage() {
               <section key={category} aria-labelledby={`faq-${category}`}>
                 <h2
                   id={`faq-${category}`}
-                  className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#D90429] mb-4"
+                  className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#9E1B24] mb-4"
                 >
                   {category}
                 </h2>
-                <div className="divide-y divide-[#E5E5E7] border-y border-[#E5E5E7]">
+                <div className="divide-y divide-[#DCE1EA] border-y border-[#DCE1EA]">
                   {items.map((item) => (
                     <details
                       key={item.question}
                       className="group py-5"
                       open
                     >
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg sm:text-xl font-bold text-[#0B0B0C] hover:text-[#D90429] transition-colors">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg sm:text-xl font-bold text-[#181A1F] hover:text-[#9E1B24] transition-colors">
                         <span>{item.question}</span>
                         <span
                           aria-hidden="true"
-                          className="font-mono text-sm text-[#52525B] group-open:rotate-45 transition-transform"
+                          className="font-mono text-sm text-[#525866] group-open:rotate-45 transition-transform"
                         >
                           +
                         </span>
@@ -111,9 +111,9 @@ export default function FaqPage() {
         </div>
 
         {/* Helpful Links / CTA */}
-        <section className="mt-14 border border-[#0B0B0C] bg-[#0B0B0C] text-white p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <section className="mt-14 border border-[#181A1F] bg-[#181A1F] text-white p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D90429]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9E1B24]">
               STILL NEED ASSISTANCE?
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold uppercase">
@@ -126,13 +126,13 @@ export default function FaqPage() {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/track-order"
-              className="border border-white px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-white hover:text-[#0B0B0C] transition-colors"
+              className="border border-white px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-white hover:text-[#181A1F] transition-colors"
             >
               Track Order
             </Link>
             <Link
               href="/contact"
-              className="bg-[#D90429] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#B00320] transition-colors"
+              className="bg-[#9E1B24] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#7D141C] transition-colors"
             >
               Contact Studio
             </Link>

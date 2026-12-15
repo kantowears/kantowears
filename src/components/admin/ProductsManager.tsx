@@ -410,12 +410,12 @@ export function ProductsManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E7] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE1EA] pb-5">
         <div>
           <h1 className="font-display text-3xl font-extrabold uppercase">
             Product Management
           </h1>
-          <p className="text-xs text-[#52525B] mt-1">
+          <p className="text-xs text-[#525866] mt-1">
             Manage catalog listings, multi-image galleries, and independent size × colour variations.
           </p>
         </div>
@@ -426,7 +426,7 @@ export function ProductsManager({
               resetForm();
               setShowForm((v) => !v);
             }}
-            className="bg-[#0B0B0C] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#D90429] transition-colors"
+            className="bg-[#181A1F] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24] transition-colors"
           >
             {showForm ? "Close Form" : "+ New Product"}
           </button>
@@ -436,21 +436,21 @@ export function ProductsManager({
       {showForm && canManage && (
         <form
           onSubmit={handleSubmit}
-          className="border border-[#E5E5E7] bg-white p-6 space-y-6"
+          className="border border-[#DCE1EA] bg-white p-6 space-y-6"
         >
           <h2 className="font-display text-lg font-bold uppercase">
             {editingId ? "Edit Product" : "Create New Product"}
           </h2>
 
           {error && (
-            <div className="border border-[#D90429] bg-[#D90429]/5 p-3 text-xs text-[#D90429]">
+            <div className="border border-[#9E1B24] bg-[#9E1B24]/5 p-3 text-xs text-[#9E1B24]">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
                 Product Name *
               </label>
               <input
@@ -459,12 +459,12 @@ export function ProductsManager({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Vintage Floral Cuban Shirt"
-                className="w-full border border-[#E5E5E7] px-3 py-2 text-sm"
+                className="w-full border border-[#DCE1EA] px-3 py-2 text-sm"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
                 Base SKU *
               </label>
               <input
@@ -474,18 +474,18 @@ export function ProductsManager({
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
                 placeholder="KNT-CUB-01"
-                className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-sm uppercase disabled:bg-[#F5F5F6]"
+                className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-sm uppercase disabled:bg-[#F2F4F8]"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
                 Category *
               </label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full border border-[#E5E5E7] px-3 py-2 text-sm"
+                className="w-full border border-[#DCE1EA] px-3 py-2 text-sm"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -496,7 +496,7 @@ export function ProductsManager({
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
                 Selling Price (₦ NGN) *
               </label>
               <input
@@ -506,12 +506,12 @@ export function ProductsManager({
                 required
                 value={sellingPrice}
                 onChange={(e) => setSellingPrice(e.target.value)}
-                className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-sm"
+                className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-sm"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
                 Previous Price (₦ NGN, Optional)
               </label>
               <input
@@ -521,12 +521,12 @@ export function ProductsManager({
                 value={previousPrice}
                 onChange={(e) => setPreviousPrice(e.target.value)}
                 placeholder="e.g. 25000 (if discounted)"
-                className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-sm"
+                className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-sm"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
                 Badge &amp; Tags
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -535,21 +535,21 @@ export function ProductsManager({
                   value={badge}
                   onChange={(e) => setBadge(e.target.value)}
                   placeholder="NEW DROP"
-                  className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-xs uppercase"
+                  className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-xs uppercase"
                 />
                 <input
                   type="text"
                   value={tagsInput}
                   onChange={(e) => setTagsInput(e.target.value)}
                   placeholder="silk, resort, drop"
-                  className="w-full border border-[#E5E5E7] px-3 py-2 text-xs"
+                  className="w-full border border-[#DCE1EA] px-3 py-2 text-xs"
                 />
               </div>
             </div>
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Product Description *
             </label>
             <textarea
@@ -557,17 +557,17 @@ export function ProductsManager({
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-sm"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-sm"
             />
           </div>
 
           {/* Product Images: Multi-upload, Reorder, Primary, Replace, Delete */}
-          <div className="space-y-3 border-t border-[#E5E5E7] pt-4">
+          <div className="space-y-3 border-t border-[#DCE1EA] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="font-mono text-[10px] uppercase text-[#52525B]">
+              <label className="font-mono text-[10px] uppercase text-[#525866]">
                 Product Images * (Select primary, reorder, replace, or upload multiple)
               </label>
-              <label className="inline-flex items-center gap-1.5 border border-[#0B0B0C] px-3 py-1.5 font-mono text-[10px] uppercase cursor-pointer hover:bg-[#0B0B0C] hover:text-white transition-colors">
+              <label className="inline-flex items-center gap-1.5 border border-[#181A1F] px-3 py-1.5 font-mono text-[10px] uppercase cursor-pointer hover:bg-[#181A1F] hover:text-white transition-colors">
                 <Upload className="h-3.5 w-3.5" />
                 <span>{uploading ? "Uploading..." : "Upload Images"}</span>
                 <input
@@ -586,14 +586,14 @@ export function ProductsManager({
                   key={`${img.url}-${idx}`}
                   className={`border p-2.5 flex items-center gap-3 ${
                     img.isPrimary
-                      ? "border-[#D90429] bg-[#D90429]/5"
-                      : "border-[#E5E5E7]"
+                      ? "border-[#9E1B24] bg-[#9E1B24]/5"
+                      : "border-[#DCE1EA]"
                   }`}
                 >
                   <img
                     src={img.url}
                     alt={`Product ${idx + 1}`}
-                    className="h-14 w-12 object-cover border border-[#E5E5E7] shrink-0"
+                    className="h-14 w-12 object-cover border border-[#DCE1EA] shrink-0"
                   />
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <input
@@ -606,7 +606,7 @@ export function ProductsManager({
                           )
                         )
                       }
-                      className="w-full border border-[#E5E5E7] px-2 py-1 font-mono text-[10px]"
+                      className="w-full border border-[#DCE1EA] px-2 py-1 font-mono text-[10px]"
                     />
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
@@ -614,14 +614,14 @@ export function ProductsManager({
                         onClick={() => setPrimaryImage(idx)}
                         className={`inline-flex items-center gap-1 px-1.5 py-0.5 font-mono text-[9px] uppercase border ${
                           img.isPrimary
-                            ? "bg-[#D90429] text-white border-[#D90429]"
-                            : "border-[#E5E5E7] text-[#52525B]"
+                            ? "bg-[#9E1B24] text-white border-[#9E1B24]"
+                            : "border-[#DCE1EA] text-[#525866]"
                         }`}
                       >
                         <Star className="h-2.5 w-2.5" />
                         {img.isPrimary ? "Primary" : "Set Primary"}
                       </button>
-                      <label className="px-1.5 py-0.5 font-mono text-[9px] uppercase border border-[#E5E5E7] cursor-pointer hover:bg-[#F5F5F6]">
+                      <label className="px-1.5 py-0.5 font-mono text-[9px] uppercase border border-[#DCE1EA] cursor-pointer hover:bg-[#F2F4F8]">
                         Replace
                         <input
                           type="file"
@@ -633,7 +633,7 @@ export function ProductsManager({
                       <button
                         type="button"
                         onClick={() => moveImage(idx, -1)}
-                        className="p-0.5 border border-[#E5E5E7]"
+                        className="p-0.5 border border-[#DCE1EA]"
                         title="Move left/up"
                       >
                         <ArrowUp className="h-3 w-3" />
@@ -641,7 +641,7 @@ export function ProductsManager({
                       <button
                         type="button"
                         onClick={() => moveImage(idx, 1)}
-                        className="p-0.5 border border-[#E5E5E7]"
+                        className="p-0.5 border border-[#DCE1EA]"
                         title="Move right/down"
                       >
                         <ArrowDown className="h-3 w-3" />
@@ -650,7 +650,7 @@ export function ProductsManager({
                         <button
                           type="button"
                           onClick={() => removeImage(idx)}
-                          className="p-0.5 text-[#D90429]"
+                          className="p-0.5 text-[#9E1B24]"
                           title="Remove image"
                         >
                           <Trash2 className="h-3 w-3" />
@@ -664,10 +664,10 @@ export function ProductsManager({
           </div>
 
           {/* Sizes & Colours Variation Matrix */}
-          <div className="space-y-4 border-t border-[#E5E5E7] pt-4">
+          <div className="space-y-4 border-t border-[#DCE1EA] pt-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-2">
+                <label className="block font-mono text-[10px] uppercase text-[#525866] mb-2">
                   Available Sizes *
                 </label>
                 <div className="flex flex-wrap gap-2 mb-2">
@@ -678,8 +678,8 @@ export function ProductsManager({
                       onClick={() => toggleSize(sz)}
                       className={`px-3 py-1 font-mono text-xs border ${
                         sizes.includes(sz)
-                          ? "border-[#0B0B0C] bg-[#0B0B0C] text-white"
-                          : "border-[#E5E5E7] bg-white text-[#52525B]"
+                          ? "border-[#181A1F] bg-[#181A1F] text-white"
+                          : "border-[#DCE1EA] bg-white text-[#525866]"
                       }`}
                     >
                       {sz}
@@ -692,7 +692,7 @@ export function ProductsManager({
                         key={sz}
                         type="button"
                         onClick={() => toggleSize(sz)}
-                        className="px-3 py-1 font-mono text-xs border border-[#0B0B0C] bg-[#0B0B0C] text-white"
+                        className="px-3 py-1 font-mono text-xs border border-[#181A1F] bg-[#181A1F] text-white"
                       >
                         {sz} ×
                       </button>
@@ -704,12 +704,12 @@ export function ProductsManager({
                     value={customSize}
                     onChange={(e) => setCustomSize(e.target.value)}
                     placeholder="Custom size (e.g. 32)"
-                    className="border border-[#E5E5E7] px-2.5 py-1 font-mono text-xs uppercase"
+                    className="border border-[#DCE1EA] px-2.5 py-1 font-mono text-xs uppercase"
                   />
                   <button
                     type="button"
                     onClick={addCustomSize}
-                    className="border border-[#E5E5E7] px-3 py-1 font-mono text-[10px] uppercase hover:bg-[#F5F5F6]"
+                    className="border border-[#DCE1EA] px-3 py-1 font-mono text-[10px] uppercase hover:bg-[#F2F4F8]"
                   >
                     + Add Size
                   </button>
@@ -717,21 +717,21 @@ export function ProductsManager({
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-2">
+                <label className="block font-mono text-[10px] uppercase text-[#525866] mb-2">
                   Available Colours *
                 </label>
                 <div className="flex flex-wrap gap-2 mb-2">
                   {colors.map((col) => (
                     <span
                       key={col}
-                      className="inline-flex items-center gap-1.5 border border-[#0B0B0C] bg-[#F5F5F6] px-2.5 py-1 font-mono text-xs"
+                      className="inline-flex items-center gap-1.5 border border-[#181A1F] bg-[#F2F4F8] px-2.5 py-1 font-mono text-xs"
                     >
                       {col}
                       {colors.length > 1 && (
                         <button
                           type="button"
                           onClick={() => removeColor(col)}
-                          className="text-[#D90429] font-bold"
+                          className="text-[#9E1B24] font-bold"
                         >
                           ×
                         </button>
@@ -745,12 +745,12 @@ export function ProductsManager({
                     value={newColor}
                     onChange={(e) => setNewColor(e.target.value)}
                     placeholder="Add colour (e.g. Green, Brown)"
-                    className="border border-[#E5E5E7] px-2.5 py-1 text-xs flex-1"
+                    className="border border-[#DCE1EA] px-2.5 py-1 text-xs flex-1"
                   />
                   <button
                     type="button"
                     onClick={addColor}
-                    className="border border-[#E5E5E7] px-3 py-1 font-mono text-[10px] uppercase hover:bg-[#F5F5F6]"
+                    className="border border-[#DCE1EA] px-3 py-1 font-mono text-[10px] uppercase hover:bg-[#F2F4F8]"
                   >
                     + Add Colour
                   </button>
@@ -759,12 +759,12 @@ export function ProductsManager({
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-2">
+              <label className="block font-mono text-[10px] uppercase text-[#525866] mb-2">
                 Stock Quantity per Size &amp; Colour Variation *
               </label>
-              <div className="border border-[#E5E5E7] overflow-x-auto">
+              <div className="border border-[#DCE1EA] overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F5F5F6] border-b border-[#E5E5E7] font-mono text-[10px] uppercase text-[#52525B]">
+                  <thead className="bg-[#F2F4F8] border-b border-[#DCE1EA] font-mono text-[10px] uppercase text-[#525866]">
                     <tr>
                       <th className="p-2.5">Colour</th>
                       {sizes.map((sz) => (
@@ -774,7 +774,7 @@ export function ProductsManager({
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E5E5E7]">
+                  <tbody className="divide-y divide-[#DCE1EA]">
                     {colors.map((col) => (
                       <tr key={col}>
                         <td className="p-2.5 font-semibold">{col}</td>
@@ -792,7 +792,7 @@ export function ProductsManager({
                                     [key]: Number(e.target.value),
                                   }))
                                 }
-                                className="w-20 border border-[#E5E5E7] px-2 py-1 font-mono text-xs"
+                                className="w-20 border border-[#DCE1EA] px-2 py-1 font-mono text-xs"
                               />
                             </td>
                           );
@@ -844,7 +844,7 @@ export function ProductsManager({
             <button
               type="submit"
               disabled={saving}
-              className="bg-[#D90429] px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#0B0B0C] transition-colors disabled:opacity-50"
+              className="bg-[#9E1B24] px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#181A1F] transition-colors disabled:opacity-50"
             >
               {saving
                 ? "Saving..."
@@ -857,9 +857,9 @@ export function ProductsManager({
       )}
 
       {/* Products Table */}
-      <div className="border border-[#E5E5E7] bg-white overflow-x-auto">
+      <div className="border border-[#DCE1EA] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E5E7] bg-[#F5F5F6] font-mono text-[10px] uppercase text-[#52525B]">
+          <thead className="border-b border-[#DCE1EA] bg-[#F2F4F8] font-mono text-[10px] uppercase text-[#525866]">
             <tr>
               <th className="p-4">Product</th>
               <th className="p-4">SKU</th>
@@ -870,7 +870,7 @@ export function ProductsManager({
               {canManage && <th className="p-4 text-right">Actions</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5E5E7]">
+          <tbody className="divide-y divide-[#DCE1EA]">
             {products.map((p) => {
               const totalStock = p.variations.reduce((s, v) => s + v.stock, 0);
               const thumb =
@@ -878,30 +878,30 @@ export function ProductsManager({
                 p.images[0]?.url ||
                 "/images/product-trench.jpg";
               return (
-                <tr key={p.id} className="hover:bg-[#F5F5F6]/50">
+                <tr key={p.id} className="hover:bg-[#F2F4F8]/50">
                   <td className="p-4 flex items-center gap-3">
                     <img
                       src={thumb}
                       alt={p.name}
-                      className="h-12 w-10 object-cover border border-[#E5E5E7]"
+                      className="h-12 w-10 object-cover border border-[#DCE1EA]"
                     />
                     <div>
                       <p className="font-semibold">{p.name}</p>
-                      <p className="font-mono text-[10px] text-[#52525B]">
+                      <p className="font-mono text-[10px] text-[#525866]">
                         {p.variations.length} variations
                         {p.isFeatured ? " · Featured" : ""}
                       </p>
                     </div>
                   </td>
-                  <td className="p-4 font-mono text-[#52525B]">{p.sku}</td>
+                  <td className="p-4 font-mono text-[#525866]">{p.sku}</td>
                   <td className="p-4">{p.category.name}</td>
                   <td className="p-4 font-mono">
                     {p.discountPrice ? (
                       <>
-                        <span className="text-[#D90429] font-bold">
+                        <span className="text-[#9E1B24] font-bold">
                           {formatAdminNgn(p.discountPrice)}
                         </span>{" "}
-                        <span className="line-through text-[#52525B]">
+                        <span className="line-through text-[#525866]">
                           {formatAdminNgn(p.price)}
                         </span>
                       </>
@@ -917,8 +917,8 @@ export function ProductsManager({
                         onClick={() => togglePublished(p)}
                         className={`font-mono text-[10px] uppercase px-2 py-1 ${
                           p.isPublished
-                            ? "bg-[#0B0B0C] text-white"
-                            : "bg-[#F5F5F6] text-[#52525B]"
+                            ? "bg-[#181A1F] text-white"
+                            : "bg-[#F2F4F8] text-[#525866]"
                         }`}
                       >
                         {p.isPublished ? "Published" : "Draft"}
@@ -934,14 +934,14 @@ export function ProductsManager({
                       <button
                         type="button"
                         onClick={() => openEdit(p)}
-                        className="font-mono text-[10px] uppercase text-[#0B0B0C] hover:underline"
+                        className="font-mono text-[10px] uppercase text-[#181A1F] hover:underline"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(p.id)}
-                        className="font-mono text-[10px] uppercase text-[#D90429] hover:underline"
+                        className="font-mono text-[10px] uppercase text-[#9E1B24] hover:underline"
                       >
                         Delete
                       </button>

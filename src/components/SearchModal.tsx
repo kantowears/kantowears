@@ -53,41 +53,41 @@ export function SearchModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#0B0B0C]/70 backdrop-blur-[2px] pt-16 sm:pt-24 px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#181A1F]/70 backdrop-blur-[2px] pt-16 sm:pt-24 px-4"
       role="dialog"
       aria-modal="true"
       aria-label="Search Kanto Wears"
       onClick={closeSearch}
     >
       <div
-        className="w-full max-w-2xl border border-[#0B0B0C] bg-white p-6"
+        className="w-full max-w-2xl border border-[#181A1F] bg-white p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#0B0B0C] pb-3">
+        <div className="flex items-center justify-between border-b border-[#181A1F] pb-3">
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search outerwear, shirts, SKU..."
-            className="w-full bg-transparent text-base sm:text-lg font-medium text-[#0B0B0C] placeholder:text-[#52525B] focus:outline-none"
+            className="w-full bg-transparent text-base sm:text-lg font-medium text-[#181A1F] placeholder:text-[#525866] focus:outline-none"
           />
           <button
             type="button"
             onClick={closeSearch}
-            className="ml-4 font-mono text-xs uppercase tracking-[0.14em] text-[#52525B] hover:text-[#D90429]"
+            className="ml-4 font-mono text-xs uppercase tracking-[0.14em] text-[#525866] hover:text-[#9E1B24]"
           >
             [ESC]
           </button>
         </div>
 
-        <div className="mt-5 max-h-[380px] overflow-y-auto divide-y divide-[#E5E5E7]">
+        <div className="mt-5 max-h-[380px] overflow-y-auto divide-y divide-[#DCE1EA]">
           {loading ? (
-            <p className="py-8 text-center font-mono text-xs uppercase tracking-[0.14em] text-[#52525B]">
+            <p className="py-8 text-center font-mono text-xs uppercase tracking-[0.14em] text-[#525866]">
               Searching catalogue...
             </p>
           ) : results.length === 0 ? (
-            <p className="py-8 text-center font-mono text-xs uppercase tracking-[0.14em] text-[#52525B]">
+            <p className="py-8 text-center font-mono text-xs uppercase tracking-[0.14em] text-[#525866]">
               No matching garments found.
             </p>
           ) : (
@@ -96,24 +96,24 @@ export function SearchModal() {
                 key={item.id}
                 href={`/product/${item.slug}`}
                 onClick={closeSearch}
-                className="flex items-center justify-between py-3 hover:bg-[#F5F5F6] px-2 transition-colors"
+                className="flex items-center justify-between py-3 hover:bg-[#F2F4F8] px-2 transition-colors"
               >
                 <div className="flex items-center gap-3.5">
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="h-14 w-11 object-cover object-top bg-[#F5F5F6] border border-[#E5E5E7]"
+                    className="h-14 w-11 object-cover object-top bg-[#F2F4F8] border border-[#DCE1EA]"
                   />
                   <div>
-                    <p className="text-sm font-semibold text-[#0B0B0C]">
+                    <p className="text-sm font-semibold text-[#181A1F]">
                       {item.name}
                     </p>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B]">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866]">
                       {item.category} · {item.colorway}
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-sm font-semibold text-[#0B0B0C]">
+                <span className="font-mono text-sm font-semibold text-[#181A1F]">
                   {formatPrice(item.price)}
                 </span>
               </Link>
@@ -121,11 +121,11 @@ export function SearchModal() {
           )}
         </div>
 
-        <div className="mt-4 border-t border-[#E5E5E7] pt-3 flex justify-end">
+        <div className="mt-4 border-t border-[#DCE1EA] pt-3 flex justify-end">
           <Link
             href={`/shop${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}
             onClick={closeSearch}
-            className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#0B0B0C] hover:text-[#D90429]"
+            className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
           >
             View All Results in Shop →
           </Link>

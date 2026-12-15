@@ -152,7 +152,7 @@ export function ShopCatalogClient({
   ]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+    <div className="min-h-screen flex flex-col bg-white text-[#181A1F]">
       <Navbar categories={categories} />
 
       <main
@@ -161,27 +161,27 @@ export function ShopCatalogClient({
         className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-12 lg:py-16 focus:outline-none"
       >
         {/* Header */}
-        <div className="border-b border-[#E5E5E7] pb-8">
+        <div className="border-b border-[#DCE1EA] pb-8">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 bg-[#D90429]" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+            <span className="h-2 w-2 bg-[#9E1B24]" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
               KANTO LUXURY WEARS // CATALOGUE
             </span>
           </div>
           <h1 className="mt-3 font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-[-0.02em]">
             {pageTitle}
           </h1>
-          <p className="mt-2 text-sm text-[#52525B] max-w-2xl">
+          <p className="mt-2 text-sm text-[#525866] max-w-2xl">
             {pageSubtitle}
           </p>
         </div>
 
         {/* Compact Search + Accordion Filter Bar */}
-        <div className="mt-6 border border-[#E5E5E7] bg-[#F5F5F6]">
+        <div className="mt-6 border border-[#DCE1EA] bg-[#F2F4F8]">
           <div className="flex items-center gap-2 p-2.5 sm:p-3">
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52525B]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525866]"
                 aria-hidden="true"
               />
               <input
@@ -190,7 +190,7 @@ export function ShopCatalogClient({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by name, SKU, colorway..."
                 aria-label="Search catalogue"
-                className="w-full border border-[#E5E5E7] bg-white pl-9 pr-3 py-2 text-xs text-[#0B0B0C] placeholder:text-[#52525B] focus:border-[#0B0B0C] focus:outline-none"
+                className="w-full border border-[#DCE1EA] bg-white pl-9 pr-3 py-2 text-xs text-[#181A1F] placeholder:text-[#525866] focus:border-[#181A1F] focus:outline-none"
               />
             </div>
 
@@ -201,14 +201,14 @@ export function ShopCatalogClient({
               aria-controls="catalog-filter-accordion"
               className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-xs uppercase tracking-[0.12em] transition-colors shrink-0 ${
                 isFiltersOpen || activeFilterCount > 0
-                  ? "border-[#0B0B0C] bg-[#0B0B0C] text-white"
-                  : "border-[#E5E5E7] bg-white text-[#0B0B0C] hover:border-[#0B0B0C]"
+                  ? "border-[#181A1F] bg-[#181A1F] text-white"
+                  : "border-[#DCE1EA] bg-white text-[#181A1F] hover:border-[#181A1F]"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Filter</span>
               {activeFilterCount > 0 && (
-                <span className="inline-flex h-4 min-w-4 items-center justify-center bg-[#D90429] px-1 text-[10px] font-semibold text-white">
+                <span className="inline-flex h-4 min-w-4 items-center justify-center bg-[#9E1B24] px-1 text-[10px] font-semibold text-white">
                   {activeFilterCount}
                 </span>
               )}
@@ -225,17 +225,17 @@ export function ShopCatalogClient({
           {isFiltersOpen && (
             <div
               id="catalog-filter-accordion"
-              className="border-t border-[#E5E5E7] bg-white p-4"
+              className="border-t border-[#DCE1EA] bg-white p-4"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1">
                     Category
                   </label>
                   <select
                     value={draftCategory}
                     onChange={(e) => setDraftCategory(e.target.value)}
-                    className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs uppercase text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
+                    className="w-full border border-[#DCE1EA] bg-white px-3 py-2 font-mono text-xs uppercase text-[#181A1F] focus:border-[#181A1F] focus:outline-none"
                   >
                     <option value="all">ALL CATEGORIES</option>
                     {categories.map((c) => (
@@ -247,13 +247,13 @@ export function ShopCatalogClient({
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1">
                     Size
                   </label>
                   <select
                     value={draftSize}
                     onChange={(e) => setDraftSize(e.target.value)}
-                    className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs uppercase text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
+                    className="w-full border border-[#DCE1EA] bg-white px-3 py-2 font-mono text-xs uppercase text-[#181A1F] focus:border-[#181A1F] focus:outline-none"
                   >
                     {SIZE_OPTIONS.map((s) => (
                       <option key={s} value={s}>
@@ -264,7 +264,7 @@ export function ShopCatalogClient({
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1">
                     Max Price ($)
                   </label>
                   <input
@@ -273,18 +273,18 @@ export function ShopCatalogClient({
                     value={draftMaxPrice}
                     onChange={(e) => setDraftMaxPrice(e.target.value)}
                     placeholder="Any"
-                    className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
+                    className="w-full border border-[#DCE1EA] bg-white px-3 py-2 font-mono text-xs text-[#181A1F] focus:border-[#181A1F] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-1">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1">
                     Sort By
                   </label>
                   <select
                     value={draftSortOrder}
                     onChange={(e) => setDraftSortOrder(e.target.value)}
-                    className="w-full border border-[#E5E5E7] bg-white px-3 py-2 font-mono text-xs uppercase text-[#0B0B0C] focus:border-[#0B0B0C] focus:outline-none"
+                    className="w-full border border-[#DCE1EA] bg-white px-3 py-2 font-mono text-xs uppercase text-[#181A1F] focus:border-[#181A1F] focus:outline-none"
                   >
                     <option value="featured">Featured</option>
                     <option value="price-asc">Price: Low → High</option>
@@ -293,13 +293,13 @@ export function ShopCatalogClient({
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5E7] pt-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE1EA] pt-3">
                 <label className="inline-flex items-center gap-2 cursor-pointer font-mono text-xs uppercase tracking-[0.12em]">
                   <input
                     type="checkbox"
                     checked={draftInStockOnly}
                     onChange={(e) => setDraftInStockOnly(e.target.checked)}
-                    className="accent-[#D90429]"
+                    className="accent-[#9E1B24]"
                   />
                   <span>In Stock Only</span>
                 </label>
@@ -308,14 +308,14 @@ export function ShopCatalogClient({
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="border border-[#E5E5E7] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B] hover:border-[#0B0B0C] hover:text-[#0B0B0C] transition-colors"
+                    className="border border-[#DCE1EA] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#525866] hover:border-[#181A1F] hover:text-[#181A1F] transition-colors"
                   >
                     Reset
                   </button>
                   <button
                     type="button"
                     onClick={handleApplyFilters}
-                    className="bg-[#0B0B0C] px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#D90429] transition-colors"
+                    className="bg-[#181A1F] px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24] transition-colors"
                   >
                     Apply Filters
                   </button>
@@ -325,15 +325,15 @@ export function ShopCatalogClient({
           )}
 
           {/* Slim Status Strip */}
-          <div className="flex items-center justify-between border-t border-[#E5E5E7] px-3 py-2">
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]">
+          <div className="flex items-center justify-between border-t border-[#DCE1EA] px-3 py-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#525866]">
               Showing {filtered.length} of {initialProducts.length} pieces
             </span>
             {(query || activeFilterCount > 0) && (
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D90429] hover:underline"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9E1B24] hover:underline"
               >
                 Reset Filters
               </button>
@@ -343,8 +343,8 @@ export function ShopCatalogClient({
 
         {/* Grid */}
         {filtered.length === 0 ? (
-          <div className="mt-12 border border-[#E5E5E7] py-20 text-center">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#52525B]">
+          <div className="mt-12 border border-[#DCE1EA] py-20 text-center">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#525866]">
               No garments match your current filters.
             </p>
           </div>

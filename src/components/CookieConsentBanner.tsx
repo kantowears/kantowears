@@ -77,31 +77,31 @@ export function CookieConsentBanner() {
     <section
       role="region"
       aria-label="Cookie consent"
-      className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-[#0B0B0C] bg-white text-[#0B0B0C]"
+      className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-[#181A1F] bg-white text-[#181A1F]"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="max-w-2xl space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 bg-[#D90429]" aria-hidden="true" />
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#0B0B0C]">
+              <span className="h-2 w-2 bg-[#9E1B24]" aria-hidden="true" />
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#181A1F]">
                 Cookie &amp; Storage Preferences
               </h2>
             </div>
-            <p className="text-xs leading-relaxed text-[#52525B]">
+            <p className="text-xs leading-relaxed text-[#525866]">
               We use strictly necessary browser storage to keep your shopping
               bag and consent choices working. Optional cookies are off by
               default and only enabled if you opt in. Read our{" "}
               <Link
                 href="/cookie-policy"
-                className="underline text-[#0B0B0C] hover:text-[#D90429]"
+                className="underline text-[#181A1F] hover:text-[#9E1B24]"
               >
                 Cookie Policy
               </Link>{" "}
               and{" "}
               <Link
                 href="/privacy-policy"
-                className="underline text-[#0B0B0C] hover:text-[#D90429]"
+                className="underline text-[#181A1F] hover:text-[#9E1B24]"
               >
                 Privacy Policy
               </Link>
@@ -114,21 +114,21 @@ export function CookieConsentBanner() {
               type="button"
               onClick={() => setShowCustomize((prev) => !prev)}
               aria-expanded={showCustomize}
-              className="border border-[#0B0B0C] bg-white px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] hover:bg-[#F5F5F6] transition-colors"
+              className="border border-[#181A1F] bg-white px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#181A1F] hover:bg-[#F2F4F8] transition-colors"
             >
               {showCustomize ? "Hide Options" : "Customize"}
             </button>
             <button
               type="button"
               onClick={() => saveConsent(false, false)}
-              className="border border-[#0B0B0C] bg-white px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] hover:bg-[#F5F5F6] transition-colors"
+              className="border border-[#181A1F] bg-white px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#181A1F] hover:bg-[#F2F4F8] transition-colors"
             >
               Reject Non-Essential
             </button>
             <button
               type="button"
               onClick={() => saveConsent(true, true)}
-              className="border border-[#0B0B0C] bg-[#0B0B0C] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#D90429] hover:border-[#D90429] transition-colors"
+              className="border border-[#181A1F] bg-[#181A1F] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24] hover:border-[#9E1B24] transition-colors"
             >
               Accept All
             </button>
@@ -136,53 +136,53 @@ export function CookieConsentBanner() {
         </div>
 
         {showCustomize && (
-          <div className="mt-5 border-t border-[#E5E5E7] pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="border border-[#E5E5E7] bg-[#F5F5F6] p-3.5">
+          <div className="mt-5 border-t border-[#DCE1EA] pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="border border-[#DCE1EA] bg-[#F2F4F8] p-3.5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#181A1F]">
                   Strictly Necessary
                 </span>
-                <span className="font-mono text-[11px] uppercase text-[#52525B]">
+                <span className="font-mono text-[11px] uppercase text-[#525866]">
                   Always On
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-[#52525B]">
+              <p className="mt-1.5 text-xs text-[#525866]">
                 Required for shopping bag state, admin authentication, and
                 saving your consent choice.
               </p>
             </div>
 
-            <label className="border border-[#E5E5E7] bg-white p-3.5 flex flex-col justify-between cursor-pointer hover:border-[#0B0B0C]">
+            <label className="border border-[#DCE1EA] bg-white p-3.5 flex flex-col justify-between cursor-pointer hover:border-[#181A1F]">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#181A1F]">
                   Preferences
                 </span>
                 <input
                   type="checkbox"
                   checked={preferences}
                   onChange={(e) => setPreferences(e.target.checked)}
-                  className="h-4 w-4 accent-[#D90429]"
+                  className="h-4 w-4 accent-[#9E1B24]"
                 />
               </div>
-              <p className="mt-1.5 text-xs text-[#52525B]">
+              <p className="mt-1.5 text-xs text-[#525866]">
                 Remembers non-essential UI preferences such as app install
                 prompt dismissal.
               </p>
             </label>
 
-            <label className="border border-[#E5E5E7] bg-white p-3.5 flex flex-col justify-between cursor-pointer hover:border-[#0B0B0C]">
+            <label className="border border-[#DCE1EA] bg-white p-3.5 flex flex-col justify-between cursor-pointer hover:border-[#181A1F]">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#181A1F]">
                   Analytics
                 </span>
                 <input
                   type="checkbox"
                   checked={analytics}
                   onChange={(e) => setAnalytics(e.target.checked)}
-                  className="h-4 w-4 accent-[#D90429]"
+                  className="h-4 w-4 accent-[#9E1B24]"
                 />
               </div>
-              <p className="mt-1.5 text-xs text-[#52525B]">
+              <p className="mt-1.5 text-xs text-[#525866]">
                 Currently unused; reserved only for privacy-safe store metrics
                 if enabled in the future.
               </p>
@@ -192,7 +192,7 @@ export function CookieConsentBanner() {
               <button
                 type="button"
                 onClick={() => saveConsent(preferences, analytics)}
-                className="bg-[#0B0B0C] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#D90429] transition-colors"
+                className="bg-[#181A1F] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24] transition-colors"
               >
                 Save Preferences
               </button>

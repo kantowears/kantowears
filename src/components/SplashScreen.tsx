@@ -62,16 +62,16 @@ export function SplashScreen() {
       <div className="flex flex-col items-center text-center px-6 select-none">
         {/* 1. KANTO slides in first */}
         <div className="overflow-hidden">
-          <div className="kanto-splash-brand flex items-center gap-2.5 font-sans text-4xl sm:text-6xl font-bold uppercase tracking-[0.28em] text-[#0B0B0C]">
+          <div className="kanto-splash-brand flex items-center gap-2.5 font-sans text-4xl sm:text-6xl font-bold uppercase tracking-[0.28em] text-[#181A1F]">
             <span>KANTO</span>
-            <span className="inline-block h-2.5 w-2.5 bg-[#D90429]" />
+            <span className="inline-block h-2.5 w-2.5 bg-[#9E1B24]" />
           </div>
         </div>
 
         {/* 2. Below KANTO: CUBAN comes in first, then WEARS */}
-        <div className="mt-3 flex items-center gap-3 overflow-hidden font-sans text-xs sm:text-sm font-semibold uppercase tracking-[0.42em] text-[#52525B]">
+        <div className="mt-3 flex items-center gap-3 overflow-hidden font-sans text-xs sm:text-sm font-semibold uppercase tracking-[0.42em] text-[#525866]">
           <span className="kanto-splash-cuban inline-block">CUBAN</span>
-          <span className="kanto-splash-wears inline-block text-[#D90429]">
+          <span className="kanto-splash-wears inline-block text-[#9E1B24]">
             WEARS
           </span>
         </div>

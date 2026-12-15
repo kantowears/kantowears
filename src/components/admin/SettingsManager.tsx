@@ -117,29 +117,37 @@ export function SettingsManager({
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E7] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE1EA] pb-5">
         <div>
           <h1 className="font-display text-3xl font-extrabold uppercase">
             Store Settings
           </h1>
-          <p className="text-xs text-[#52525B] mt-1">
+          <p className="text-xs text-[#525866] mt-1">
             Administrator-only configuration for store identity, delivery locations &amp; fees, stock alert thresholds, and promotions.
           </p>
         </div>
-        <Link
-          href="/admin/staff"
-          className="border border-[#0B0B0C] px-4 py-2 font-mono text-xs uppercase hover:bg-[#0B0B0C] hover:text-white transition-colors"
-        >
-          Manage Staff Accounts →
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/bus-parks"
+            className="border border-[#181A1F] px-4 py-2 font-mono text-xs uppercase hover:bg-[#181A1F] hover:text-white transition-colors"
+          >
+            Bus Park Management →
+          </Link>
+          <Link
+            href="/admin/staff"
+            className="border border-[#181A1F] px-4 py-2 font-mono text-xs uppercase hover:bg-[#181A1F] hover:text-white transition-colors"
+          >
+            Manage Staff Accounts →
+          </Link>
+        </div>
       </div>
 
       <form
         onSubmit={handleSave}
-        className="border border-[#E5E5E7] bg-white p-6 space-y-6"
+        className="border border-[#DCE1EA] bg-white p-6 space-y-6"
       >
         {savedMsg && (
-          <div className="border border-[#0B0B0C] bg-[#F5F5F6] p-3 font-mono text-xs">
+          <div className="border border-[#181A1F] bg-[#F2F4F8] p-3 font-mono text-xs">
             Settings saved successfully.
           </div>
         )}
@@ -147,19 +155,19 @@ export function SettingsManager({
         {/* Store Identity & Logo */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Store Name
             </label>
             <input
               type="text"
               value={form.storeName}
               onChange={(e) => setForm({ ...form, storeName: e.target.value })}
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-sm"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Store Logo
             </label>
             <div className="flex items-center gap-2">
@@ -167,7 +175,7 @@ export function SettingsManager({
                 <img
                   src={form.storeLogoUrl}
                   alt="Store Logo"
-                  className="h-9 w-9 object-contain border border-[#E5E5E7] bg-[#0B0B0C] p-1"
+                  className="h-9 w-9 object-contain border border-[#DCE1EA] bg-[#181A1F] p-1"
                 />
               )}
               <input
@@ -176,9 +184,9 @@ export function SettingsManager({
                 onChange={(e) =>
                   setForm({ ...form, storeLogoUrl: e.target.value })
                 }
-                className="flex-1 border border-[#E5E5E7] px-3 py-2 font-mono text-xs"
+                className="flex-1 border border-[#DCE1EA] px-3 py-2 font-mono text-xs"
               />
-              <label className="border border-[#E5E5E7] px-3 py-2 font-mono text-[10px] uppercase cursor-pointer hover:bg-[#F5F5F6]">
+              <label className="border border-[#DCE1EA] px-3 py-2 font-mono text-[10px] uppercase cursor-pointer hover:bg-[#F2F4F8]">
                 Upload
                 <input
                   type="file"
@@ -191,7 +199,7 @@ export function SettingsManager({
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Support Email
             </label>
             <input
@@ -200,12 +208,12 @@ export function SettingsManager({
               onChange={(e) =>
                 setForm({ ...form, supportEmail: e.target.value })
               }
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-sm"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Support Phone
             </label>
             <input
@@ -214,21 +222,21 @@ export function SettingsManager({
               onChange={(e) =>
                 setForm({ ...form, supportPhone: e.target.value })
               }
-              className="w-full border border-[#E5E5E7] px-3 py-2 text-sm"
+              className="w-full border border-[#DCE1EA] px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Admin Dashboard Currency
             </label>
-            <div className="flex items-center gap-2 border border-[#E5E5E7] bg-[#F5F5F6] px-3 py-2 font-mono text-sm">
+            <div className="flex items-center gap-2 border border-[#DCE1EA] bg-[#F2F4F8] px-3 py-2 font-mono text-sm">
               <span>NGN (₦) — Storefront auto-switches NGN / USD by location</span>
             </div>
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Low-Stock Alert Threshold (Default: 10)
             </label>
             <input
@@ -241,12 +249,12 @@ export function SettingsManager({
                   lowStockDefaultThreshold: Number(e.target.value),
                 })
               }
-              className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-sm"
+              className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-sm"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Default Delivery Fee (₦ NGN)
             </label>
             <input
@@ -257,12 +265,12 @@ export function SettingsManager({
               onChange={(e) =>
                 setForm({ ...form, defaultDeliveryFee: Number(e.target.value) })
               }
-              className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-sm"
+              className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-sm"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+            <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
               Free Shipping Threshold (0 to disable)
             </label>
             <input
@@ -276,14 +284,14 @@ export function SettingsManager({
                   freeShippingThreshold: Number(e.target.value),
                 })
               }
-              className="w-full border border-[#E5E5E7] px-3 py-2 font-mono text-sm"
+              className="w-full border border-[#DCE1EA] px-3 py-2 font-mono text-sm"
             />
           </div>
         </div>
 
         {/* Promotional Settings */}
-        <div className="border-t border-[#E5E5E7] pt-4">
-          <label className="block font-mono text-[10px] uppercase text-[#52525B] mb-1">
+        <div className="border-t border-[#DCE1EA] pt-4">
+          <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
             Promotional Ticker / Announcement Note
           </label>
           <input
@@ -293,13 +301,13 @@ export function SettingsManager({
               setForm({ ...form, promotionalNote: e.target.value })
             }
             placeholder="e.g. COMPLIMENTARY SHIPPING ON ORDERS ABOVE $120"
-            className="w-full border border-[#E5E5E7] px-3 py-2 text-xs"
+            className="w-full border border-[#DCE1EA] px-3 py-2 text-xs"
           />
         </div>
 
         {/* Delivery Locations & Fees */}
-        <div className="border-t border-[#E5E5E7] pt-4 space-y-3">
-          <label className="block font-mono text-[10px] uppercase text-[#52525B]">
+        <div className="border-t border-[#DCE1EA] pt-4 space-y-3">
+          <label className="block font-mono text-[10px] uppercase text-[#525866]">
             Delivery Locations &amp; Custom Fees
           </label>
           <div className="flex flex-wrap gap-2">
@@ -308,7 +316,7 @@ export function SettingsManager({
               value={newState}
               onChange={(e) => setNewState(e.target.value)}
               placeholder="State / Region (e.g. Lagos)"
-              className="border border-[#E5E5E7] px-3 py-1.5 text-xs flex-1 min-w-[180px]"
+              className="border border-[#DCE1EA] px-3 py-1.5 text-xs flex-1 min-w-[180px]"
             />
             <input
               type="number"
@@ -317,19 +325,19 @@ export function SettingsManager({
               value={newFee}
               onChange={(e) => setNewFee(e.target.value)}
               placeholder="Fee"
-              className="border border-[#E5E5E7] px-3 py-1.5 font-mono text-xs w-28"
+              className="border border-[#DCE1EA] px-3 py-1.5 font-mono text-xs w-28"
             />
             <button
               type="button"
               onClick={addRule}
-              className="border border-[#0B0B0C] px-4 py-1.5 font-mono text-[10px] uppercase hover:bg-[#0B0B0C] hover:text-white"
+              className="border border-[#181A1F] px-4 py-1.5 font-mono text-[10px] uppercase hover:bg-[#181A1F] hover:text-white"
             >
               + Add Location
             </button>
           </div>
 
           {rules.length > 0 && (
-            <div className="border border-[#E5E5E7] divide-y divide-[#E5E5E7]">
+            <div className="border border-[#DCE1EA] divide-y divide-[#DCE1EA]">
               {rules.map((r, idx) => (
                 <div
                   key={`${r.state}-${idx}`}
@@ -343,7 +351,7 @@ export function SettingsManager({
                     <button
                       type="button"
                       onClick={() => removeRule(idx)}
-                      className="font-mono text-[10px] uppercase text-[#D90429] hover:underline"
+                      className="font-mono text-[10px] uppercase text-[#9E1B24] hover:underline"
                     >
                       Remove
                     </button>
@@ -357,7 +365,7 @@ export function SettingsManager({
         <button
           type="submit"
           disabled={saving}
-          className="bg-[#0B0B0C] px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#D90429] transition-colors disabled:opacity-50"
+          className="bg-[#181A1F] px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24] transition-colors disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save Store Settings"}
         </button>

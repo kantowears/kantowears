@@ -36,6 +36,24 @@ export const PERMISSION_DEFINITIONS = [
     adminOnly: false,
   },
   {
+    key: "view_bus_parks",
+    label: "View Bus Parks",
+    description: "View registered bus park pickup locations",
+    adminOnly: false,
+  },
+  {
+    key: "manage_bus_parks",
+    label: "Manage Bus Parks",
+    description: "Create, edit, activate/deactivate, and delete bus parks",
+    adminOnly: false,
+  },
+  {
+    key: "manage_invoices",
+    label: "Manage Invoices",
+    description: "Generate, view, print, download, and attach order invoices",
+    adminOnly: false,
+  },
+  {
     key: "view_customers",
     label: "View Customers",
     description: "Access guest customer records and order history",
@@ -88,6 +106,7 @@ export const DEFAULT_STAFF_PERMISSIONS: AdminPermission[] = [
   "manage_products",
   "manage_inventory",
   "manage_orders",
+  "view_bus_parks",
   "view_customers",
 ];
 
@@ -139,6 +158,9 @@ export function hasPermission(
   if (def?.adminOnly) return false;
   const perms = parsePermissions(user.permissions);
   if (permission === "view_products" && perms.includes("manage_products")) {
+    return true;
+  }
+  if (permission === "view_bus_parks" && perms.includes("manage_bus_parks")) {
     return true;
   }
   return perms.includes(permission);

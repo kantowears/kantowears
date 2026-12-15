@@ -15,7 +15,7 @@ export default function CookiePolicyPage() {
       title="Cookie Policy"
     >
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           1. How We Use Cookies &amp; Local Storage
         </h2>
         <p>
@@ -27,12 +27,12 @@ export default function CookiePolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           2. Categories of Storage Used
         </h2>
-        <div className="overflow-x-auto border border-[#E5E5E7]">
+        <div className="overflow-x-auto border border-[#DCE1EA]">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F5F5F6] border-b border-[#E5E5E7] font-mono uppercase text-[#0B0B0C]">
+            <thead className="bg-[#F2F4F8] border-b border-[#DCE1EA] font-mono uppercase text-[#181A1F]">
               <tr>
                 <th className="px-4 py-3">Key / Name</th>
                 <th className="px-4 py-3">Type</th>
@@ -40,7 +40,7 @@ export default function CookiePolicyPage() {
                 <th className="px-4 py-3">Purpose</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E7]">
+            <tbody className="divide-y divide-[#DCE1EA]">
               <tr>
                 <td className="px-4 py-3 font-mono">kanto_wears_bag_v1</td>
                 <td className="px-4 py-3">localStorage</td>
@@ -81,7 +81,7 @@ export default function CookiePolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           3. Managing Your Preferences
         </h2>
         <p>
@@ -90,7 +90,7 @@ export default function CookiePolicyPage() {
           clearing site data in your browser settings. For more details, see our{" "}
           <Link
             href="/privacy-policy"
-            className="underline text-[#0B0B0C] hover:text-[#D90429]"
+            className="underline text-[#181A1F] hover:text-[#9E1B24]"
           >
             Privacy Policy
           </Link>

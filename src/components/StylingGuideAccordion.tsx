@@ -22,26 +22,26 @@ export function StylingGuideAccordion({
   };
 
   return (
-    <div className="divide-y divide-[#E5E5E7] border-y border-[#E5E5E7]">
+    <div className="divide-y divide-[#DCE1EA] border-y border-[#DCE1EA]">
       {/* 1. The Anatomy of Cuban Wear */}
       <div>
         <button
           type="button"
           onClick={() => toggle("anatomy")}
           aria-expanded={openSection === "anatomy"}
-          className="flex w-full items-center justify-between gap-4 py-3.5 text-left hover:text-[#D90429] transition-colors"
+          className="flex w-full items-center justify-between gap-4 py-3.5 text-left hover:text-[#9E1B24] transition-colors"
         >
           <span className="flex items-center gap-3">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#D90429]">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#9E1B24]">
               01
             </span>
-            <span className="font-display text-base sm:text-lg font-bold uppercase tracking-[-0.01em] text-[#0B0B0C]">
+            <span className="font-display text-base sm:text-lg font-bold uppercase tracking-[-0.01em] text-[#181A1F]">
               The Anatomy of Cuban Wear
             </span>
           </span>
           <span
             aria-hidden="true"
-            className="font-mono text-sm text-[#52525B]"
+            className="font-mono text-sm text-[#525866]"
           >
             {openSection === "anatomy" ? "−" : "+"}
           </span>
@@ -49,7 +49,7 @@ export function StylingGuideAccordion({
 
         {openSection === "anatomy" && (
           <div className="pb-4 space-y-4">
-            <p className="text-xs leading-relaxed text-[#52525B]">
+            <p className="text-xs leading-relaxed text-[#525866]">
               Cuban shirting spans two closely related warm-weather menswear
               staples: the traditional pleated guayabera and the open-notched
               Cuban (camp) collar shirt.
@@ -63,15 +63,15 @@ export function StylingGuideAccordion({
                 (item) => (
                   <div
                     key={item.title}
-                    className="border border-[#E5E5E7] bg-[#F5F5F6] p-3.5"
+                    className="border border-[#DCE1EA] bg-[#F2F4F8] p-3.5"
                   >
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#D90429]">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9E1B24]">
                       {item.eyebrow}
                     </p>
-                    <h4 className="mt-1 font-display text-sm font-bold uppercase text-[#0B0B0C]">
+                    <h4 className="mt-1 font-display text-sm font-bold uppercase text-[#181A1F]">
                       {item.title}
                     </h4>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#52525B]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
                       {item.body}
                     </p>
                   </div>
@@ -88,19 +88,19 @@ export function StylingGuideAccordion({
           type="button"
           onClick={() => toggle("fabrics")}
           aria-expanded={openSection === "fabrics"}
-          className="flex w-full items-center justify-between gap-4 py-3.5 text-left hover:text-[#D90429] transition-colors"
+          className="flex w-full items-center justify-between gap-4 py-3.5 text-left hover:text-[#9E1B24] transition-colors"
         >
           <span className="flex items-center gap-3">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#D90429]">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#9E1B24]">
               02
             </span>
-            <span className="font-display text-base sm:text-lg font-bold uppercase tracking-[-0.01em] text-[#0B0B0C]">
+            <span className="font-display text-base sm:text-lg font-bold uppercase tracking-[-0.01em] text-[#181A1F]">
               Fabrics &amp; Key Details
             </span>
           </span>
           <span
             aria-hidden="true"
-            className="font-mono text-sm text-[#52525B]"
+            className="font-mono text-sm text-[#525866]"
           >
             {openSection === "fabrics" ? "−" : "+"}
           </span>
@@ -108,13 +108,13 @@ export function StylingGuideAccordion({
 
         {openSection === "fabrics" && (
           <div className="pb-4 space-y-2.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#52525B]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#525866]">
               BUILT FOR WARM-WEATHER AIRFLOW
             </p>
-            <ul className="space-y-2 text-xs leading-relaxed text-[#52525B]">
+            <ul className="space-y-2 text-xs leading-relaxed text-[#525866]">
               {CUBAN_WEAR_FABRIC_DETAILS.map((detail) => (
                 <li key={detail} className="flex items-start gap-2.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#D90429]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#9E1B24]" />
                   <span>{detail}</span>
                 </li>
               ))}
@@ -129,19 +129,19 @@ export function StylingGuideAccordion({
           type="button"
           onClick={() => toggle("styling")}
           aria-expanded={openSection === "styling"}
-          className="flex w-full items-center justify-between gap-4 py-3.5 text-left hover:text-[#D90429] transition-colors"
+          className="flex w-full items-center justify-between gap-4 py-3.5 text-left hover:text-[#9E1B24] transition-colors"
         >
           <span className="flex items-center gap-3">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#D90429]">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#9E1B24]">
               03
             </span>
-            <span className="font-display text-base sm:text-lg font-bold uppercase tracking-[-0.01em] text-[#0B0B0C]">
+            <span className="font-display text-base sm:text-lg font-bold uppercase tracking-[-0.01em] text-[#181A1F]">
               How to Wear Cuban Shirts
             </span>
           </span>
           <span
             aria-hidden="true"
-            className="font-mono text-sm text-[#52525B]"
+            className="font-mono text-sm text-[#525866]"
           >
             {openSection === "styling" ? "−" : "+"}
           </span>
@@ -156,12 +156,12 @@ export function StylingGuideAccordion({
             {CUBAN_WEAR_STYLING_TIPS.map((tip) => (
               <div
                 key={tip.label}
-                className="border border-[#E5E5E7] bg-[#F5F5F6] p-3.5"
+                className="border border-[#DCE1EA] bg-[#F2F4F8] p-3.5"
               >
-                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C]">
+                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A1F]">
                   {tip.label}
                 </h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#52525B]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
                   {tip.detail}
                 </p>
               </div>

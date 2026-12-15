@@ -60,7 +60,7 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B0B0C]">
+    <div className="min-h-screen flex flex-col bg-white text-[#181A1F]">
       <Navbar categories={categories} />
 
       <main
@@ -70,34 +70,34 @@ export function ProductDetailClient({
       >
         {/* Breadcrumb */}
         <nav
-          className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#52525B]"
+          className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#525866]"
           aria-label="Breadcrumb"
         >
-          <Link href="/" className="hover:text-[#D90429]">
+          <Link href="/" className="hover:text-[#9E1B24]">
             Home
           </Link>
           <span>/</span>
           <Link
             href={`/category/${product.category.toLowerCase()}`}
-            className="hover:text-[#D90429]"
+            className="hover:text-[#9E1B24]"
           >
             {product.category}
           </Link>
           <span>/</span>
-          <span className="text-[#0B0B0C]">{product.name}</span>
+          <span className="text-[#181A1F]">{product.name}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
           {/* Left: Studio Multi-Image Gallery */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6] border border-[#E5E5E7]">
+            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2F4F8] border border-[#DCE1EA]">
               <img
                 src={activeImage}
                 alt={`${product.name} — ${product.colorway}`}
                 className="h-full w-full object-cover object-top"
               />
               {product.badge && (
-                <span className="absolute left-4 top-4 bg-[#D90429] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
+                <span className="absolute left-4 top-4 bg-[#9E1B24] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                   {product.badge}
                 </span>
               )}
@@ -110,10 +110,10 @@ export function ProductDetailClient({
                     key={`${imgUrl}-${idx}`}
                     type="button"
                     onClick={() => setActiveImage(imgUrl)}
-                    className={`aspect-[3/4] overflow-hidden border bg-[#F5F5F6] transition-colors ${
+                    className={`aspect-[3/4] overflow-hidden border bg-[#F2F4F8] transition-colors ${
                       activeImage === imgUrl
-                        ? "border-[#D90429]"
-                        : "border-[#E5E5E7] hover:border-[#0B0B0C]"
+                        ? "border-[#9E1B24]"
+                        : "border-[#DCE1EA] hover:border-[#181A1F]"
                     }`}
                   >
                     <img
@@ -130,43 +130,43 @@ export function ProductDetailClient({
           {/* Right: Purchase & Spec Panel */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-[#52525B]">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-[#525866]">
                 <span>{product.sku}</span>
                 <span>{product.category}</span>
               </div>
 
-              <h1 className="mt-3 font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-[-0.02em] text-[#0B0B0C]">
+              <h1 className="mt-3 font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-[-0.02em] text-[#181A1F]">
                 {product.name}
               </h1>
 
-              <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-[#52525B]">
+              <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-[#525866]">
                 {product.colorway}
               </p>
 
-              <div className="mt-6 flex items-baseline gap-3 border-y border-[#E5E5E7] py-5">
-                <span className="font-mono text-2xl font-semibold text-[#0B0B0C]">
+              <div className="mt-6 flex items-baseline gap-3 border-y border-[#DCE1EA] py-5">
+                <span className="font-mono text-2xl font-semibold text-[#181A1F]">
                   {formatPrice(product.price)}
                 </span>
                 {product.originalPrice && (
-                  <span className="font-mono text-base text-[#52525B] line-through">
+                  <span className="font-mono text-base text-[#525866] line-through">
                     {formatPrice(product.originalPrice)}
                   </span>
                 )}
-                <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-[#52525B]">
+                <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-[#525866]">
                   {product.totalStock > 0
                     ? `${product.totalStock} Total Units`
                     : "Sold Out"}
                 </span>
               </div>
 
-              <p className="mt-6 text-sm leading-relaxed text-[#52525B]">
+              <p className="mt-6 text-sm leading-relaxed text-[#525866]">
                 {product.description}
               </p>
 
               {/* Size Selector */}
               <div
                 className={`mt-8 ${
-                  sizeError ? "border border-[#D90429] p-3 -mx-3 bg-[#D90429]/[0.03]" : ""
+                  sizeError ? "border border-[#9E1B24] p-3 -mx-3 bg-[#9E1B24]/[0.03]" : ""
                 }`}
               >
                 <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em]">
@@ -174,8 +174,8 @@ export function ProductDetailClient({
                   <span
                     className={
                       sizeError || isSelectedOutOfStock
-                        ? "text-[#D90429]"
-                        : "text-[#52525B]"
+                        ? "text-[#9E1B24]"
+                        : "text-[#525866]"
                     }
                   >
                     {!selectedSize
@@ -205,10 +205,10 @@ export function ProductDetailClient({
                         aria-pressed={active}
                         className={`flex flex-col items-center justify-center py-2.5 px-2 border font-mono transition-colors ${
                           disabled
-                            ? "border-[#E5E5E7] bg-[#F5F5F6] text-[#52525B] line-through cursor-not-allowed"
+                            ? "border-[#DCE1EA] bg-[#F2F4F8] text-[#525866] line-through cursor-not-allowed"
                             : active
-                            ? "border-[#0B0B0C] bg-[#0B0B0C] text-white"
-                            : "border-[#E5E5E7] bg-white text-[#0B0B0C] hover:border-[#0B0B0C]"
+                            ? "border-[#181A1F] bg-[#181A1F] text-white"
+                            : "border-[#DCE1EA] bg-white text-[#181A1F] hover:border-[#181A1F]"
                         }`}
                       >
                         <span className="text-xs font-semibold uppercase tracking-[0.14em]">
@@ -217,7 +217,7 @@ export function ProductDetailClient({
                         {fullLabel !== size && (
                           <span
                             className={`mt-0.5 text-[10px] uppercase tracking-[0.1em] ${
-                              active ? "text-white/80" : "text-[#52525B]"
+                              active ? "text-white/80" : "text-[#525866]"
                             }`}
                           >
                             {fullLabel}
@@ -231,7 +231,7 @@ export function ProductDetailClient({
                 {sizeError && (
                   <p
                     role="alert"
-                    className="mt-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#D90429]"
+                    className="mt-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#9E1B24]"
                   >
                     Please select a size (Small, Medium, Large, or Extra Large)
                     before adding to bag.
@@ -245,11 +245,11 @@ export function ProductDetailClient({
                   <span className="font-mono text-xs uppercase tracking-[0.14em]">
                     Quantity
                   </span>
-                  <div className="inline-flex items-center border border-[#E5E5E7]">
+                  <div className="inline-flex items-center border border-[#DCE1EA]">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="h-10 w-10 font-mono text-sm hover:bg-[#F5F5F6]"
+                      className="h-10 w-10 font-mono text-sm hover:bg-[#F2F4F8]"
                       aria-label="Decrease quantity"
                     >
                       −
@@ -262,7 +262,7 @@ export function ProductDetailClient({
                       onClick={() =>
                         setQuantity((q) => Math.min(selectedStock, q + 1))
                       }
-                      className="h-10 w-10 font-mono text-sm hover:bg-[#F5F5F6]"
+                      className="h-10 w-10 font-mono text-sm hover:bg-[#F2F4F8]"
                       aria-label="Increase quantity"
                     >
                       +
@@ -278,8 +278,8 @@ export function ProductDetailClient({
                 onClick={handleAdd}
                 className={`mt-6 w-full py-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors ease-kanto ${
                   isProductSoldOut || isSelectedOutOfStock
-                    ? "bg-[#52525B] cursor-not-allowed"
-                    : "bg-[#0B0B0C] hover:bg-[#D90429]"
+                    ? "bg-[#525866] cursor-not-allowed"
+                    : "bg-[#181A1F] hover:bg-[#9E1B24]"
                 }`}
               >
                 {isProductSoldOut || isSelectedOutOfStock
@@ -293,14 +293,14 @@ export function ProductDetailClient({
 
               {/* Construction Details */}
               {product.details.length > 0 && (
-                <div className="mt-8 border-t border-[#E5E5E7] pt-6">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0B0B0C]">
+                <div className="mt-8 border-t border-[#DCE1EA] pt-6">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#181A1F]">
                     Construction & Specs
                   </p>
-                  <ul className="mt-3 space-y-2 text-xs text-[#52525B]">
+                  <ul className="mt-3 space-y-2 text-xs text-[#525866]">
                     {product.details.map((detail) => (
                       <li key={detail} className="flex items-start gap-2.5">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#D90429]" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#9E1B24]" />
                         <span>{detail}</span>
                       </li>
                     ))}
@@ -310,26 +310,26 @@ export function ProductDetailClient({
 
               {/* Cuban Wear Fit & Styling Panel */}
               {isCubanProduct && (
-                <div className="mt-8 border border-[#E5E5E7] bg-[#F5F5F6] p-5">
+                <div className="mt-8 border border-[#DCE1EA] bg-[#F2F4F8] p-5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0B0B0C]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#181A1F]">
                       Cuban Wear Fit & Styling
                     </p>
                     <Link
                       href="/category/cuban-wear"
-                      className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D90429] hover:underline"
+                      className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E1B24] hover:underline"
                     >
                       Full Guide →
                     </Link>
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#525866]">
                     Cut with an open notched camp collar and straight hem for
                     breathable warm-weather drape.
                   </p>
-                  <ul className="mt-3 space-y-2 text-xs text-[#52525B]">
+                  <ul className="mt-3 space-y-2 text-xs text-[#525866]">
                     {CUBAN_WEAR_STYLING_TIPS.map((tip) => (
                       <li key={tip.label}>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#0B0B0C]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#181A1F]">
                           {tip.label}:
                         </span>{" "}
                         {tip.detail}
@@ -344,10 +344,10 @@ export function ProductDetailClient({
 
         {/* Related Pieces */}
         {related.length > 0 && (
-          <section className="mt-20 border-t border-[#E5E5E7] pt-14">
+          <section className="mt-20 border-t border-[#DCE1EA] pt-14">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 bg-[#D90429]" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
+              <span className="h-2 w-2 bg-[#9E1B24]" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
                 COMPLETE THE SILHOUETTE
               </span>
             </div>

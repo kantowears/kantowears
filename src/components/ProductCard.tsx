@@ -32,15 +32,15 @@ export function ProductCard({ product }: ProductCardProps) {
 
   const badgeText = isOutOfStock ? "SOLD OUT" : product.badge;
   const badgeClass = isOutOfStock
-    ? "bg-[#52525B] text-white"
+    ? "bg-[#525866] text-white"
     : badgeText === "NEW DROP" || badgeText === "LIMITED"
-    ? "bg-[#D90429] text-white"
-    : "bg-[#0B0B0C] text-white";
+    ? "bg-[#9E1B24] text-white"
+    : "bg-[#181A1F] text-white";
 
   return (
     <article className="group flex flex-col">
       {/* Studio Image Frame */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6] border border-[#E5E5E7] group-hover:border-[#0B0B0C] transition-colors duration-300 ease-kanto">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2F4F8] border border-[#DCE1EA] group-hover:border-[#181A1F] transition-colors duration-300 ease-kanto">
         <Link
           href={`/product/${product.slug}`}
           className="block h-full w-full"
@@ -65,15 +65,15 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
 
         {/* Top-Right SKU */}
-        <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] bg-white/85 px-2 py-0.5">
+        <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] bg-white/85 px-2 py-0.5">
           {product.sku}
         </span>
 
         {/* Hover & Keyboard-Focus Quick-Size Bar */}
         {!isOutOfStock && (
-          <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-300 ease-kanto bg-white/95 backdrop-blur-sm border-t border-[#0B0B0C] px-3 py-2.5">
+          <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-300 ease-kanto bg-white/95 backdrop-blur-sm border-t border-[#181A1F] px-3 py-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866]">
                 {addedSize ? `Added ${addedSize}` : "Quick Add"}
               </span>
               <div className="flex items-center gap-1">
@@ -89,8 +89,8 @@ export function ProductCard({ product }: ProductCardProps) {
                       title={disabled ? `${size} Out of Stock` : `Add ${size}`}
                       className={`h-7 min-w-7 px-1.5 border font-mono text-[11px] font-medium transition-colors ${
                         disabled
-                          ? "border-[#E5E5E7] bg-[#F5F5F6] text-[#52525B] line-through cursor-not-allowed"
-                          : "border-[#E5E5E7] bg-white text-[#0B0B0C] hover:border-[#D90429] hover:bg-[#D90429] hover:text-white"
+                          ? "border-[#DCE1EA] bg-[#F2F4F8] text-[#525866] line-through cursor-not-allowed"
+                          : "border-[#DCE1EA] bg-white text-[#181A1F] hover:border-[#9E1B24] hover:bg-[#9E1B24] hover:text-white"
                       }`}
                     >
                       {size}
@@ -108,13 +108,13 @@ export function ProductCard({ product }: ProductCardProps) {
         <div>
           <Link
             href={`/product/${product.slug}`}
-            className="text-sm font-semibold text-[#0B0B0C] hover:text-[#D90429] transition-colors"
+            className="text-sm font-semibold text-[#181A1F] hover:text-[#9E1B24] transition-colors"
           >
             {product.name}
           </Link>
-          <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#52525B]">
+          <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#525866]">
             {product.colorway} ·{" "}
-            <span className={isOutOfStock ? "text-[#D90429]" : ""}>
+            <span className={isOutOfStock ? "text-[#9E1B24]" : ""}>
               {isOutOfStock ? "Out of Stock" : `${totalStock} in Stock`}
             </span>
           </p>
@@ -122,11 +122,11 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <div className="flex items-center gap-2 shrink-0">
           {product.originalPrice && (
-            <span className="font-mono text-xs text-[#52525B] line-through">
+            <span className="font-mono text-xs text-[#525866] line-through">
               {formatPrice(product.originalPrice)}
             </span>
           )}
-          <span className="font-mono text-sm font-semibold text-[#0B0B0C]">
+          <span className="font-mono text-sm font-semibold text-[#181A1F]">
             {formatPrice(product.price)}
           </span>
         </div>

@@ -16,7 +16,7 @@ export default function TermsOfServicePage() {
       title="Terms of Service"
     >
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           1. Acceptance of Terms
         </h2>
         <p>
@@ -24,14 +24,14 @@ export default function TermsOfServicePage() {
           agree to these Terms of Service, our{" "}
           <Link
             href="/privacy-policy"
-            className="underline text-[#0B0B0C] hover:text-[#D90429]"
+            className="underline text-[#181A1F] hover:text-[#9E1B24]"
           >
             Privacy Policy
           </Link>
           , and our{" "}
           <Link
             href="/refund-policy"
-            className="underline text-[#0B0B0C] hover:text-[#D90429]"
+            className="underline text-[#181A1F] hover:text-[#9E1B24]"
           >
             Refund Policy
           </Link>
@@ -40,7 +40,7 @@ export default function TermsOfServicePage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           2. Pricing &amp; Transparency (No Hidden Fees)
         </h2>
         <p>
@@ -53,7 +53,7 @@ export default function TermsOfServicePage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           3. Orders &amp; Availability
         </h2>
         <p>
@@ -65,7 +65,7 @@ export default function TermsOfServicePage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           4. Intellectual Property
         </h2>
         <p>
@@ -74,7 +74,7 @@ export default function TermsOfServicePage() {
           Third-party font and icon licenses are documented on our{" "}
           <Link
             href="/licenses"
-            className="underline text-[#0B0B0C] hover:text-[#D90429]"
+            className="underline text-[#181A1F] hover:text-[#9E1B24]"
           >
             Licenses
           </Link>{" "}
@@ -83,7 +83,7 @@ export default function TermsOfServicePage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase text-[#0B0B0C]">
+        <h2 className="font-display text-xl font-bold uppercase text-[#181A1F]">
           5. Limitation of Liability &amp; Governing Law
         </h2>
         <p>

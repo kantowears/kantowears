@@ -71,6 +71,71 @@ async function main() {
     });
   }
 
+  // 4. Initial Approved Bus Parks
+  const busParkDefs = [
+    {
+      name: "GIGM Terminal — Lekki Phase 1",
+      state: "Lagos",
+      city: "Lekki",
+      address: "Plot 4, Admiralty Way, Lekki Phase 1, Lagos",
+      latitude: 6.4474,
+      longitude: 3.4723,
+      contactInfo: "+234 800 526 8601",
+      pickupInstructions:
+        "Present your KANTO Order Reference and a valid photo ID at the GIGM Priority Dispatch Desk.",
+      transportCharge: 5,
+      isActive: true,
+      isApproved: true,
+    },
+    {
+      name: "ABC Transport Terminal — Ikeja",
+      state: "Lagos",
+      city: "Ikeja",
+      address: "18 Obafemi Awolowo Way, Ikeja, Lagos",
+      latitude: 6.6018,
+      longitude: 3.3515,
+      contactInfo: "+234 800 526 8602",
+      pickupInstructions:
+        "Collect at the Waybill & Parcel Counter with your Order Reference and phone number.",
+      transportCharge: 6.25,
+      isActive: true,
+      isApproved: true,
+    },
+    {
+      name: "GUO Transport Park — Utako",
+      state: "Abuja (FCT)",
+      city: "Utako",
+      address: "Plot 112, Ekukinam Street, Utako District, Abuja",
+      latitude: 9.0663,
+      longitude: 7.4426,
+      contactInfo: "+234 800 526 8603",
+      pickupInstructions:
+        "Proceed to the Parcel Collection Office with your Order Reference and waybill code.",
+      transportCharge: 12.5,
+      isActive: true,
+      isApproved: true,
+    },
+    {
+      name: "Peace Mass Transit — Port Harcourt",
+      state: "Rivers",
+      city: "Port Harcourt",
+      address: "240 Aba Road, GRA Phase 2, Port Harcourt",
+      latitude: 4.8156,
+      longitude: 7.0498,
+      contactInfo: "+234 800 526 8604",
+      pickupInstructions:
+        "Show your KANTO Order Reference and valid ID at the Express Cargo Desk.",
+      transportCharge: 11.25,
+      isActive: true,
+      isApproved: true,
+    },
+  ];
+
+  const existingParksCount = await prisma.busPark.count();
+  if (existingParksCount === 0) {
+    await prisma.busPark.createMany({ data: busParkDefs });
+  }
+
   console.log("Seed completed.");
 }
 

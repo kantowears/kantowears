@@ -42,12 +42,12 @@ export function CustomersView({ customers }: { customers: CustomerRecord[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E7] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE1EA] pb-5">
         <div>
           <h1 className="font-display text-3xl font-extrabold uppercase">
             Customer Directory
           </h1>
-          <p className="text-xs text-[#52525B] mt-1">
+          <p className="text-xs text-[#525866] mt-1">
             Search guest checkout records, delivery addresses, and previous orders.
           </p>
         </div>
@@ -57,35 +57,35 @@ export function CustomersView({ customers }: { customers: CustomerRecord[] }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search name, email, phone, address..."
-          className="w-full sm:w-72 border border-[#E5E5E7] bg-white px-3 py-2 text-xs"
+          className="w-full sm:w-72 border border-[#DCE1EA] bg-white px-3 py-2 text-xs"
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 border border-[#E5E5E7] bg-white overflow-x-auto">
+        <div className="lg:col-span-8 border border-[#DCE1EA] bg-white overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#E5E5E7] bg-[#F5F5F6] font-mono text-[10px] uppercase text-[#52525B]">
+            <thead className="border-b border-[#DCE1EA] bg-[#F2F4F8] font-mono text-[10px] uppercase text-[#525866]">
               <tr>
                 <th className="p-4">Customer</th>
                 <th className="p-4">Phone</th>
-                <th className="p-4">Delivery Address</th>
+                <th className="p-4">Preferred Bus Park</th>
                 <th className="p-4">Orders</th>
                 <th className="p-4">Total Spent</th>
                 <th className="p-4">Last Order</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E7]">
+            <tbody className="divide-y divide-[#DCE1EA]">
               {filtered.map((c) => (
                 <tr
                   key={c.email}
                   onClick={() => setSelectedEmail(c.email)}
-                  className={`cursor-pointer hover:bg-[#F5F5F6] ${
-                    selectedEmail === c.email ? "bg-[#F5F5F6]" : ""
+                  className={`cursor-pointer hover:bg-[#F2F4F8] ${
+                    selectedEmail === c.email ? "bg-[#F2F4F8]" : ""
                   }`}
                 >
                   <td className="p-4">
                     <p className="font-semibold">{c.name}</p>
-                    <p className="font-mono text-[10px] text-[#52525B]">
+                    <p className="font-mono text-[10px] text-[#525866]">
                       {c.email}
                     </p>
                   </td>
@@ -95,7 +95,7 @@ export function CustomersView({ customers }: { customers: CustomerRecord[] }) {
                   <td className="p-4 font-mono font-semibold">
                     ${c.totalSpent.toFixed(2)}
                   </td>
-                  <td className="p-4 font-mono text-[#52525B]">
+                  <td className="p-4 font-mono text-[#525866]">
                     {new Date(c.lastOrderDate).toLocaleDateString()}
                   </td>
                 </tr>
@@ -104,42 +104,42 @@ export function CustomersView({ customers }: { customers: CustomerRecord[] }) {
           </table>
         </div>
 
-        <aside className="lg:col-span-4 border border-[#E5E5E7] bg-white p-6 h-fit">
+        <aside className="lg:col-span-4 border border-[#DCE1EA] bg-white p-6 h-fit">
           {selectedCustomer ? (
             <div className="space-y-4 text-xs">
-              <div className="border-b border-[#E5E5E7] pb-3">
-                <p className="font-mono text-[10px] uppercase text-[#52525B]">
+              <div className="border-b border-[#DCE1EA] pb-3">
+                <p className="font-mono text-[10px] uppercase text-[#525866]">
                   Customer Profile
                 </p>
                 <h2 className="font-display text-lg font-bold uppercase mt-1">
                   {selectedCustomer.name}
                 </h2>
-                <p className="font-mono text-[11px] text-[#52525B]">
+                <p className="font-mono text-[11px] text-[#525866]">
                   {selectedCustomer.email}
                 </p>
-                <p className="font-mono text-[11px] text-[#52525B]">
+                <p className="font-mono text-[11px] text-[#525866]">
                   {selectedCustomer.phone}
                 </p>
-                <p className="mt-2 text-[#0B0B0C]">
+                <p className="mt-2 text-[#181A1F]">
                   {selectedCustomer.deliveryAddress}
                 </p>
               </div>
 
               <div>
-                <p className="font-mono text-[10px] uppercase text-[#52525B] mb-2">
+                <p className="font-mono text-[10px] uppercase text-[#525866] mb-2">
                   Previous Orders ({selectedCustomer.orders.length})
                 </p>
                 <div className="space-y-2 max-h-80 overflow-y-auto">
                   {selectedCustomer.orders.map((o) => (
                     <div
                       key={o.id}
-                      className="border border-[#E5E5E7] p-3 space-y-1"
+                      className="border border-[#DCE1EA] p-3 space-y-1"
                     >
                       <div className="flex items-center justify-between font-mono font-bold">
                         <span>{o.orderReference}</span>
                         <span>${o.totalAmount.toFixed(2)}</span>
                       </div>
-                      <div className="flex items-center justify-between font-mono text-[10px] text-[#52525B]">
+                      <div className="flex items-center justify-between font-mono text-[10px] text-[#525866]">
                         <span>{o.status.replace(/_/g, " ")}</span>
                         <span>{new Date(o.createdAt).toLocaleDateString()}</span>
                       </div>
@@ -149,7 +149,7 @@ export function CustomersView({ customers }: { customers: CustomerRecord[] }) {
               </div>
             </div>
           ) : (
-            <p className="text-center py-12 font-mono text-xs text-[#52525B]">
+            <p className="text-center py-12 font-mono text-xs text-[#525866]">
               Select a customer row to view their delivery address and previous orders.
             </p>
           )}
