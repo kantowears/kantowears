@@ -34,15 +34,15 @@ describe("SEO & AEO helpers", () => {
     }
   });
 
-  it("defaults to kantofashionluxury.shop and resolves absolute paths", () => {
+  it("defaults to www.kantoluxuryfashion.shop and resolves absolute paths", () => {
     delete process.env.NEXT_PUBLIC_SITE_URL;
-    expect(getSiteUrl()).toBe("https://kantofashionluxury.shop");
-    expect(absoluteUrl("/")).toBe("https://kantofashionluxury.shop");
-    expect(absoluteUrl("/faq")).toBe("https://kantofashionluxury.shop/faq");
+    expect(getSiteUrl()).toBe("https://www.kantoluxuryfashion.shop");
+    expect(absoluteUrl("/")).toBe("https://www.kantoluxuryfashion.shop");
+    expect(absoluteUrl("/faq")).toBe("https://www.kantoluxuryfashion.shop/faq");
 
-    process.env.NEXT_PUBLIC_SITE_URL = "https://kantofashionluxury.shop/";
-    expect(getSiteUrl()).toBe("https://kantofashionluxury.shop");
-    expect(absoluteUrl("shop")).toBe("https://kantofashionluxury.shop/shop");
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.kantoluxuryfashion.shop/";
+    expect(getSiteUrl()).toBe("https://www.kantoluxuryfashion.shop");
+    expect(absoluteUrl("shop")).toBe("https://www.kantoluxuryfashion.shop/shop");
     expect(absoluteUrl("https://cdn.example.com/img.jpg")).toBe(
       "https://cdn.example.com/img.jpg"
     );
@@ -53,38 +53,40 @@ describe("SEO & AEO helpers", () => {
     expect(BUSINESS_INFO.supportEmail).toBe("support@kantoluxuryfashion.shop");
   });
 
-  it("generates sitemap and robots for kantofashionluxury.shop", async () => {
+  it("generates sitemap and robots for www.kantoluxuryfashion.shop", async () => {
     delete process.env.NEXT_PUBLIC_SITE_URL;
     const entries = await sitemap();
     const urls = entries.map((e) => e.url);
 
-    expect(urls).toContain("https://kantofashionluxury.shop");
-    expect(urls).toContain("https://kantofashionluxury.shop/shop");
-    expect(urls).toContain("https://kantofashionluxury.shop/category/cuban-wear");
+    expect(urls).toContain("https://www.kantoluxuryfashion.shop");
+    expect(urls).toContain("https://www.kantoluxuryfashion.shop/shop");
     expect(urls).toContain(
-      "https://kantofashionluxury.shop/product/burgundy-open-knit-cuban"
+      "https://www.kantoluxuryfashion.shop/category/cuban-wear"
+    );
+    expect(urls).toContain(
+      "https://www.kantoluxuryfashion.shop/product/burgundy-open-knit-cuban"
     );
 
     const robotsConfig = robots();
     expect(robotsConfig.sitemap).toBe(
-      "https://kantofashionluxury.shop/sitemap.xml"
+      "https://www.kantoluxuryfashion.shop/sitemap.xml"
     );
-    expect(robotsConfig.host).toBe("https://kantofashionluxury.shop");
+    expect(robotsConfig.host).toBe("https://www.kantoluxuryfashion.shop");
   });
 
   it("builds valid Organization and WebSite JSON-LD schemas", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://kantofashionluxury.shop";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.kantoluxuryfashion.shop";
     const org = buildOrganizationSchema();
     const site = buildWebSiteSchema();
 
     expect(org["@type"]).toBe("ClothingStore");
-    expect(org.url).toBe("https://kantofashionluxury.shop");
+    expect(org.url).toBe("https://www.kantoluxuryfashion.shop");
     expect(org.email).toBe("support@kantoluxuryfashion.shop");
     expect(org.address["@type"]).toBe("PostalAddress");
     expect(site["@type"]).toBe("WebSite");
     expect(site.potentialAction["@type"]).toBe("SearchAction");
     expect(site.potentialAction.target.urlTemplate).toBe(
-      "https://kantofashionluxury.shop/shop?q={search_term_string}"
+      "https://www.kantoluxuryfashion.shop/shop?q={search_term_string}"
     );
   });
 
