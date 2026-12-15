@@ -33,7 +33,6 @@ export function Footer() {
       title: "Storefront",
       items: [
         { label: "Shop All", href: "/shop" },
-        { label: "Vintage", href: "/category/vintage" },
         { label: "Cuban Wear", href: "/category/cuban-wear" },
         { label: "Pants", href: "/category/pants" },
       ],
@@ -82,8 +81,8 @@ export function Footer() {
                 <span className="sr-only">{BUSINESS_INFO.tradingName}</span>
               </Link>
               <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA] max-w-sm">
-                {BUSINESS_INFO.tagline}. Limited-run outerwear, Cuban wear, and
-                tailored silhouettes.
+                {BUSINESS_INFO.tagline}. Signature Cuban wear and tailored
+                pants.
               </p>
             </div>
 

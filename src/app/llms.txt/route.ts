@@ -21,7 +21,7 @@ export async function GET() {
   const lines: string[] = [
     `# ${BUSINESS_INFO.legalName} (${BUSINESS_INFO.tradingName})`,
     "",
-    `> ${BUSINESS_INFO.tagline}. Independent architectural streetwear and urban vintage studio based in Lagos, Nigeria, crafting limited-run outerwear, Cuban wear, structured shirting, and precision-tailored trousers in red, black, and white.`,
+    `> ${BUSINESS_INFO.tagline}. Independent architectural menswear studio based in Lagos, Nigeria, crafting signature Cuban wear and precision-tailored pants in red, black, and white.`,
     "",
     "## Brand & Contact",
     `- Legal Name: ${BUSINESS_INFO.legalName}`,

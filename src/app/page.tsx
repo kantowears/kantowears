@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "KANTO WEARS — Crimson Monolith | Architectural Luxury Streetwear",
   description:
-    "Explore KANTO LUXURY WEARS: limited-run outerwear, Cuban wear, heavyweight vintage shirting, and tailored trousers cut in red, black, and white.",
+    "Explore KANTO LUXURY WEARS: signature Cuban wear and precision-tailored pants cut in red, black, and white.",
   alternates: {
     canonical: "/",
   },

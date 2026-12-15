@@ -18,8 +18,8 @@ export function HeroSection({ banners }: HeroSectionProps) {
             id: "default-1",
             title: "Kanto Fashion House.",
             subtitle:
-              "Top Collections — breathable open-knit Cuban shirts and coordinated sets tailored for effortless presence.",
-            ctaLabel: "SHOP TOP COLLECTIONS",
+              "Breathable open-knit Cuban shirts and tailored pants crafted for effortless presence.",
+            ctaLabel: "SHOP THE COLLECTION",
             destinationUrl: "/shop",
             imageUrl: "/images/catalogue/kanto-burgundy-knit-cuban.jpg",
             placement: "HERO",
@@ -38,12 +38,12 @@ export function HeroSection({ banners }: HeroSectionProps) {
           },
           {
             id: "default-3",
-            title: "Heritage Vintage Sets.",
+            title: "Precision-Tailored Pants.",
             subtitle:
-              "Woodland stag and cave motif camp-collar sets crafted in crisp, timeless cuts.",
-            ctaLabel: "VIEW VINTAGE",
-            destinationUrl: "/category/vintage",
-            imageUrl: "/images/catalogue/woodland-stag-vintage-set.jpg",
+              "Relaxed straight-leg and wide-leg trousers engineered to pair seamlessly with every Cuban shirt.",
+            ctaLabel: "SHOP PANTS",
+            destinationUrl: "/category/pants",
+            imageUrl: "/images/catalogue/cream-knit-terracotta-set.jpg",
             placement: "HERO",
             displayOrder: 3,
           },

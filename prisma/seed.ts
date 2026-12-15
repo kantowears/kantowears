@@ -43,31 +43,19 @@ async function main() {
     },
   });
 
-  // 3. Initial Categories (PRD Section 6)
+  // 3. Initial Categories (Cuban Wear & Pants)
   const categoryDefs = [
-    {
-      name: "VINTAGE WEAR",
-      slug: "vintage-wear",
-      description: "Curated vintage luxury pieces.",
-      displayOrder: 1,
-    },
     {
       name: "CUBAN WEAR",
       slug: "cuban-wear",
       description: "Signature Cuban shirts and resort sets.",
-      displayOrder: 2,
+      displayOrder: 1,
     },
     {
       name: "PANTS",
       slug: "pants",
       description: "Tailored trousers and relaxed silhouettes.",
-      displayOrder: 3,
-    },
-    {
-      name: "TOP COLLECTIONS",
-      slug: "top-collections",
-      description: "Featured seasonal collections.",
-      displayOrder: 4,
+      displayOrder: 2,
     },
   ];
 

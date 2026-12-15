@@ -1,7 +1,7 @@
 export const BUSINESS_INFO = {
   legalName: "KANTO LUXURY WEARS",
   tradingName: "KANTO WEARS",
-  tagline: "Architectural Menswear & Urban Vintage Studio",
+  tagline: "Architectural Cuban Wear & Tailored Pants Studio",
   address: "14 Admiralty Way, Lekki Phase 1, Lagos, Nigeria",
   supportEmail: "contact@kanto.shop",
   privacyEmail: "privacy@kantowears.com",

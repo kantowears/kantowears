@@ -26,30 +26,12 @@ async function main() {
     },
   });
 
-  const vintageCategory = await prisma.category.upsert({
-    where: { slug: "vintage" },
-    update: {
-      name: "Vintage",
-      isActive: true,
-      image: "/images/catalogue/woodland-stag-vintage-set.jpg",
-    },
-    create: {
-      name: "Vintage",
-      slug: "vintage",
-      description:
-        "Heritage motif shirts and coordinated vintage-inspired two-piece sets.",
-      image: "/images/catalogue/woodland-stag-vintage-set.jpg",
-      displayOrder: 6,
-      isActive: true,
-    },
-  });
-
   const items = [
     {
       slug: "kanto-cave-motif-cuban-set",
-      sku: "KW-VIN-08",
+      sku: "KW-CUB-08",
       name: "Cave Motif Cuban Two-Piece Set",
-      categoryId: vintageCategory.id,
+      categoryId: cubanCategory.id,
       colorway: "Sand / Burgundy",
       image: "/images/catalogue/cave-motif-cuban-set.jpg",
       badge: "NEW DROP",
@@ -179,23 +161,6 @@ async function main() {
         "Textured open-knit espresso weave",
         "Camp collar with contrast buttons",
         "Easy-drape short-sleeve fit",
-      ],
-    },
-    {
-      slug: "kanto-woodland-stag-vintage-set",
-      sku: "KW-VIN-16",
-      name: "Woodland Stag Vintage Two-Piece Set",
-      categoryId: vintageCategory.id,
-      colorway: "Ivory Print / Espresso",
-      image: "/images/catalogue/woodland-stag-vintage-set.jpg",
-      badge: "NEW DROP",
-      isFeatured: true,
-      description:
-        "Vintage-inspired woodland stag print short-sleeve shirt paired with deep espresso tailored trousers.",
-      details: [
-        "All-over heritage woodland stag print shirt",
-        "Tailored espresso brown straight-leg trousers",
-        "Coordinated vintage-editorial set",
       ],
     },
     {

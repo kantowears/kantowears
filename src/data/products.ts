@@ -2,18 +2,18 @@ import { HeroSlide, Product } from "@/types/store";
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
-    index: "01 / 04",
-    collection: "URBAN VINTAGE // VINTAGE SHIRTS",
-    headline: "Urban Vintage. Cut for the Modern Man.",
+    index: "01 / 03",
+    collection: "KANTO // CUBAN WEAR & PANTS",
+    headline: "Cut for the Modern Man.",
     subcopy:
-      "Camp-collar Cuban shirts, botanical vintage prints, and tailored trousers—curated in Lagos.",
+      "Camp-collar Cuban shirts and precision-tailored pants—curated in Lagos.",
     ctaLabel: "SHOP THE COLLECTION",
     targetCategory: "ALL",
-    image: "/images/shirts/botanical-tapestry.jpg",
+    image: "/images/catalogue/kanto-burgundy-knit-cuban.jpg",
     destinationUrl: "/shop",
   },
   {
-    index: "02 / 04",
+    index: "02 / 03",
     collection: "CUBAN WEAR // OPEN KNIT",
     headline: "The Cuban Collar Edit.",
     subcopy:
@@ -24,15 +24,15 @@ export const HERO_SLIDES: HeroSlide[] = [
     destinationUrl: "/#cuban-wear",
   },
   {
-    index: "03 / 04",
-    collection: "HERITAGE // AFRICAN GEOMETRIC",
-    headline: "Heritage Prints & Embroidery.",
+    index: "03 / 03",
+    collection: "TAILORED // PANTS",
+    headline: "Precision-Tailored Pants.",
     subcopy:
-      "African-inspired geometrics and delicate floral needlework in crisp, timeless cuts.",
-    ctaLabel: "VIEW VINTAGE ARCHIVE",
-    targetCategory: "VINTAGE SHIRTS",
-    image: "/images/shirts/african-geometric.jpg",
-    destinationUrl: "/#vintage",
+      "Relaxed straight-leg and wide-leg trousers engineered to pair seamlessly with every Cuban shirt.",
+    ctaLabel: "SHOP PANTS",
+    targetCategory: "PANTS",
+    image: "/images/catalogue/cream-knit-terracotta-set.jpg",
+    destinationUrl: "/#pants",
   },
 ];
 

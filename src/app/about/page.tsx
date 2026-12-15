@@ -10,7 +10,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About Brand",
   description:
-    "Discover KANTO LUXURY WEARS — an independent Lagos-based architectural menswear and urban vintage fashion house built in red, black, and white.",
+    "Discover KANTO LUXURY WEARS — an independent Lagos-based architectural menswear fashion house built in red, black, and white.",
   alternates: {
     canonical: "/about",
   },
@@ -57,8 +57,7 @@ export default function AboutPage() {
             </p>
             <p>
               KANTO LUXURY WEARS is an independent contemporary fashion house
-              focused on architectural outerwear, heavyweight shirting, and
-              precision-tailored silhouettes.
+              focused on signature Cuban wear and precision-tailored pants.
             </p>
             <p>
               Every drop is produced in limited quantities with strict attention

@@ -49,16 +49,16 @@ export const metadata: Metadata = {
     template: "%s | KANTO WEARS",
   },
   description:
-    "KANTO LUXURY WEARS. Cut in red, black, and white. Shop limited-run outerwear, Cuban wear, vintage shirting, and precision-tailored trousers.",
+    "KANTO LUXURY WEARS. Cut in red, black, and white. Shop signature Cuban wear and precision-tailored pants.",
   keywords: [
     "KANTO WEARS",
     "KANTO LUXURY WEARS",
     "architectural streetwear",
     "luxury menswear",
     "Cuban wear",
-    "vintage shirting",
+    "tailored pants",
     "Lagos fashion studio",
-    "limited-run outerwear",
+    "Cuban collar shirts",
   ],
   authors: [{ name: "KANTO LUXURY WEARS" }],
   creator: "KANTO LUXURY WEARS",
@@ -72,14 +72,14 @@ export const metadata: Metadata = {
     siteName: "KANTO LUXURY WEARS",
     title: "KANTO WEARS — Crimson Monolith | Architectural Luxury Streetwear",
     description:
-      "Cut in red, black, and white. Shop limited-run outerwear, Cuban wear, structured shirting, and tailored trousers.",
+      "Cut in red, black, and white. Shop signature Cuban wear and precision-tailored pants.",
     url: "/",
     images: [
       {
         url: "/images/catalogue/kanto-burgundy-knit-cuban.jpg",
         width: 1200,
         height: 630,
-        alt: "KANTO LUXURY WEARS — Top Collections",
+        alt: "KANTO LUXURY WEARS — Cuban Wear & Pants",
       },
     ],
   },
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "KANTO WEARS — Crimson Monolith | Architectural Luxury Streetwear",
     description:
-      "Cut in red, black, and white. Shop limited-run outerwear, Cuban wear, structured shirting, and tailored trousers.",
+      "Cut in red, black, and white. Shop signature Cuban wear and precision-tailored pants.",
     images: ["/images/catalogue/kanto-burgundy-knit-cuban.jpg"],
   },
   robots: {

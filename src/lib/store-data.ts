@@ -104,11 +104,16 @@ function mapProductRecord(record: {
   };
 }
 
+const REMOVED_CATEGORY_SLUGS = ["top-collections", "vintage", "vintage-wear"];
+
 const getCachedAllPublishedProducts = unstable_cache(
   async (): Promise<StoreProductWithStock[]> => {
     try {
       const rows = await prisma.product.findMany({
-        where: { isPublished: true },
+        where: {
+          isPublished: true,
+          category: { slug: { notIn: REMOVED_CATEGORY_SLUGS } },
+        },
         include: {
           category: { select: { name: true, slug: true } },
           images: { orderBy: { displayOrder: "asc" } },
@@ -197,7 +202,10 @@ export const getActiveCategories = unstable_cache(
   async (): Promise<StoreCategory[]> => {
     try {
       const rows = await prisma.category.findMany({
-        where: { isActive: true },
+        where: {
+          isActive: true,
+          slug: { notIn: REMOVED_CATEGORY_SLUGS },
+        },
         orderBy: { displayOrder: "asc" },
         include: {
           _count: {

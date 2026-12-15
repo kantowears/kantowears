@@ -6,7 +6,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Brand & Drops",
     question: "What is KANTO LUXURY WEARS?",
     answer:
-      "KANTO LUXURY WEARS (trading as KANTO WEARS) is an independent architectural menswear and urban vintage fashion studio based at 14 Admiralty Way, Lekki Phase 1, Lagos, Nigeria. We specialize in limited-run outerwear, Cuban wear, heavyweight vintage shirting, and precision-tailored trousers cut in our signature red, black, and white palette.",
+      "KANTO LUXURY WEARS (trading as KANTO WEARS) is an independent architectural menswear fashion studio based at 14 Admiralty Way, Lekki Phase 1, Lagos, Nigeria. We specialize in signature Cuban wear and precision-tailored pants cut in our signature red, black, and white palette.",
   },
   {
     category: "Brand & Drops",

@@ -32,7 +32,7 @@ export function buildOrganizationSchema() {
     logo: absoluteUrl("/icons/icon-512.png"),
     image: absoluteUrl("/images/catalogue/kanto-burgundy-knit-cuban.jpg"),
     description:
-      "KANTO LUXURY WEARS is an architectural menswear and urban vintage studio based in Lagos, Nigeria, crafting limited-run outerwear, Cuban wear, structured shirting, and precision-tailored trousers.",
+      "KANTO LUXURY WEARS is an architectural menswear studio based in Lagos, Nigeria, crafting signature Cuban wear and precision-tailored pants in red, black, and white.",
     email: BUSINESS_INFO.supportEmail,
     telephone: BUSINESS_INFO.supportPhone,
     priceRange: "$$$",

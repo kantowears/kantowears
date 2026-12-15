@@ -32,9 +32,6 @@ export function StorefrontClient({
   const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 6);
   const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 6);
 
-  const vintageProducts = products
-    .filter((p) => p.category.toLowerCase().includes("vintage"))
-    .slice(0, 6);
   const cubanProducts = products
     .filter((p) => p.category.toLowerCase().includes("cuban"))
     .slice(0, 6);
@@ -46,8 +43,6 @@ export function StorefrontClient({
     )
     .slice(0, 6);
 
-  const displayVintage =
-    vintageProducts.length > 0 ? vintageProducts : products.slice(0, 3);
   const displayCuban =
     cubanProducts.length > 0 ? cubanProducts : products.slice(0, 4);
   const displayPants =
@@ -89,7 +84,7 @@ export function StorefrontClient({
                 </Link>
               </div>
 
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {categories.map((cat) => (
                   <Link
                     key={cat.id}
@@ -153,42 +148,7 @@ export function StorefrontClient({
           </section>
         )}
 
-        {/* 5. Vintage Collection */}
-        {displayVintage.length > 0 && (
-          <section
-            id="vintage"
-            className="w-full bg-[#F7F7F7] border-b border-[#E5E5E7] py-16"
-          >
-            <div className="mx-auto max-w-[1440px] px-4 sm:px-8">
-              <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#E5E5E7]">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 bg-[#D90429]" />
-                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#52525B]">
-                      BOTANICAL · GEOMETRIC · EMBROIDERED
-                    </span>
-                  </div>
-                  <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em]">
-                    The Vintage Collection
-                  </h2>
-                </div>
-                <Link
-                  href="/shop"
-                  className="font-mono text-xs uppercase tracking-[0.16em] text-[#0B0B0C] hover:text-[#D90429]"
-                >
-                  View Vintage →
-                </Link>
-              </div>
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {displayVintage.map((p) => (
-                  <ProductCard key={`vintage-${p.id}`} product={p} />
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* 6. Cuban Wear Collection (Asymmetric Editorial Split) */}
+        {/* 5. Cuban Wear Collection (Asymmetric Editorial Split) */}
         {displayCuban.length > 0 && (
           <section
             id="cuban-wear"

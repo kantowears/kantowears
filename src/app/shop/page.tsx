@@ -9,14 +9,14 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Shop All Drops",
   description:
-    "Browse the full KANTO LUXURY WEARS catalog — vintage shirting, Cuban wear, tailored trousers, and limited-run architectural outerwear.",
+    "Browse the full KANTO LUXURY WEARS catalog — signature Cuban wear and precision-tailored pants.",
   alternates: {
     canonical: "/shop",
   },
   openGraph: {
     title: "Shop All Drops | KANTO WEARS",
     description:
-      "Browse the full KANTO LUXURY WEARS catalog of architectural menswear and urban vintage pieces.",
+      "Browse the full KANTO LUXURY WEARS catalog of signature Cuban wear and tailored pants.",
     url: "/shop",
     type: "website",
   },

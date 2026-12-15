@@ -102,12 +102,6 @@ export function Navbar(props: NavbarProps) {
           <Link href="/shop" className="kanto-link py-1 whitespace-nowrap">
             Shop
           </Link>
-          <Link
-            href="/category/top-collections"
-            className="kanto-link py-1 whitespace-nowrap"
-          >
-            Top Collections
-          </Link>
           <Link href="/#new-arrivals" className="kanto-link py-1 whitespace-nowrap">
             New Arrivals
           </Link>
@@ -231,13 +225,6 @@ export function Navbar(props: NavbarProps) {
                     All Products
                   </Link>
                   <Link
-                    href="/#vintage"
-                    onClick={closeMobileMenu}
-                    className="py-0.5 text-[#52525B] hover:text-[#D90429]"
-                  >
-                    Vintage
-                  </Link>
-                  <Link
                     href="/#cuban-wear"
                     onClick={closeMobileMenu}
                     className="py-0.5 text-[#52525B] hover:text-[#D90429]"
@@ -264,15 +251,6 @@ export function Navbar(props: NavbarProps) {
               <span className="text-[#D90429]">03</span>
             </Link>
 
-            <Link
-              href="/category/top-collections"
-              onClick={closeMobileMenu}
-              className="flex items-center justify-between py-1 text-[#0B0B0C] hover:text-[#D90429]"
-            >
-              <span>Top Collections</span>
-              <span className="text-[#D90429]">04</span>
-            </Link>
-
             <div>
               <button
                 type="button"
@@ -283,7 +261,7 @@ export function Navbar(props: NavbarProps) {
               >
                 <span>Styling Guide</span>
                 <span className="inline-flex items-center gap-2">
-                  <span className="text-[#D90429]">05</span>
+                  <span className="text-[#D90429]">04</span>
                   <svg
                     className={`h-3.5 w-3.5 transition-transform duration-200 ${
                       mobileGuideOpen ? "rotate-180" : ""
