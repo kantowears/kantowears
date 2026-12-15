@@ -24,8 +24,8 @@ export default async function AdminDashboardPage() {
     );
   }
 
-  const [orders, products, variations, recentAdjustments, storeConfig] =
-    await Promise.all([
+  const [ordersRes, productsRes, variationsRes, adjustmentsRes, storeConfigRes] =
+    await Promise.allSettled([
       prisma.order.findMany({
         orderBy: { createdAt: "desc" },
         include: { items: true },
@@ -48,6 +48,27 @@ export default async function AdminDashboardPage() {
         select: { lowStockDefaultThreshold: true },
       }),
     ]);
+
+  const orders = ordersRes.status === "fulfilled" ? ordersRes.value : [];
+  const products = productsRes.status === "fulfilled" ? productsRes.value : [];
+  const variations =
+    variationsRes.status === "fulfilled" ? variationsRes.value : [];
+  const recentAdjustments =
+    adjustmentsRes.status === "fulfilled" ? adjustmentsRes.value : [];
+  const storeConfig =
+    storeConfigRes.status === "fulfilled" ? storeConfigRes.value : null;
+
+  for (const res of [
+    ordersRes,
+    productsRes,
+    variationsRes,
+    adjustmentsRes,
+    storeConfigRes,
+  ]) {
+    if (res.status === "rejected") {
+      console.error("[admin/page] Query failed:", res.reason);
+    }
+  }
 
   const defaultThreshold = storeConfig?.lowStockDefaultThreshold ?? 10;
 
