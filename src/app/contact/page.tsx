@@ -4,7 +4,6 @@ import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SearchModal } from "@/components/SearchModal";
 import { JsonLd } from "@/components/JsonLd";
-import { getStoreConfig } from "@/lib/store-data";
 import { BUSINESS_INFO } from "@/lib/business-info";
 import { buildBreadcrumbSchema } from "@/lib/seo";
 
@@ -20,7 +19,6 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const config = await getStoreConfig();
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Contact", path: "/contact" },
@@ -82,10 +80,6 @@ export default async function ContactPage() {
                 >
                   {BUSINESS_INFO.supportEmail}
                 </a>
-              </p>
-              <p>
-                <span className="text-[#525866]">PHONE: </span>
-                {config.supportPhone}
               </p>
             </div>
           </div>

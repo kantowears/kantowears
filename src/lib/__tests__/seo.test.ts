@@ -91,7 +91,7 @@ describe("SEO & AEO helpers", () => {
   });
 
   it("builds Product JSON-LD with InStock / OutOfStock availability", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://kantowears.com";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.kantoluxuryfashion.shop";
     const baseProduct: StoreProductWithStock = {
       id: "prod-1",
       slug: "crimson-monolith-trench",
@@ -124,7 +124,7 @@ describe("SEO & AEO helpers", () => {
   });
 
   it("builds BreadcrumbList and FAQPage schemas", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://kantowears.com";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.kantoluxuryfashion.shop";
     const crumbs = buildBreadcrumbSchema([
       { name: "Home", path: "/" },
       { name: "FAQ", path: "/faq" },

@@ -29,7 +29,6 @@ export async function GET() {
     `- Studio Address: ${BUSINESS_INFO.address}`,
     `- Contact Email: ${BUSINESS_INFO.contactEmail}`,
     `- Support Email: ${BUSINESS_INFO.supportEmail}`,
-    `- Concierge Phone: ${BUSINESS_INFO.supportPhone}`,
     `- Studio Hours: ${BUSINESS_INFO.hours.join(" | ")}`,
     `- Website: ${absoluteUrl("/")}`,
     "",

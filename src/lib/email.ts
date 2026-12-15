@@ -10,7 +10,9 @@ async function dispatchEmail(to: string, subject: string, text: string) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: "KANTO LUXURY WEARS <orders@kantowears.com>",
+          from:
+            process.env.EMAIL_FROM ||
+            "KANTO LUXURY WEARS <orders@kantoluxuryfashion.shop>",
           to: [to],
           subject,
           text,

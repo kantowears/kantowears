@@ -34,7 +34,6 @@ export function buildOrganizationSchema() {
     description:
       "KANTO LUXURY WEARS is an architectural menswear studio based in Lagos, Nigeria, crafting signature Cuban wear and precision-tailored pants in red, black, and white.",
     email: BUSINESS_INFO.supportEmail,
-    telephone: BUSINESS_INFO.supportPhone,
     priceRange: "$$$",
     address: {
       "@type": "PostalAddress",

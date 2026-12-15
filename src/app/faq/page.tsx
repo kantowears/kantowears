@@ -120,7 +120,7 @@ export default function FaqPage() {
               Speak With Client Concierge
             </h2>
             <p className="mt-1 text-xs text-[#D4D4D8]">
-              {BUSINESS_INFO.supportEmail} · {BUSINESS_INFO.supportPhone}
+              {BUSINESS_INFO.contactEmail} · {BUSINESS_INFO.supportEmail}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

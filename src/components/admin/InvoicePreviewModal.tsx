@@ -83,7 +83,7 @@ export function InvoicePreviewModal({
               <p className="text-[#525866]">{BUSINESS_INFO.tagline}</p>
               <p className="text-[#525866] mt-1">{BUSINESS_INFO.address}</p>
               <p className="font-mono text-[11px] text-[#525866]">
-                {BUSINESS_INFO.supportPhone} · {BUSINESS_INFO.supportEmail}
+                {BUSINESS_INFO.contactEmail} · {BUSINESS_INFO.supportEmail}
               </p>
             </div>
 

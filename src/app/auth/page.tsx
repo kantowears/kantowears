@@ -104,7 +104,7 @@ export default function AuthPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@kantowears.com"
+                  placeholder="you@kantoluxuryfashion.shop"
                   className="mt-1.5 w-full border border-[#DCE1EA] px-3.5 py-3 text-sm focus:border-[#181A1F] focus:outline-none"
                 />
               </div>

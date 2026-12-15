@@ -59,7 +59,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     category: "Client Concierge",
     question: "How can I contact KANTO WEARS client concierge?",
-    answer: `You can reach our studio concierge by email at ${BUSINESS_INFO.supportEmail} or by phone at ${BUSINESS_INFO.supportPhone} during studio hours (Monday to Friday 09:00–18:00 WAT, Saturday 10:00–16:00 WAT).`,
+    answer: `You can reach our studio concierge by email at ${BUSINESS_INFO.contactEmail} or ${BUSINESS_INFO.supportEmail} during studio hours (Monday to Friday 09:00–18:00 WAT, Saturday 10:00–16:00 WAT).`,
   },
 ];
 

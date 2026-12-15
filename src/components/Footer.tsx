@@ -104,8 +104,7 @@ export function Footer() {
                   className="underline hover:text-[#E0525E]"
                 >
                   {BUSINESS_INFO.supportEmail}
-                </a>{" "}
-                · {BUSINESS_INFO.supportPhone}
+                </a>
               </p>
             </div>
           </div>

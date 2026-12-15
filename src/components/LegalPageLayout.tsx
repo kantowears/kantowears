@@ -94,8 +94,7 @@ export function LegalPageLayout({
               className="underline hover:text-[#9E1B24]"
             >
               {BUSINESS_INFO.supportEmail}
-            </a>{" "}
-            · Phone: {BUSINESS_INFO.supportPhone}
+            </a>
           </p>
         </aside>
       </main>

@@ -208,7 +208,7 @@ export function StaffManager({
               disabled={Boolean(editingId)}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="staff@kantowears.com"
+              placeholder="staff@kantoluxuryfashion.shop"
               className="w-full border border-[#DCE1EA] px-3 py-2 text-xs disabled:bg-[#F2F4F8]"
             />
           </div>

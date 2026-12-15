@@ -73,7 +73,7 @@ export function buildInvoicePdfBuffer(invoice: InvoicePdfInput): Buffer {
 
   push(BUSINESS_INFO.legalName, 18, true, 48, 18);
   push(BUSINESS_INFO.tagline, 9, false, 48, 13);
-  push(`${BUSINESS_INFO.address} | ${BUSINESS_INFO.supportPhone} | ${BUSINESS_INFO.supportEmail}`, 8, false, 48, 22);
+  push(`${BUSINESS_INFO.address} | ${BUSINESS_INFO.supportEmail}`, 8, false, 48, 22);
 
   push(`INVOICE: ${invoice.invoiceNumber}`, 13, true, 48, 16);
   push(`Invoice Date: ${new Date(invoice.invoiceDate).toLocaleDateString()}   |   Order Ref: ${invoice.orderReference}   |   Payment: ${invoice.paymentStatus}`, 9, false, 48, 22);
