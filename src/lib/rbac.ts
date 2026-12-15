@@ -54,6 +54,12 @@ export const PERMISSION_DEFINITIONS = [
     adminOnly: false,
   },
   {
+    key: "manage_accounting",
+    label: "Accounting & Costs",
+    description: "Record production costs, expenses, settlements, and ledger entries",
+    adminOnly: false,
+  },
+  {
     key: "view_customers",
     label: "View Customers",
     description: "Access guest customer records and order history",

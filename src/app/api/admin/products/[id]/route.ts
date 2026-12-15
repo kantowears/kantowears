@@ -28,6 +28,8 @@ export async function PATCH(
       tags?: string[];
       price?: number;
       discountPrice?: number | null;
+      productionCost?: number;
+      fabric?: string | null;
       badge?: string | null;
       colorway?: string;
       categoryId?: string;
@@ -143,6 +145,12 @@ export async function PATCH(
                 ? Number(body.discountPrice)
                 : null
               : undefined,
+          productionCost:
+            body.productionCost !== undefined
+              ? Math.max(0, Number(body.productionCost))
+              : undefined,
+          fabric:
+            body.fabric !== undefined ? body.fabric?.trim() || null : undefined,
           badge: body.badge !== undefined ? body.badge || null : undefined,
           colorway: body.colorway?.trim(),
           categoryId: body.categoryId,

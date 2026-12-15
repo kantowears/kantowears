@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateOrderReference } from "@/lib/orders";
-import { sendOrderConfirmationEmail } from "@/lib/email";
+import { generatePaymentReference, PaymentGateway } from "@/lib/payments";
 
 interface CheckoutItemInput {
   productId: string;
@@ -16,6 +16,8 @@ interface CheckoutRequestBody {
   busParkId: string;
   busParkConfirmed?: boolean;
   deliveryNotes?: string;
+  gateway?: PaymentGateway;
+  country?: string;
   items: CheckoutItemInput[];
 }
 
@@ -33,6 +35,7 @@ export async function GET(request: NextRequest) {
       where: { orderReference: orderRef },
       include: {
         items: true,
+        payments: { orderBy: { createdAt: "desc" } },
         statusHistory: { orderBy: { createdAt: "desc" } },
         invoices: {
           where: { isAttachedToOrder: true },
@@ -65,6 +68,9 @@ export async function POST(request: NextRequest) {
     const busParkId = body.busParkId?.trim();
     const busParkConfirmed = Boolean(body.busParkConfirmed);
     const deliveryNotes = body.deliveryNotes?.trim() || null;
+    const gateway: PaymentGateway =
+      body.gateway === "FLUTTERWAVE" ? "FLUTTERWAVE" : "PAYSTACK";
+    const country = body.country?.trim().toUpperCase() || "NG";
 
     if (!customerName || !customerEmail || !customerPhone) {
       return NextResponse.json(
@@ -112,7 +118,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const order = await prisma.$transaction(async (tx) => {
+    const { order, paymentRef } = await prisma.$transaction(async (tx) => {
       const verifiedItems: Array<{
         productId: string;
         variationId: string;
@@ -122,8 +128,11 @@ export async function POST(request: NextRequest) {
         size: string;
         colorway: string;
         unitPrice: number;
+        unitCost: number;
         quantity: number;
         lineTotal: number;
+        lineCost: number;
+        grossProfit: number;
       }> = [];
 
       let subtotal = 0;
@@ -149,6 +158,7 @@ export async function POST(request: NextRequest) {
           (v) => v.size.toUpperCase() === reqItem.size.toUpperCase()
         );
 
+        // Validate stock availability without deducting until backend payment verification succeeds
         if (!variation || variation.stock < qty) {
           const available = variation?.stock ?? 0;
           throw new Error(
@@ -156,16 +166,16 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        await tx.productVariation.update({
-          where: { id: variation.id },
-          data: { stock: { decrement: qty } },
-        });
-
         const unitPrice =
           product.discountPrice !== null && product.discountPrice < product.price
             ? product.discountPrice
             : product.price;
+        const unitCost = Number(
+          (variation.productionCost ?? product.productionCost ?? 0).toFixed(2)
+        );
         const lineTotal = Number((unitPrice * qty).toFixed(2));
+        const lineCost = Number((unitCost * qty).toFixed(2));
+        const grossProfit = Number((lineTotal - lineCost).toFixed(2));
         subtotal = Number((subtotal + lineTotal).toFixed(2));
 
         verifiedItems.push({
@@ -175,18 +185,22 @@ export async function POST(request: NextRequest) {
           productSlug: product.slug,
           sku: variation.sku,
           size: variation.size,
-          colorway: product.colorway,
+          colorway: variation.color !== "Default" ? variation.color : product.colorway,
           unitPrice,
+          unitCost,
           quantity: qty,
           lineTotal,
+          lineCost,
+          grossProfit,
         });
       }
 
       const transportCharge = Number(busPark.transportCharge.toFixed(2));
       const totalAmount = Number((subtotal + transportCharge).toFixed(2));
       const orderReference = generateOrderReference();
+      const paymentReference = generatePaymentReference(orderReference);
 
-      return tx.order.create({
+      const created = await tx.order.create({
         data: {
           orderReference,
           customerName,
@@ -195,6 +209,7 @@ export async function POST(request: NextRequest) {
           deliveryAddress: "",
           state: busPark.state,
           city: busPark.city,
+          country,
           deliveryNotes,
           busParkId: busPark.id,
           busParkName: busPark.name,
@@ -208,36 +223,42 @@ export async function POST(request: NextRequest) {
           deliveryFee: transportCharge,
           totalAmount,
           status: "PENDING",
-          paymentStatus: "PENDING",
-          stockDeducted: true,
+          paymentStatus: "UNPAID",
+          stockDeducted: false,
           items: {
             create: verifiedItems,
+          },
+          payments: {
+            create: {
+              provider: gateway,
+              reference: paymentReference,
+              amount: totalAmount,
+              currency: "USD",
+              status: "PENDING",
+            },
           },
           statusHistory: {
             create: {
               status: "PENDING",
-              note: `Order placed for pickup at ${busPark.name} (${busPark.city}, ${busPark.state})`,
+              note: `Order created awaiting payment verification (${gateway}: ${paymentReference})`,
               changedBy: "SYSTEM",
             },
           },
         },
         include: { items: true },
       });
+
+      return { order: created, paymentRef: paymentReference };
     });
 
-    await sendOrderConfirmationEmail({
-      orderReference: order.orderReference,
-      customerName: order.customerName,
-      customerEmail: order.customerEmail,
-      totalAmount: order.totalAmount,
-      busParkName: order.busParkName,
-      busParkAddress: order.busParkAddress,
-      busParkInstructions: order.busParkInstructions,
-      items: order.items,
-    });
+    const paymentUrl = `/checkout/payment?order=${encodeURIComponent(
+      order.orderReference
+    )}&ref=${encodeURIComponent(paymentRef)}&gateway=${encodeURIComponent(gateway)}`;
 
     return NextResponse.json({
       orderReference: order.orderReference,
+      paymentReference: paymentRef,
+      paymentUrl,
       confirmationUrl: `/order-confirmation?order=${encodeURIComponent(
         order.orderReference
       )}`,
@@ -259,7 +280,7 @@ export async function POST(request: NextRequest) {
     }
     console.error("[POST /api/checkout]", error);
     return NextResponse.json(
-      { error: "Unable to place order. Please try again." },
+      { error: "Unable to initiate order. Please try again." },
       { status: 500 }
     );
   }

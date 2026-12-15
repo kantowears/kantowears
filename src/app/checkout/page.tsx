@@ -48,6 +48,7 @@ export default function CheckoutPage() {
   const [selectedCity, setSelectedCity] = useState("");
   const [selectedBusParkId, setSelectedBusParkId] = useState("");
   const [busParkConfirmed, setBusParkConfirmed] = useState(false);
+  const [gateway, setGateway] = useState<"PAYSTACK" | "FLUTTERWAVE">("PAYSTACK");
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -179,6 +180,7 @@ export default function CheckoutPage() {
           customerEmail,
           busParkId: selectedBusPark.id,
           busParkConfirmed,
+          gateway,
           deliveryNotes,
           items: items.map((i) => ({
             productId: i.product.id,
@@ -190,17 +192,17 @@ export default function CheckoutPage() {
 
       const data = (await res.json()) as {
         error?: string;
+        paymentUrl?: string;
         confirmationUrl?: string;
       };
 
-      if (!res.ok || !data.confirmationUrl) {
+      if (!res.ok || (!data.paymentUrl && !data.confirmationUrl)) {
         setError(data.error || "Unable to place order. Please try again.");
         setSubmitting(false);
         return;
       }
 
-      clearCart();
-      router.push(data.confirmationUrl);
+      router.push(data.paymentUrl || data.confirmationUrl!);
     } catch {
       setError("Network error while placing order.");
       setSubmitting(false);
@@ -549,6 +551,28 @@ export default function CheckoutPage() {
                 <div className="flex justify-between border-t border-[#181A1F] pt-3 text-sm font-bold">
                   <span>Total Payable</span>
                   <span>{formatPriceDetailed(totalAmount)}</span>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-2">
+                  Payment Gateway (Backend Verified)
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["PAYSTACK", "FLUTTERWAVE"] as const).map((gw) => (
+                    <button
+                      key={gw}
+                      type="button"
+                      onClick={() => setGateway(gw)}
+                      className={`py-2 px-3 border font-mono text-[11px] uppercase ${
+                        gateway === gw
+                          ? "border-[#0B0B0C] bg-[#0B0B0C] text-white"
+                          : "border-[#E5E5E7] bg-white text-[#52525B]"
+                      }`}
+                    >
+                      {gw}
+                    </button>
+                  ))}
                 </div>
               </div>
 

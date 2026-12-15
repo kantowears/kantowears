@@ -49,6 +49,8 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/customers", label: "Customers", icon: Users, permission: "view_customers" },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon, permission: "manage_banners" },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3, permission: "view_analytics" },
+  { href: "/admin/financials", label: "Investor Report", icon: BarChart3, permission: "view_analytics" },
+  { href: "/admin/accounting", label: "Costs & Ledger", icon: Boxes, permission: "manage_accounting" },
   { href: "/admin/staff", label: "Staff & Access", icon: ShieldCheck, adminOnly: true },
   { href: "/admin/activity", label: "Activity Logs", icon: Activity, adminOnly: true },
   { href: "/admin/settings", label: "Settings", icon: Settings, adminOnly: true },

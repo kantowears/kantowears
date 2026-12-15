@@ -49,6 +49,8 @@ export async function POST(request: NextRequest) {
       tags?: string[];
       price: number;
       discountPrice?: number | null;
+      productionCost?: number;
+      fabric?: string | null;
       badge?: string | null;
       colorway?: string;
       categoryId: string;
@@ -114,6 +116,8 @@ export async function POST(request: NextRequest) {
           Number(body.discountPrice) > 0
             ? Number(body.discountPrice)
             : null,
+        productionCost: Math.max(0, Number(body.productionCost ?? 0)),
+        fabric: body.fabric?.trim() || null,
         badge: body.badge?.trim() || null,
         colorway: body.colorway?.trim() || "Obsidian Black",
         categoryId: body.categoryId,

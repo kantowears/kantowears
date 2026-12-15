@@ -29,9 +29,11 @@ model Product {
   name          String
   description   String
   details       String             @default("[]") // JSON array of bullet points
-  price         Float
-  discountPrice Float?
-  badge         String?
+  price          Float
+  discountPrice  Float?
+  productionCost Float                  @default(0)
+  fabric         String?
+  badge          String?
   colorway      String             @default("Obsidian Black")
   tags          String             @default("[]") // JSON array of tags
   isFeatured    Boolean            @default(false)
@@ -68,9 +70,15 @@ model ProductVariation {
   productId         String
   product           Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
   size              String
-  color             String      @default("Default")
-  sku               String      @unique
+  color             String                @default("Default")
+  fabric            String?
+  sku               String                @unique
   stock             Int                   @default(0)
+  productionCost    Float?
+  quantityProduced  Int                   @default(0)
+  quantityReceived  Int                   @default(0)
+  quantitySold      Int                   @default(0)
+  quantityReturned  Int                   @default(0)
   lowStockThreshold Int                   @default(10)
   orderItems        OrderItem[]
   adjustments       InventoryAdjustment[]
@@ -111,6 +119,7 @@ model Order {
   deliveryAddress       String               @default("")
   state                 String               @default("")
   city                  String               @default("")
+  country               String               @default("NG")
   deliveryNotes         String?
   busParkId             String?
   busPark               BusPark?             @relation(fields: [busParkId], references: [id], onDelete: SetNull)
@@ -124,8 +133,12 @@ model Order {
   subtotal              Float
   deliveryFee           Float
   totalAmount           Float
+  totalCost             Float                @default(0)
+  grossProfit           Float                @default(0)
+  gatewayFee            Float                @default(0)
   status                String               @default("PENDING")
   paymentStatus         String               @default("UNPAID")
+  paidAt                DateTime?
   stockDeducted         Boolean              @default(false)
   dispatchDate          DateTime?
   transportCompany      String?
@@ -138,6 +151,7 @@ model Order {
   payments              PaymentTransaction[]
   statusHistory         OrderStatusHistory[]
   invoices              Invoice[]
+  refunds               Refund[]
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
 
@@ -188,8 +202,11 @@ model OrderItem {
   size        String
   colorway    String
   unitPrice   Float
+  unitCost    Float             @default(0)
   quantity    Int
   lineTotal   Float
+  lineCost    Float             @default(0)
+  grossProfit Float             @default(0)
 
   @@index([orderId])
   @@index([productId])
@@ -211,10 +228,12 @@ model PaymentTransaction {
   id          String    @id @default(cuid())
   orderId     String
   order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  provider    String    @default("BACHS")
+  provider    String    @default("PAYSTACK")
   reference   String    @unique
   checkoutUrl String?
   amount      Float
+  gatewayFee  Float     @default(0)
+  netAmount   Float     @default(0)
   currency    String    @default("USD")
   status      String    @default("PENDING")
   rawPayload  String?
@@ -307,4 +326,97 @@ model StoreConfig {
   lowStockDefaultThreshold Int      @default(10)
   promotionalNote          String?
   updatedAt                DateTime @updatedAt
+}
+
+model ProductionCostRecord {
+  id               String   @id @default(cuid())
+  productId        String?
+  productName      String
+  variationId      String?
+  sku              String?
+  batchCode        String
+  quantityProduced Int
+  materialCost     Float    @default(0)
+  sewingCost       Float    @default(0)
+  buttonsCost      Float    @default(0)
+  labelsCost       Float    @default(0)
+  packagingCost    Float    @default(0)
+  otherCost        Float    @default(0)
+  totalBatchCost   Float
+  unitCost         Float
+  recordedBy       String
+  notes            String?
+  createdAt        DateTime @default(now())
+
+  @@index([productId])
+  @@index([createdAt])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  category    String   // ADVERTISING | LOGISTICS | RENT | SALARIES | PACKAGING | UTILITIES | OTHER
+  description String
+  amount      Float
+  expenseDate DateTime @default(now())
+  reference   String?
+  recordedBy  String
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  @@index([category])
+  @@index([expenseDate])
+}
+
+model Refund {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderReference String
+  amount         Float
+  reason         String
+  restocked      Boolean  @default(false)
+  status         String   @default("PROCESSED")
+  processedBy    String
+  refundedAt     DateTime @default(now())
+
+  @@index([orderId])
+  @@index([refundedAt])
+}
+
+model AccountingLedgerEntry {
+  id          String   @id @default(cuid())
+  entryDate   DateTime @default(now())
+  type        String   // REVENUE | COGS | GATEWAY_FEE | EXPENSE | REFUND | SETTLEMENT
+  category    String
+  reference   String
+  orderId     String?
+  debit       Float    @default(0)
+  credit      Float    @default(0)
+  netAmount   Float
+  description String
+  createdBy   String   @default("SYSTEM")
+  createdAt   DateTime @default(now())
+
+  @@index([type])
+  @@index([entryDate])
+  @@index([orderId])
+}
+
+model Settlement {
+  id                  String   @id @default(cuid())
+  gateway             String   // PAYSTACK | FLUTTERWAVE | BANK_TRANSFER
+  settlementReference String   @unique
+  grossAmount         Float
+  gatewayFees         Float    @default(0)
+  settledAmount       Float
+  currency            String   @default("NGN")
+  bankName            String?
+  settledAt           DateTime @default(now())
+  status              String   @default("SETTLED")
+  notes               String?
+  recordedBy          String
+  createdAt           DateTime @default(now())
+
+  @@index([settledAt])
+  @@index([gateway])
 }

@@ -7,6 +7,7 @@ export type ActivityEntityType =
   | "ORDER"
   | "BUS_PARK"
   | "INVOICE"
+  | "ACCOUNTING"
   | "CATEGORY"
   | "BANNER"
   | "SETTINGS"
