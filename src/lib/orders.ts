@@ -13,6 +13,7 @@ export const ORDER_FULFILMENT_FLOW = [
 
 export const ORDER_STATUSES = [
   ...ORDER_FULFILMENT_FLOW,
+  "STOCK_CONFLICT",
   "CANCELLED",
   "REFUNDED",
 ] as const;
@@ -30,6 +31,7 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   READY_FOR_PICKUP: "Ready for Pickup",
   COLLECTED: "Collected",
   DELIVERED: "Collected",
+  STOCK_CONFLICT: "Stock Conflict (Action Required)",
   CANCELLED: "Cancelled",
   REFUNDED: "Refunded",
 };
@@ -86,6 +88,9 @@ export async function confirmOrderPayment(params: {
   transactionRef: string;
   amount: number;
   gatewayFee?: number;
+  paymentMethod?: string;
+  gatewayStatus?: string;
+  completedAt?: Date | string;
   rawPayload?: string;
   changedBy?: string;
 }) {
@@ -94,6 +99,9 @@ export async function confirmOrderPayment(params: {
     transactionRef,
     amount,
     gatewayFee = 0,
+    paymentMethod,
+    gatewayStatus,
+    completedAt,
     rawPayload,
     changedBy = "PAYMENT_GATEWAY",
   } = params;
@@ -112,14 +120,88 @@ export async function confirmOrderPayment(params: {
     }
 
     // Idempotency guard: prevent duplicate payment processing & stock deduction
-    if (order.paymentStatus === "PAID" && order.stockDeducted) {
-      return { alreadyProcessed: true, order };
+    if (
+      order.paymentStatus === "PAID" &&
+      (order.stockDeducted || order.status === "STOCK_CONFLICT")
+    ) {
+      return {
+        alreadyProcessed: true,
+        stockConflict: order.status === "STOCK_CONFLICT",
+        order,
+      };
     }
 
     if (amount + 0.01 < order.totalAmount) {
       throw new Error(
         `Paid amount (${amount}) is less than order total (${order.totalAmount})`
       );
+    }
+
+    const verifiedFee = Number(Math.max(0, gatewayFee).toFixed(2));
+    const netAmount = Number(Math.max(0, amount - verifiedFee).toFixed(2));
+    const now = new Date();
+
+    // Pre-check stock availability for all items before deducting any inventory
+    const insufficientItems: string[] = [];
+    if (!order.stockDeducted) {
+      for (const item of order.items) {
+        if (!item.variationId) continue;
+        const variation = await tx.productVariation.findUnique({
+          where: { id: item.variationId },
+          select: { stock: true },
+        });
+        if (!variation || variation.stock < item.quantity) {
+          const available = variation?.stock ?? 0;
+          insufficientItems.push(
+            `${item.productName} (${item.size}: needed ${item.quantity}, available ${available})`
+          );
+        }
+      }
+    }
+
+    if (insufficientItems.length > 0) {
+      // Record verified payment but flag order for admin resolution; do NOT deduct stock or recognize revenue
+      await tx.paymentTransaction.updateMany({
+        where: { reference: transactionRef },
+        data: {
+          status: "SUCCEEDED",
+          gatewayFee: verifiedFee,
+          netAmount,
+          verifiedAt: now,
+          rawPayload: rawPayload ?? undefined,
+        },
+      });
+
+      const flaggedOrder = await tx.order.update({
+        where: { id: order.id },
+        data: {
+          paymentStatus: "PAID",
+          status: "STOCK_CONFLICT",
+          stockDeducted: false,
+          gatewayFee: verifiedFee,
+          paidAt: now,
+          statusHistory: {
+            create: {
+              status: "STOCK_CONFLICT",
+              note: `Payment verified (${transactionRef}), but stock is unavailable: ${insufficientItems.join("; ")}. Flagged for administrative resolution; inventory not deducted.`,
+              changedBy,
+            },
+          },
+        },
+        include: {
+          items: true,
+          payments: true,
+          invoices: { orderBy: { createdAt: "desc" } },
+          statusHistory: { orderBy: { createdAt: "desc" } },
+        },
+      });
+
+      return {
+        alreadyProcessed: false,
+        stockConflict: true,
+        conflictItems: insufficientItems,
+        order: flaggedOrder,
+      };
     }
 
     let totalOrderCost = 0;
@@ -136,11 +218,6 @@ export async function confirmOrderPayment(params: {
 
         if (variation) {
           if (!order.stockDeducted) {
-            if (variation.stock < item.quantity) {
-              throw new Error(
-                `Insufficient stock for ${item.productName} (${item.size})`
-              );
-            }
             await tx.productVariation.update({
               where: { id: item.variationId },
               data: {
@@ -194,20 +271,37 @@ export async function confirmOrderPayment(params: {
     }
 
     const grossProfit = Number((order.totalAmount - totalOrderCost).toFixed(2));
-    const verifiedFee = Number(Math.max(0, gatewayFee).toFixed(2));
-    const netAmount = Number(Math.max(0, amount - verifiedFee).toFixed(2));
-    const now = new Date();
 
-    await tx.paymentTransaction.updateMany({
+    const resolvedCompletedAt = completedAt ? new Date(completedAt) : now;
+    const matchedPayment = await tx.paymentTransaction.findUnique({
       where: { reference: transactionRef },
-      data: {
-        status: "SUCCEEDED",
-        gatewayFee: verifiedFee,
-        netAmount,
-        verifiedAt: now,
-        rawPayload: rawPayload ?? undefined,
-      },
+      select: { id: true },
     });
+
+    if (matchedPayment) {
+      await tx.paymentTransaction.update({
+        where: { id: matchedPayment.id },
+        data: {
+          status: "SUCCESSFUL",
+          gatewayStatus: gatewayStatus ?? "success",
+          paymentMethod: paymentMethod ?? undefined,
+          gatewayFee: verifiedFee,
+          netAmount,
+          failureReason: null,
+          verifiedAt: now,
+          completedAt: resolvedCompletedAt,
+          rawPayload: rawPayload ?? undefined,
+          statusHistory: {
+            create: {
+              status: "SUCCESSFUL",
+              gatewayStatus: gatewayStatus ?? "success",
+              note: `Payment verified (${transactionRef})`,
+              changedBy,
+            },
+          },
+        },
+      });
+    }
 
     const nextStatus =
       order.status === "PENDING" || order.status === "PENDING_PAYMENT"
@@ -326,7 +420,7 @@ export async function confirmOrderPayment(params: {
       });
     }
 
-    return { alreadyProcessed: false, order: updatedOrder };
+    return { alreadyProcessed: false, stockConflict: false, order: updatedOrder };
   });
 }
 
@@ -413,10 +507,39 @@ export async function updateOrderStatusWithInventory(params: {
 
     const now = new Date();
     if (newStatus === "REFUNDED" && order.status !== "REFUNDED") {
+      const paidTx = await tx.paymentTransaction.findFirst({
+        where: {
+          orderId: order.id,
+          status: { in: ["SUCCESSFUL", "SUCCEEDED", "PARTIALLY_REFUNDED"] },
+        },
+        orderBy: { createdAt: "desc" },
+      });
+
+      if (paidTx) {
+        await tx.paymentTransaction.update({
+          where: { id: paidTx.id },
+          data: {
+            status: "REFUNDED",
+            gatewayStatus: "reversed",
+            refundedAmount: paidTx.amount,
+            statusHistory: {
+              create: {
+                status: "REFUNDED",
+                gatewayStatus: "reversed",
+                note: note || `Order ${order.orderReference} refunded`,
+                changedBy,
+              },
+            },
+          },
+        });
+      }
+
       await tx.refund.create({
         data: {
           orderId: order.id,
           orderReference: order.orderReference,
+          paymentTransactionId: paidTx?.id ?? null,
+          paymentReference: paidTx?.reference ?? null,
           amount: order.totalAmount,
           reason: note || "Customer refund processed",
           restocked: shouldRestoreStock,

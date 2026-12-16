@@ -192,17 +192,23 @@ export default function CheckoutPage() {
 
       const data = (await res.json()) as {
         error?: string;
+        authorizationUrl?: string;
         paymentUrl?: string;
         confirmationUrl?: string;
       };
 
-      if (!res.ok || (!data.paymentUrl && !data.confirmationUrl)) {
+      const targetUrl = data.authorizationUrl || data.paymentUrl || data.confirmationUrl;
+      if (!res.ok || !targetUrl) {
         setError(data.error || "Unable to place order. Please try again.");
         setSubmitting(false);
         return;
       }
 
-      router.push(data.paymentUrl || data.confirmationUrl!);
+      if (targetUrl.startsWith("http://") || targetUrl.startsWith("https://")) {
+        window.location.href = targetUrl;
+      } else {
+        router.push(targetUrl);
+      }
     } catch {
       setError("Network error while placing order.");
       setSubmitting(false);

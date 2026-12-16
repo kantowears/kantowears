@@ -7,8 +7,14 @@ import { hasPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminOrdersPage() {
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ search?: string }>;
+}) {
   const admin = await requireAdminPage();
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const initialSearch = resolvedSearchParams.search?.trim() || "";
 
   if (!canAccessPage(admin, { permission: "manage_orders" })) {
     return (
@@ -26,6 +32,7 @@ export default async function AdminOrdersPage() {
   const orders = await prisma.order.findMany({
     include: {
       items: true,
+      payments: { orderBy: { createdAt: "desc" } },
       invoices: { orderBy: { createdAt: "desc" } },
       statusHistory: { orderBy: { createdAt: "desc" } },
     },
@@ -44,6 +51,7 @@ export default async function AdminOrdersPage() {
       <OrdersManager
         initialOrders={orders}
         canManageInvoices={canManageInvoices}
+        initialSearch={initialSearch}
       />
     </AdminShell>
   );

@@ -5,6 +5,7 @@ export type ActivityEntityType =
   | "PRODUCT"
   | "INVENTORY"
   | "ORDER"
+  | "PAYMENT"
   | "BUS_PARK"
   | "INVOICE"
   | "ACCOUNTING"

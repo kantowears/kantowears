@@ -152,3 +152,41 @@ export async function sendOrderReadyForPickupEmail(order: {
 
   return dispatchEmail(order.customerEmail, subject, text);
 }
+
+export async function sendAdminPaymentNotificationEmail(params: {
+  orderReference: string;
+  paymentReference: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  amountNgn: number;
+  stockConflict?: boolean;
+  conflictItems?: string[];
+}) {
+  const adminEmail =
+    process.env.ADMIN_NOTIFICATION_EMAIL?.trim() ||
+    process.env.EMAIL_FROM?.trim() ||
+    "support@kantoluxuryfashion.shop";
+
+  const subject = params.stockConflict
+    ? `[URGENT] STOCK CONFLICT on Paid Order (${params.orderReference})`
+    : `KANTO ADMIN — Payment Verified (${params.orderReference})`;
+
+  const text = [
+    params.stockConflict
+      ? `ACTION REQUIRED: Payment was verified on Paystack, but one or more items are out of stock.`
+      : `A new Paystack payment has been verified and processed.`,
+    ``,
+    `Order Reference: ${params.orderReference}`,
+    `Paystack Reference: ${params.paymentReference}`,
+    `Amount Paid: ₦${params.amountNgn.toLocaleString("en-NG")}`,
+    `Customer: ${params.customerName} (${params.customerEmail} / ${params.customerPhone})`,
+    ...(params.stockConflict && params.conflictItems?.length
+      ? [``, `Insufficient Stock Items:`, ...params.conflictItems.map((i) => `- ${i}`)]
+      : []),
+    ``,
+    `Review in Admin Dashboard: ${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/admin/orders`,
+  ].join("\n");
+
+  return dispatchEmail(adminEmail, subject, text);
+}

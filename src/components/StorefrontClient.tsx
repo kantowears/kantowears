@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { Headphones, ShieldCheck, Truck } from "lucide-react";
 import type {
   StoreBanner,
   StoreCategory,
@@ -9,9 +10,7 @@ import type {
 } from "@/lib/store-data";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
-import { ProductGrid } from "./ProductGrid";
 import { ProductCard } from "./ProductCard";
-import { LookbookSection } from "./LookbookSection";
 import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
 import { SearchModal } from "./SearchModal";
@@ -29,291 +28,176 @@ export function StorefrontClient({
   heroBanners,
   midBanner,
 }: StorefrontClientProps) {
-  const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 6);
-  const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 6);
+  const cubanProducts = products.filter((p) =>
+    p.category.toLowerCase().includes("cuban")
+  );
+  const collectionProducts = (
+    cubanProducts.length >= 6 ? cubanProducts : products
+  ).slice(0, 6);
 
-  const cubanProducts = products
-    .filter((p) => p.category.toLowerCase().includes("cuban"))
-    .slice(0, 6);
-  const pantsProducts = products
-    .filter(
-      (p) =>
-        p.category.toLowerCase().includes("pant") ||
-        p.category.toLowerCase().includes("bottom")
-    )
-    .slice(0, 6);
-
-  const displayCuban =
-    cubanProducts.length > 0 ? cubanProducts : products.slice(0, 4);
-  const displayPants =
-    pantsProducts.length > 0 ? pantsProducts : products.slice(0, 3);
+  const pantsProducts = products.filter(
+    (p) =>
+      p.category.toLowerCase().includes("pant") ||
+      p.category.toLowerCase().includes("bottom") ||
+      p.category.toLowerCase().includes("trouser")
+  );
+  const displayPants = (
+    pantsProducts.length > 0 ? pantsProducts : products.slice(6, 8)
+  ).slice(0, 2);
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent text-[#181A1F]">
-      {/* 1. Header & Navigation */}
+    <div className="min-h-screen flex flex-col bg-white text-[#111111]">
+      {/* 1. Announcement Bar & Header Navigation */}
       <Navbar categories={categories} />
 
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-        {/* 2. Main Editorial Hero */}
+        {/* 2. Full-Width Editorial Hero Banner */}
         <HeroSection banners={heroBanners} />
 
-        {/* 3. Shop by Category */}
-        {categories.length > 0 && (
+        {/* 3. OUR COLLECTIONS (6-Column Showcase) */}
+        {collectionProducts.length > 0 && (
           <section
-            id="categories"
-            className="w-full bg-white border-b border-[#DCE1EA] py-16"
+            id="collections"
+            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 pt-10 pb-8"
           >
-            <div className="mx-auto max-w-[1440px] px-4 sm:px-8">
-              <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#DCE1EA]">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 bg-[#9E1B24]" />
-                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
-                      CURATED DEPARTMENTS
-                    </span>
-                  </div>
-                  <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em]">
-                    Shop by Category
-                  </h2>
-                </div>
-                <Link
-                  href="/shop"
-                  className="font-mono text-xs uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
-                >
-                  All Categories →
-                </Link>
-              </div>
-
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {categories.map((cat) => (
-                  <Link
-                    key={cat.id}
-                    href={`/category/${cat.slug}`}
-                    className="group relative aspect-[3/4] overflow-hidden border border-[#DCE1EA] bg-[#EEF1F7] hover:border-[#181A1F] transition-colors"
-                  >
-                    <img
-                      src={cat.image || "/images/catalogue/kanto-burgundy-knit-cuban.jpg"}
-                      alt={`${cat.name} category collection`}
-                      className="h-full w-full object-cover object-center transition-transform duration-500 ease-kanto group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#181A1F]/90 via-[#181A1F]/20 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9E1B24] bg-white px-2 py-0.5">
-                        {cat.productCount} PIECES
-                      </span>
-                      <h3 className="mt-2 font-display text-2xl font-bold tracking-tight">
-                        {cat.name}
-                      </h3>
-                      <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-white">
-                        Explore →
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* 4. New Arrivals */}
-        {newArrivals.length > 0 && (
-          <section
-            id="new-arrivals"
-            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-b border-[#DCE1EA]"
-          >
-            <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#DCE1EA]">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#9E1B24]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
-                    JUST LANDED
-                  </span>
-                </div>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em]">
-                  New Arrivals
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <span className="h-5 w-1 bg-[#C41212]" aria-hidden="true" />
+                <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#111111]">
+                  OUR COLLECTIONS
                 </h2>
               </div>
               <Link
                 href="/shop"
-                className="font-mono text-xs uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#C41212] hover:underline whitespace-nowrap"
               >
-                Shop All →
+                <span>View All</span>
+                <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {newArrivals.map((p) => (
+
+            <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+              {collectionProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
           </section>
         )}
 
-        {/* 5. Cuban Wear Collection (Asymmetric Editorial Split) */}
-        {displayCuban.length > 0 && (
-          <section
-            id="cuban-wear"
-            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-b border-[#DCE1EA]"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-              <div className="lg:col-span-4 lg:sticky lg:top-24">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#9E1B24]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
-                    CAMP COLLAR · GUAYABERA HERITAGE
+        {/* 4. TAILORED PANTS Split Feature */}
+        <section
+          id="pants"
+          className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 pt-2 pb-12"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 items-stretch">
+            {/* Left 2 Columns: Dark Moody Promo Banner */}
+            <div className="lg:col-span-2 relative rounded-lg overflow-hidden bg-[#14110F] min-h-[290px] sm:min-h-[340px] flex items-center">
+              <img
+                src={midBanner?.imageUrl || "/images/product-trouser.jpg"}
+                alt={midBanner?.title || "Kanto Tailored Pants"}
+                className="absolute inset-0 h-full w-full object-cover object-center"
+              />
+              <div
+                className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/15"
+                aria-hidden="true"
+              />
+              <div className="relative z-10 p-6 sm:p-10 max-w-sm">
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="h-[1px] w-6 bg-[#C41212]" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/90">
+                    KANTO
                   </span>
+                  <span className="h-[1px] w-6 bg-[#C41212]" aria-hidden="true" />
                 </div>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em]">
-                  Cuban Wear Edit
+
+                <h2 className="mt-2.5 font-display text-3xl sm:text-4xl lg:text-[44px] font-bold uppercase leading-[0.95] text-white">
+                  {midBanner?.title || (
+                    <>
+                      TAILORED
+                      <br />
+                      PANTS
+                    </>
+                  )}
                 </h2>
-                <div className="mt-4 h-[2px] w-12 bg-[#9E1B24]" />
-                <p className="mt-4 text-sm leading-relaxed text-[#525866]">
-                  Relaxed boxy camp-collar silhouettes rooted in classic
-                  guayabera and resort tailoring. Crafted in breathable open-knit
-                  weaves, combed cotton twill, and embroidered poplin with
-                  straight hems designed to wear untucked.
+
+                <p className="mt-2.5 text-xs sm:text-sm font-medium text-white/85">
+                  {midBanner?.subtitle || "Sharp Fit. Lasting Comfort."}
                 </p>
-                <Link
-                  href="/category/cuban-wear"
-                  className="mt-6 inline-flex items-center gap-3 bg-[#181A1F] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.16em] text-white hover:bg-[#9E1B24] transition-colors"
-                >
-                  <span>Explore Cuban Wear & Guide</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
 
-              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {displayCuban.map((p) => (
-                  <ProductCard key={`cuban-${p.id}`} product={p} />
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* 7. Pants Collection */}
-        {displayPants.length > 0 && (
-          <section
-            id="pants"
-            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-b border-[#DCE1EA]"
-          >
-            <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#DCE1EA]">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#9E1B24]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
-                    TAILORED & RELAXED FITS
-                  </span>
-                </div>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em]">
-                  Pants & Trousers
-                </h2>
-              </div>
-              <Link
-                href="/shop"
-                className="font-mono text-xs uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
-              >
-                Shop Pants →
-              </Link>
-            </div>
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {displayPants.map((p) => (
-                <ProductCard key={`pants-${p.id}`} product={p} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* 8. Featured Products with Dynamic Category Tabs */}
-        <ProductGrid
-          products={products}
-          categories={categories}
-          title="Featured Pieces"
-          eyebrow="CURATED LINEUP"
-          sectionId="lineup"
-        />
-
-        {/* 9. Best Sellers */}
-        {bestSellers.length > 0 && (
-          <section
-            id="best-sellers"
-            className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 py-16 border-t border-[#DCE1EA]"
-          >
-            <div className="flex items-end justify-between gap-4 pb-6 border-b border-[#DCE1EA]">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#9E1B24]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
-                    MOST COVETED
-                  </span>
-                </div>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em]">
-                  Best Sellers
-                </h2>
-              </div>
-              <Link
-                href="/shop"
-                className="font-mono text-xs uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
-              >
-                View All →
-              </Link>
-            </div>
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {bestSellers.map((p, idx) => (
-                <div key={`best-${p.id}`} className="relative">
-                  <span className="mb-2 inline-block font-mono text-xs font-semibold text-[#9E1B24]">
-                    0{idx + 1}
-                  </span>
-                  <ProductCard product={p} />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* 10. Promotional Banner / Lookbook */}
-        {midBanner ? (
-          <section className="w-full bg-[#181A1F] text-white border-t border-[#27272A]">
-            <div className="mx-auto max-w-[1440px] grid grid-cols-1 lg:grid-cols-12">
-              <div className="lg:col-span-7 relative min-h-[420px] lg:min-h-[540px] overflow-hidden">
-                <img
-                  src={midBanner.imageUrl}
-                  alt={midBanner.title}
-                  className="h-full w-full object-cover object-center"
-                />
-              </div>
-              <div className="lg:col-span-5 flex flex-col justify-center p-8 sm:p-12 lg:p-16">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[#9E1B24]" aria-hidden="true" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4D4D8]">
-                    CAMPAIGN SPOTLIGHT
-                  </span>
-                </div>
-                <h2 className="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em]">
-                  {midBanner.title}
-                </h2>
-                {midBanner.subtitle && (
-                  <p className="mt-4 text-sm leading-relaxed text-[#D4D4D8]">
-                    {midBanner.subtitle}
-                  </p>
-                )}
-                <div className="mt-8">
+                <div className="mt-5">
                   <Link
-                    href={midBanner.destinationUrl || "/shop"}
-                    className="inline-flex items-center gap-3 bg-[#9E1B24] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-white hover:text-[#181A1F] transition-colors"
+                    href={midBanner?.destinationUrl || "/category/pants"}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#C41212] hover:bg-[#9E0E0E] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors"
                   >
-                    <span>{midBanner.ctaLabel || "EXPLORE"}</span>
+                    <span>{midBanner?.ctaLabel || "SHOP PANTS"}</span>
                     <span aria-hidden="true">→</span>
                   </Link>
                 </div>
               </div>
             </div>
-          </section>
-        ) : (
-          <LookbookSection products={products} />
-        )}
+
+            {/* Right 2 Columns: 2 Tailored Pants Cards */}
+            {displayPants.length > 0 && (
+              <div className="lg:col-span-2 grid grid-cols-2 gap-4">
+                {displayPants.map((p) => (
+                  <ProductCard key={`pants-${p.id}`} product={p} />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 5. Trust / Value Proposition Strip */}
+        <section
+          aria-label="Storefront guarantees"
+          className="w-full bg-[#F5F5F5] border-t border-[#E5E7EB]"
+        >
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D1D5DB]">
+              <div className="flex items-center justify-center gap-3.5 py-3 sm:py-1 px-4">
+                <ShieldCheck className="h-7 w-7 text-[#111111] shrink-0" strokeWidth={1.6} />
+                <div>
+                  <p className="text-xs font-bold text-[#111111]">
+                    Secure Checkout
+                  </p>
+                  <p className="text-[11px] text-[#6B7280]">
+                    Your data is safe with us
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center gap-3.5 py-3 sm:py-1 px-4">
+                <Truck className="h-7 w-7 text-[#111111] shrink-0" strokeWidth={1.6} />
+                <div>
+                  <p className="text-xs font-bold text-[#111111]">
+                    Nationwide Delivery
+                  </p>
+                  <p className="text-[11px] text-[#6B7280]">
+                    Fast and reliable
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                href="/track-order"
+                className="flex items-center justify-center gap-3.5 py-3 sm:py-1 px-4 hover:opacity-80 transition-opacity"
+              >
+                <Headphones className="h-7 w-7 text-[#111111] shrink-0" strokeWidth={1.6} />
+                <div>
+                  <p className="text-xs font-bold text-[#111111]">
+                    Easy Order Tracking
+                  </p>
+                  <p className="text-[11px] text-[#6B7280]">
+                    Track your order in real-time
+                  </p>
+                </div>
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* 11. Architectural Footer */}
+      {/* 6. Black Footer */}
       <Footer />
       <CartDrawer />
       <SearchModal />

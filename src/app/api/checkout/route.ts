@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateOrderReference } from "@/lib/orders";
-import { generatePaymentReference, PaymentGateway } from "@/lib/payments";
+import { usdToNgn } from "@/lib/currency";
+import {
+  generatePaymentReference,
+  initializePaystackTransaction,
+  PaymentGateway,
+} from "@/lib/payments";
+import { computePaymentExpiry } from "@/lib/payment-monitoring";
 
 interface CheckoutItemInput {
   productId: string;
@@ -199,6 +205,8 @@ export async function POST(request: NextRequest) {
       const totalAmount = Number((subtotal + transportCharge).toFixed(2));
       const orderReference = generateOrderReference();
       const paymentReference = generatePaymentReference(orderReference);
+      const initiatedAt = new Date();
+      const expiresAt = computePaymentExpiry(initiatedAt);
 
       const created = await tx.order.create({
         data: {
@@ -230,11 +238,24 @@ export async function POST(request: NextRequest) {
           },
           payments: {
             create: {
+              orderReference,
+              customerName,
+              customerEmail,
+              customerPhone,
               provider: gateway,
               reference: paymentReference,
               amount: totalAmount,
-              currency: "USD",
+              currency: gateway === "PAYSTACK" ? "NGN" : "USD",
               status: "PENDING",
+              initiatedAt,
+              expiresAt,
+              statusHistory: {
+                create: {
+                  status: "PENDING",
+                  note: `Checkout initiated (${gateway}: ${paymentReference})`,
+                  changedBy: "CHECKOUT",
+                },
+              },
             },
           },
           statusHistory: {
@@ -250,6 +271,71 @@ export async function POST(request: NextRequest) {
 
       return { order: created, paymentRef: paymentReference };
     });
+
+    if (gateway === "PAYSTACK") {
+      const origin =
+        request.nextUrl.origin ||
+        process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+        "http://localhost:3000";
+      const callbackUrl = `${origin}/checkout/payment?order=${encodeURIComponent(
+        order.orderReference
+      )}&ref=${encodeURIComponent(paymentRef)}&gateway=PAYSTACK`;
+
+      try {
+        const initResult = await initializePaystackTransaction({
+          email: order.customerEmail,
+          amountUsd: order.totalAmount,
+          reference: paymentRef,
+          callbackUrl,
+          metadata: {
+            orderId: order.id,
+            orderReference: order.orderReference,
+            customerName: order.customerName,
+            customerPhone: order.customerPhone,
+            busParkName: order.busParkName,
+            itemsCount: order.items.length,
+          },
+        });
+
+        await prisma.paymentTransaction.update({
+          where: { reference: paymentRef },
+          data: { checkoutUrl: initResult.authorizationUrl },
+        });
+
+        return NextResponse.json({
+          orderReference: order.orderReference,
+          paymentReference: paymentRef,
+          authorizationUrl: initResult.authorizationUrl,
+          paymentUrl: initResult.authorizationUrl,
+          confirmationUrl: `/order-confirmation?order=${encodeURIComponent(
+            order.orderReference
+          )}`,
+          totalAmount: order.totalAmount,
+          amountNgn: usdToNgn(order.totalAmount),
+          amountKobo: initResult.amountKobo,
+          currency: "NGN",
+        });
+      } catch (paystackErr) {
+        const errMsg =
+          paystackErr instanceof Error
+            ? paystackErr.message
+            : "Paystack initialization failed";
+        await prisma.paymentTransaction.update({
+          where: { reference: paymentRef },
+          data: {
+            status: "FAILED",
+            rawPayload: JSON.stringify({ error: errMsg }),
+          },
+        });
+        return NextResponse.json(
+          {
+            error: "Unable to connect to Paystack checkout. Please try again.",
+            orderReference: order.orderReference,
+          },
+          { status: 502 }
+        );
+      }
+    }
 
     const paymentUrl = `/checkout/payment?order=${encodeURIComponent(
       order.orderReference

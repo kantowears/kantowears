@@ -2,53 +2,62 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { StoreBanner } from "@/lib/store-data";
 
 interface HeroSectionProps {
   banners: StoreBanner[];
 }
 
-export function HeroSection({ banners }: HeroSectionProps) {
-  const slides =
-    banners.length > 0
-      ? banners
-      : [
-          {
-            id: "default-1",
-            title: "Kanto Fashion House.",
-            subtitle:
-              "Breathable open-knit Cuban shirts and tailored pants crafted for effortless presence.",
-            ctaLabel: "SHOP THE COLLECTION",
-            destinationUrl: "/shop",
-            imageUrl: "/images/catalogue/kanto-burgundy-knit-cuban.jpg",
-            placement: "HERO",
-            displayOrder: 1,
-          },
-          {
-            id: "default-2",
-            title: "The Cuban Collar Edit.",
-            subtitle:
-              "Breathable open-mesh knits and relaxed resort silhouettes paired with wide-leg tailored trousers.",
-            ctaLabel: "EXPLORE CUBAN WEAR",
-            destinationUrl: "/category/cuban-wear",
-            imageUrl: "/images/catalogue/cream-knit-espresso-set.jpg",
-            placement: "HERO",
-            displayOrder: 2,
-          },
-          {
-            id: "default-3",
-            title: "Precision-Tailored Pants.",
-            subtitle:
-              "Relaxed straight-leg and wide-leg trousers engineered to pair seamlessly with every Cuban shirt.",
-            ctaLabel: "SHOP PANTS",
-            destinationUrl: "/category/pants",
-            imageUrl: "/images/catalogue/cream-knit-terracotta-set.jpg",
-            placement: "HERO",
-            displayOrder: 3,
-          },
-        ];
+const DEFAULT_SLIDES: StoreBanner[] = [
+  {
+    id: "default-1",
+    title: "DRESS WITH INTENTION",
+    subtitle: "Premium fashion. Timeless style.",
+    ctaLabel: "SHOP THE COLLECTION",
+    destinationUrl: "/shop",
+    imageUrl: "/images/catalogue/espresso-open-knit-cuban.jpg",
+    placement: "HERO",
+    displayOrder: 1,
+  },
+  {
+    id: "default-2",
+    title: "THE CUBAN EDIT",
+    subtitle: "Breathable open-knit shirts crafted for modern presence.",
+    ctaLabel: "SHOP KUBAN SHIRTS",
+    destinationUrl: "/category/cuban-wear",
+    imageUrl: "/images/catalogue/kanto-burgundy-knit-cuban.jpg",
+    placement: "HERO",
+    displayOrder: 2,
+  },
+  {
+    id: "default-3",
+    title: "TAILORED PRECISION",
+    subtitle: "Sharp fit. Lasting comfort.",
+    ctaLabel: "SHOP PANTS",
+    destinationUrl: "/category/pants",
+    imageUrl: "/images/catalogue/cream-knit-espresso-set.jpg",
+    placement: "HERO",
+    displayOrder: 3,
+  },
+];
 
+function renderSplitHeadline(title: string) {
+  const words = title.trim().split(/\s+/);
+  if (words.length <= 1) {
+    return <span className="text-white">{title}</span>;
+  }
+  const lastWord = words[words.length - 1];
+  const leading = words.slice(0, -1).join(" ");
+  return (
+    <>
+      <span className="block text-white">{leading}</span>
+      <span className="block text-[#C41212]">{lastWord}</span>
+    </>
+  );
+}
+
+export function HeroSection({ banners }: HeroSectionProps) {
+  const slides = banners.length > 0 ? banners : DEFAULT_SLIDES;
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -63,15 +72,15 @@ export function HeroSection({ banners }: HeroSectionProps) {
 
   useEffect(() => {
     if (slides.length <= 1 || isPaused) return;
-    const timer = window.setInterval(goToNext, 4500);
+    const timer = window.setInterval(goToNext, 5000);
     return () => window.clearInterval(timer);
   }, [slides.length, isPaused, goToNext]);
 
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     touchStartX.current = e.touches[0]?.clientX ?? null;
   };
 
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
     if (touchStartX.current === null || slides.length <= 1) return;
     const deltaX = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
     touchStartX.current = null;
@@ -84,90 +93,83 @@ export function HeroSection({ banners }: HeroSectionProps) {
 
   return (
     <section
-      className="relative w-full bg-[#EEF1F7] border-b border-[#DCE1EA]"
+      className="relative w-full min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] bg-[#14110F] overflow-hidden touch-pan-y"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-10 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left: Editorial Copy & Minimalist CTA */}
-          <div className="lg:col-span-6 flex flex-col justify-between">
-            <div>
-              <h1 className="font-display text-4xl sm:text-6xl lg:text-[68px] font-bold tracking-[-0.02em] leading-[0.98] text-[#181A1F]">
-                {slide.title}
-              </h1>
+      {/* Background Image */}
+      <img
+        src={slide.imageUrl}
+        alt={slide.title}
+        className="absolute inset-0 h-full w-full object-cover object-left sm:object-center transition-opacity duration-700"
+      />
 
-              <div className="mt-6 h-[2px] w-14 bg-[#9E1B24]" />
+      {/* Gradient Overlay for Right-Aligned Editorial Copy */}
+      <div
+        className="absolute inset-0 bg-gradient-to-r from-black/25 via-black/60 to-black/90"
+        aria-hidden="true"
+      />
 
-              {slide.subtitle && (
-                <p className="mt-5 max-w-lg text-sm sm:text-base leading-relaxed text-[#525866]">
-                  {slide.subtitle}
-                </p>
-              )}
-
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link
-                  href={slide.destinationUrl || "/shop"}
-                  className="inline-flex items-center gap-3 bg-[#181A1F] px-7 py-4 text-xs font-mono uppercase tracking-[0.18em] text-white hover:bg-[#9E1B24] transition-colors ease-kanto"
-                >
-                  <span>{slide.ctaLabel || "SHOP THE COLLECTION"}</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </div>
-
+      {/* Content Container */}
+      <div className="relative z-10 mx-auto flex min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] max-w-[1440px] items-center justify-center lg:justify-end px-4 sm:px-8 lg:px-16 py-12">
+        <div className="w-full max-w-lg text-center">
+          {/* Eyebrow */}
+          <div className="inline-flex items-center justify-center gap-3">
+            <span className="h-[1px] w-8 bg-[#C41212]" aria-hidden="true" />
+            <span className="text-xs font-semibold uppercase tracking-[0.26em] text-white/90">
+              KANTO
+            </span>
+            <span className="h-[1px] w-8 bg-[#C41212]" aria-hidden="true" />
           </div>
 
-          {/* Right: Sideways Slideshow Gallery-Framed Menswear Visual */}
-          <div className="lg:col-span-6 relative">
-            <div
-              className="relative mx-auto max-w-[520px] aspect-[4/5] overflow-hidden border border-[#181A1F] bg-white touch-pan-y"
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
+          {/* Headline */}
+          <h1 className="mt-3 font-display text-4xl sm:text-5xl lg:text-[64px] font-bold uppercase leading-[0.95] tracking-tight">
+            {renderSplitHeadline(slide.title)}
+          </h1>
+
+          {/* Subtitle */}
+          {slide.subtitle && (
+            <p className="mt-3.5 text-sm sm:text-base font-medium text-white/85">
+              {slide.subtitle}
+            </p>
+          )}
+
+          {/* CTA Pill Button */}
+          <div className="mt-7">
+            <Link
+              href={slide.destinationUrl || "/shop"}
+              className="inline-flex items-center gap-2 rounded-full bg-[#C41212] hover:bg-[#9E0E0E] px-7 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white shadow-md transition-colors"
             >
-              <div
-                className="flex h-full w-full transition-transform duration-700 ease-kanto"
-                style={{ transform: `translateX(-${activeSlide * 100}%)` }}
-              >
-                {slides.map((s) => (
-                  <div key={s.id} className="h-full w-full shrink-0">
-                    <img
-                      src={s.imageUrl}
-                      alt={s.title}
-                      className="h-full w-full object-cover object-center"
-                    />
-                  </div>
-                ))}
-              </div>
-              {/* Minimalist Red Corner Accent */}
-              <div
-                className="absolute right-0 top-0 h-16 w-2 bg-[#9E1B24]"
-                aria-hidden="true"
-              />
-              {slides.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={goToPrev}
-                    aria-label="Previous slide"
-                    className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-12 w-10 items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:text-[#9E1B24] hover:scale-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B24]"
-                  >
-                    <ChevronLeft className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goToNext}
-                    aria-label="Next slide"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-12 w-10 items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:text-[#9E1B24] hover:scale-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B24]"
-                  >
-                    <ChevronRight className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
-                  </button>
-                </>
-              )}
-            </div>
+              <span>{slide.ctaLabel || "SHOP THE COLLECTION"}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
       </div>
+
+      {/* Bottom-Right Carousel Dots */}
+      {slides.length > 1 && (
+        <div
+          className="absolute bottom-5 right-6 sm:right-10 z-10 flex items-center gap-2"
+          aria-label="Hero slide indicators"
+        >
+          {slides.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setActiveSlide(idx)}
+              aria-label={`Go to slide ${idx + 1}`}
+              className={`h-2.5 w-2.5 rounded-full transition-colors ${
+                idx === activeSlide
+                  ? "bg-[#C41212]"
+                  : "bg-white/75 hover:bg-white"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

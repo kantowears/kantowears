@@ -9,7 +9,6 @@ import { CartProvider } from "@/context/CartContext";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { PwaManager } from "@/components/PwaManager";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
-import { SplashScreen } from "@/components/SplashScreen";
 import { JsonLd } from "@/components/JsonLd";
 import {
   buildOrganizationSchema,
@@ -37,7 +36,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#9E1B24",
+  themeColor: "#C41212",
   width: "device-width",
   initialScale: 1,
 };
@@ -133,8 +132,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${cormorant.variable} ${jakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#181A1F] selection:bg-[#9E1B24] selection:text-white">
-        <SplashScreen />
+      <body className="min-h-full flex flex-col bg-white text-[#111111] selection:bg-[#C41212] selection:text-white">
         <JsonLd data={[orgSchema, siteSchema]} />
         <a
           href="#main-content"

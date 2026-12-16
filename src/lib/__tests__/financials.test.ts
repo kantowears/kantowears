@@ -142,7 +142,6 @@ describe("Backend Payment Verification & Fees", () => {
       gateway: "FLUTTERWAVE",
       reference: "PAY-TEST-2",
       expectedAmount: 100,
-      sandboxOutcome: "failed",
     });
     expect(failed.verified).toBe(false);
   });

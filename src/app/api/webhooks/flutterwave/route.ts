@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
         include: { order: true },
       });
 
-      if (paymentTx) {
+      if (paymentTx && paymentTx.orderId && paymentTx.order) {
         const amountMajor = paymentTx.order.totalAmount;
         const feeMajor =
           payload.data.app_fee !== undefined

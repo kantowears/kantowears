@@ -225,24 +225,53 @@ model OrderStatusHistory {
 }
 
 model PaymentTransaction {
-  id          String    @id @default(cuid())
-  orderId     String
-  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  provider    String    @default("PAYSTACK")
-  reference   String    @unique
-  checkoutUrl String?
-  amount      Float
-  gatewayFee  Float     @default(0)
-  netAmount   Float     @default(0)
-  currency    String    @default("USD")
-  status      String    @default("PENDING")
-  rawPayload  String?
-  verifiedAt  DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id             String                 @id @default(cuid())
+  orderId        String?
+  order          Order?                 @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  orderReference String?
+  customerName   String                 @default("")
+  customerEmail  String                 @default("")
+  customerPhone  String                 @default("")
+  provider       String                 @default("PAYSTACK")
+  reference      String                 @unique
+  checkoutUrl    String?
+  amount         Float
+  gatewayFee     Float                  @default(0)
+  netAmount      Float                  @default(0)
+  refundedAmount Float                  @default(0)
+  currency       String                 @default("USD")
+  paymentMethod  String?
+  status         String                 @default("PENDING")
+  gatewayStatus  String?
+  failureReason  String?
+  rawPayload     String?
+  initiatedAt    DateTime               @default(now())
+  expiresAt      DateTime?
+  verifiedAt     DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  statusHistory  PaymentStatusHistory[]
+  refunds        Refund[]
 
   @@index([orderId])
   @@index([status])
+  @@index([customerEmail])
+  @@index([initiatedAt])
+}
+
+model PaymentStatusHistory {
+  id            String             @id @default(cuid())
+  transactionId String
+  transaction   PaymentTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  status        String
+  gatewayStatus String?
+  note          String?
+  changedBy     String             @default("SYSTEM")
+  createdAt     DateTime           @default(now())
+
+  @@index([transactionId])
+  @@index([createdAt])
 }
 
 model PromotionalBanner {
@@ -368,18 +397,22 @@ model Expense {
 }
 
 model Refund {
-  id             String   @id @default(cuid())
-  orderId        String
-  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  orderReference String
-  amount         Float
-  reason         String
-  restocked      Boolean  @default(false)
-  status         String   @default("PROCESSED")
-  processedBy    String
-  refundedAt     DateTime @default(now())
+  id                   String              @id @default(cuid())
+  orderId              String
+  order                Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderReference       String
+  paymentTransactionId String?
+  paymentTransaction   PaymentTransaction? @relation(fields: [paymentTransactionId], references: [id], onDelete: SetNull)
+  paymentReference     String?
+  amount               Float
+  reason               String
+  restocked            Boolean             @default(false)
+  status               String              @default("PROCESSED")
+  processedBy          String
+  refundedAt           DateTime            @default(now())
 
   @@index([orderId])
+  @@index([paymentTransactionId])
   @@index([refundedAt])
 }
 

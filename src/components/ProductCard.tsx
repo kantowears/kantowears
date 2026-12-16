@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
 import { Product, SizeOption } from "@/types/store";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -13,7 +14,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart();
   const { formatPrice } = useCurrency();
-  const [addedSize, setAddedSize] = useState<SizeOption | null>(null);
+  const [addedFeedback, setAddedFeedback] = useState(false);
 
   const totalStock =
     product.totalStock ??
@@ -22,25 +23,28 @@ export function ProductCard({ product }: ProductCardProps) {
       : 10);
   const isOutOfStock = totalStock <= 0;
 
-  const handleQuickAdd = (size: SizeOption) => {
-    const sizeStock = product.variationStock?.[size]?.stock ?? 10;
-    if (sizeStock <= 0) return;
-    addItem(product, size, true);
-    setAddedSize(size);
-    setTimeout(() => setAddedSize(null), 1200);
+  const getDefaultSize = (): SizeOption => {
+    const firstInStock = product.sizes.find(
+      (s) => (product.variationStock?.[s]?.stock ?? 10) > 0
+    );
+    return firstInStock ?? product.sizes[0] ?? "M";
   };
 
-  const badgeText = isOutOfStock ? "SOLD OUT" : product.badge;
-  const badgeClass = isOutOfStock
-    ? "bg-[#525866] text-white"
-    : badgeText === "NEW DROP" || badgeText === "LIMITED"
-    ? "bg-[#9E1B24] text-white"
-    : "bg-[#181A1F] text-white";
+  const handleAddToBag = (size?: SizeOption) => {
+    if (isOutOfStock) return;
+    const chosenSize = size ?? getDefaultSize();
+    const sizeStock = product.variationStock?.[chosenSize]?.stock ?? 10;
+    if (sizeStock <= 0) return;
+
+    addItem(product, chosenSize, true);
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1200);
+  };
 
   return (
     <article className="group flex flex-col">
-      {/* Studio Image Frame */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2F4F8] border border-[#DCE1EA] group-hover:border-[#181A1F] transition-colors duration-300 ease-kanto">
+      {/* Clean Studio Image Frame */}
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F3F4F6] rounded-sm">
         <Link
           href={`/product/${product.slug}`}
           className="block h-full w-full"
@@ -48,88 +52,84 @@ export function ProductCard({ product }: ProductCardProps) {
         >
           <img
             src={product.image}
-            alt={`${product.name} — ${product.colorway}`}
+            alt={product.name}
             className={`h-full w-full object-cover object-top transition-transform duration-500 ease-kanto group-hover:scale-[1.03] ${
-              isOutOfStock ? "opacity-60 grayscale" : ""
+              isOutOfStock ? "opacity-55 grayscale" : ""
             }`}
           />
         </Link>
 
-        {/* Top-Left Micro Badge */}
-        {badgeText && (
-          <span
-            className={`absolute left-3 top-3 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] ${badgeClass}`}
-          >
-            {badgeText}
+        {isOutOfStock && (
+          <span className="absolute left-2.5 top-2.5 bg-[#111111] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+            Sold Out
           </span>
         )}
 
-        {/* Top-Right SKU */}
-        <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] bg-white/85 px-2 py-0.5">
-          {product.sku}
-        </span>
-
-        {/* Hover & Keyboard-Focus Quick-Size Bar */}
-        {!isOutOfStock && (
-          <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-300 ease-kanto bg-white/95 backdrop-blur-sm border-t border-[#181A1F] px-3 py-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866]">
-                {addedSize ? `Added ${addedSize}` : "Quick Add"}
-              </span>
-              <div className="flex items-center gap-1">
-                {product.sizes.map((size) => {
-                  const sizeStock = product.variationStock?.[size]?.stock ?? 10;
-                  const disabled = sizeStock <= 0;
-                  return (
-                    <button
-                      key={size}
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => handleQuickAdd(size)}
-                      title={disabled ? `${size} Out of Stock` : `Add ${size}`}
-                      className={`h-7 min-w-7 px-1.5 border font-mono text-[11px] font-medium transition-colors ${
-                        disabled
-                          ? "border-[#DCE1EA] bg-[#F2F4F8] text-[#525866] line-through cursor-not-allowed"
-                          : "border-[#DCE1EA] bg-white text-[#181A1F] hover:border-[#9E1B24] hover:bg-[#9E1B24] hover:text-white"
-                      }`}
-                    >
-                      {size}
-                    </button>
-                  );
-                })}
-              </div>
+        {/* Subtle Hover Quick-Size Bar */}
+        {!isOutOfStock && product.sizes.length > 0 && (
+          <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-300 ease-kanto bg-white/95 backdrop-blur-sm border-t border-[#E5E7EB] px-2.5 py-2">
+            <div className="flex items-center justify-center gap-1">
+              {product.sizes.map((size) => {
+                const sizeStock = product.variationStock?.[size]?.stock ?? 10;
+                const disabled = sizeStock <= 0;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => handleAddToBag(size)}
+                    title={disabled ? `${size} Out of Stock` : `Add size ${size}`}
+                    className={`h-6 min-w-6 px-1.5 rounded text-[10px] font-semibold transition-colors ${
+                      disabled
+                        ? "bg-[#F3F4F6] text-[#9CA3AF] line-through cursor-not-allowed"
+                        : "bg-white border border-[#E5E7EB] text-[#111111] hover:border-[#C41212] hover:bg-[#C41212] hover:text-white"
+                    }`}
+                  >
+                    {size}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
       </div>
 
-      {/* Product Meta */}
-      <div className="mt-3.5 flex items-start justify-between gap-3">
-        <div>
-          <Link
-            href={`/product/${product.slug}`}
-            className="text-sm font-semibold text-[#181A1F] hover:text-[#9E1B24] transition-colors"
-          >
-            {product.name}
-          </Link>
-          <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#525866]">
-            {product.colorway} ·{" "}
-            <span className={isOutOfStock ? "text-[#9E1B24]" : ""}>
-              {isOutOfStock ? "Out of Stock" : `${totalStock} in Stock`}
-            </span>
-          </p>
-        </div>
+      {/* Product Title & Price */}
+      <div className="mt-2.5 flex flex-col flex-1">
+        <Link
+          href={`/product/${product.slug}`}
+          className="text-[13px] font-medium text-[#111111] hover:text-[#C41212] transition-colors line-clamp-2 leading-snug min-h-[2.25rem]"
+        >
+          {product.name}
+        </Link>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="mt-1 flex items-center gap-2">
+          <span className="text-sm font-bold text-[#111111]">
+            {formatPrice(product.price)}
+          </span>
           {product.originalPrice && (
-            <span className="font-mono text-xs text-[#525866] line-through">
+            <span className="text-xs text-[#6B7280] line-through">
               {formatPrice(product.originalPrice)}
             </span>
           )}
-          <span className="font-mono text-sm font-semibold text-[#181A1F]">
-            {formatPrice(product.price)}
-          </span>
         </div>
+
+        {/* Full-Width Black Add to Bag Button */}
+        <button
+          type="button"
+          disabled={isOutOfStock}
+          onClick={() => handleAddToBag()}
+          className="mt-2.5 w-full rounded-md bg-[#111111] hover:bg-[#C41212] disabled:bg-[#9CA3AF] disabled:cursor-not-allowed py-2 px-3 text-xs font-medium text-white inline-flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            {isOutOfStock
+              ? "Out of Stock"
+              : addedFeedback
+              ? "Added ✓"
+              : "Add to Bag"}
+          </span>
+        </button>
       </div>
     </article>
   );

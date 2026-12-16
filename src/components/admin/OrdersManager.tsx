@@ -44,6 +44,16 @@ interface OrderRow {
     lineTotal: number;
   }>;
   invoices?: AdminInvoiceRow[];
+  payments?: Array<{
+    id: string;
+    provider: string;
+    reference: string;
+    amount: number;
+    currency: string;
+    status: string;
+    verifiedAt: string | Date | null;
+    createdAt: string | Date;
+  }>;
   statusHistory: Array<{
     id: string;
     status: string;
@@ -56,14 +66,16 @@ interface OrderRow {
 export function OrdersManager({
   initialOrders,
   canManageInvoices = false,
+  initialSearch = "",
 }: {
   initialOrders: OrderRow[];
   canManageInvoices?: boolean;
+  initialSearch?: string;
 }) {
   const [orders, setOrders] = useState(initialOrders);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [statusFilter, setStatusFilter] = useState("ALL");
 
   const [refundPrompt, setRefundPrompt] = useState<{
@@ -90,6 +102,15 @@ export function OrdersManager({
   );
 
   const selectedOrder = orders.find((o) => o.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const orderParam = new URLSearchParams(window.location.search).get("order");
+    if (orderParam) {
+      const matched = orders.find((o) => o.orderReference === orderParam);
+      if (matched) setSelectedId(matched.id);
+    }
+  }, [orders]);
 
   useEffect(() => {
     if (!selectedOrder) return;
@@ -294,13 +315,43 @@ export function OrdersManager({
               </button>
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   const p = refundPrompt;
                   setRefundPrompt(null);
-                  submitStatusUpdate(p.orderId, {
-                    status: "REFUNDED",
-                    restoreStock: p.restoreStock,
-                  });
+                  const targetOrder = orders.find((o) => o.id === p.orderId);
+                  if (targetOrder?.paymentStatus === "PAID") {
+                    setUpdatingId(p.orderId);
+                    try {
+                      const res = await fetch(
+                        `/api/admin/orders/${p.orderId}/refund`,
+                        {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            restoreStock: p.restoreStock,
+                          }),
+                        }
+                      );
+                      const data = (await res.json()) as {
+                        order?: OrderRow;
+                        error?: string;
+                      };
+                      if (res.ok && data.order) {
+                        setOrders((prev) =>
+                          prev.map((o) => (o.id === p.orderId ? data.order! : o))
+                        );
+                      } else {
+                        alert(data.error || "Failed to process Paystack refund");
+                      }
+                    } finally {
+                      setUpdatingId(null);
+                    }
+                  } else {
+                    submitStatusUpdate(p.orderId, {
+                      status: "REFUNDED",
+                      restoreStock: p.restoreStock,
+                    });
+                  }
                 }}
                 className="bg-[#9E1B24] px-5 py-2 font-mono text-xs uppercase text-white"
               >
@@ -523,6 +574,40 @@ export function OrdersManager({
                     <span>{formatAdminNgn(selectedOrder.totalAmount)}</span>
                   </div>
                 </div>
+              </div>
+
+              {/* Payment Transactions */}
+              <div className="border border-[#DCE1EA] p-3.5 space-y-2">
+                <p className="font-mono text-[10px] font-bold uppercase text-[#525866]">
+                  Payment Transactions
+                </p>
+                {selectedOrder.payments && selectedOrder.payments.length > 0 ? (
+                  <ul className="space-y-1.5">
+                    {selectedOrder.payments.map((pmt) => (
+                      <li
+                        key={pmt.id}
+                        className="border border-[#DCE1EA] bg-[#F2F4F8]/50 px-2.5 py-2 text-[11px] space-y-0.5"
+                      >
+                        <div className="flex items-center justify-between font-mono">
+                          <span className="font-semibold">{pmt.reference}</span>
+                          <span className="px-1.5 py-0.5 text-[9px] uppercase bg-[#181A1F] text-white">
+                            {pmt.status}
+                          </span>
+                        </div>
+                        <p className="font-mono text-[10px] text-[#525866]">
+                          {pmt.provider} · {formatAdminNgn(pmt.amount)} ({pmt.currency}) ·{" "}
+                          {pmt.verifiedAt
+                            ? `Verified ${new Date(pmt.verifiedAt).toLocaleString()}`
+                            : `Initiated ${new Date(pmt.createdAt).toLocaleString()}`}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[11px] text-[#525866]">
+                    No payment attempts recorded yet.
+                  </p>
+                )}
               </div>
 
               {/* Dispatch & Waybill Details */}

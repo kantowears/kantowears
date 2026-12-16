@@ -1,322 +1,198 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { StylingGuideAccordion } from "@/components/StylingGuideAccordion";
+import { KantoLogo } from "@/components/KantoLogo";
 
 interface NavbarProps {
   categories?: Array<{ id: string; name: string; slug: string }>;
 }
 
+const NAV_LINKS = [
+  { label: "New Arrivals", href: "/#collections" },
+  { label: "Kuban Shirts", href: "/category/cuban-wear" },
+  { label: "Tailored Pants", href: "/category/pants" },
+  { label: "Shoes", href: "/shop?q=shoes" },
+  { label: "Accessories", href: "/shop?q=accessories" },
+  { label: "About", href: "/about" },
+];
+
 export function Navbar(props: NavbarProps) {
   void props;
+  const router = useRouter();
   const { totalItems, openCart, openSearch } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [shopAccordionOpen, setShopAccordionOpen] = useState(false);
-  const [guideDropdownOpen, setGuideDropdownOpen] = useState(false);
-  const [mobileGuideOpen, setMobileGuideOpen] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    if (!mobileMenuOpen && !guideDropdownOpen) return;
+    if (!mobileMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMobileMenuOpen(false);
-        setShopAccordionOpen(false);
-        setGuideDropdownOpen(false);
-        setMobileGuideOpen(false);
-      }
-    };
-    const onPointerDown = (e: MouseEvent) => {
-      if (
-        guideDropdownOpen &&
-        headerRef.current &&
-        !headerRef.current.contains(e.target as Node)
-      ) {
-        setGuideDropdownOpen(false);
-      }
+      if (e.key === "Escape") setMobileMenuOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("mousedown", onPointerDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("mousedown", onPointerDown);
-    };
-  }, [mobileMenuOpen, guideDropdownOpen]);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false);
-    setShopAccordionOpen(false);
-    setMobileGuideOpen(false);
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchTerm.trim();
+    if (!trimmed) {
+      openSearch();
+      return;
+    }
+    router.push(`/shop?q=${encodeURIComponent(trimmed)}`);
   };
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#DCE1EA]"
-    >
-      <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:px-8">
-        {/* Left: Mobile Menu + Brand Wordmark */}
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() =>
-              setMobileMenuOpen((prev) => {
-                if (prev) setShopAccordionOpen(false);
-                return !prev;
-              })
-            }
-            className="inline-flex items-center gap-2 text-xs font-sans font-medium uppercase tracking-[0.14em] text-[#181A1F] hover:text-[#9E1B24] transition-colors lg:hidden"
-            aria-label="Toggle navigation menu"
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation"
-          >
-            <span className="flex flex-col gap-1">
-              <span className="block h-[1.5px] w-4 bg-current" />
-              <span className="block h-[1.5px] w-4 bg-current" />
-            </span>
-          </button>
-
+    <div className="sticky top-0 z-40 w-full">
+      {/* Top Crimson Announcement Bar */}
+      <div className="w-full bg-[#C41212] text-white">
+        <div className="mx-auto flex h-8 max-w-[1440px] items-center justify-between px-4 sm:px-8 text-[11px] font-medium">
+          <div className="hidden sm:block w-24" aria-hidden="true" />
+          <p className="truncate text-center tracking-wide">
+            Free Nationwide Delivery
+            <span className="mx-2 opacity-60">|</span>
+            Easy Returns
+            <span className="mx-2 opacity-60">|</span>
+            Shop with Confidence
+          </p>
           <Link
-            href="/"
-            aria-label="KANTO Fashion House Home"
-            className="inline-flex items-center transition-opacity hover:opacity-85"
+            href="/track-order"
+            className="shrink-0 inline-flex items-center gap-1 font-semibold hover:underline whitespace-nowrap"
           >
-            <img
-              src="/images/kanto-logo-header.png"
-              alt="KANTO Fashion House"
-              className="h-8 sm:h-9 w-auto"
-            />
+            <span>Track Order</span>
+            <span aria-hidden="true">→</span>
           </Link>
-        </div>
-
-        {/* Center: PRD 4.3 Primary Navigation */}
-        <nav
-          className="hidden lg:flex items-center gap-6 xl:gap-8 text-[12px] font-sans font-medium uppercase tracking-[0.14em] text-[#181A1F]"
-          aria-label="Primary navigation"
-        >
-          <Link href="/" className="kanto-link py-1 whitespace-nowrap">
-            Home
-          </Link>
-          <Link href="/shop" className="kanto-link py-1 whitespace-nowrap">
-            Shop
-          </Link>
-          <Link href="/#new-arrivals" className="kanto-link py-1 whitespace-nowrap">
-            New Arrivals
-          </Link>
-          <button
-            type="button"
-            onClick={() => setGuideDropdownOpen((prev) => !prev)}
-            aria-expanded={guideDropdownOpen}
-            aria-controls="desktop-styling-guide-dropdown"
-            className={`inline-flex items-center gap-1.5 py-1 uppercase whitespace-nowrap transition-colors ${
-              guideDropdownOpen
-                ? "text-[#9E1B24]"
-                : "text-[#181A1F] hover:text-[#9E1B24]"
-            }`}
-          >
-            <span>Styling Guide</span>
-            <svg
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                guideDropdownOpen ? "rotate-180" : ""
-              }`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-        </nav>
-
-        {/* Right: Search + Cart */}
-        <div className="flex items-center gap-4 sm:gap-5">
-          <button
-            type="button"
-            onClick={openSearch}
-            className="inline-flex items-center gap-2 text-xs font-sans font-medium uppercase tracking-[0.12em] text-[#181A1F] hover:text-[#9E1B24] transition-colors"
-            aria-label="Search Kanto Luxury Wears"
-          >
-            <svg
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <span className="hidden sm:inline">Search</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={openCart}
-            className="inline-flex items-center gap-2 border border-[#181A1F] bg-[#181A1F] px-3.5 py-2 text-xs font-sans font-semibold uppercase tracking-[0.12em] text-white hover:bg-[#9E1B24] hover:border-[#9E1B24] transition-colors ease-kanto"
-            aria-label={`Open shopping bag with ${totalItems} items`}
-          >
-            <span>Bag</span>
-            <span className="inline-flex h-4 min-w-4 items-center justify-center bg-white px-1 text-[10px] font-semibold text-[#181A1F]">
-              {totalItems}
-            </span>
-          </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div
-          id="mobile-navigation"
-          className="border-t border-[#DCE1EA] bg-white px-4 py-4 lg:hidden"
-        >
-          <nav
-            className="flex flex-col gap-2.5 text-xs font-sans font-medium uppercase tracking-[0.14em]"
-            aria-label="Mobile navigation"
-          >
+      {/* Main White Header */}
+      <header className="w-full bg-white border-b border-[#E5E7EB]">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8">
+          {/* Left: Mobile Menu Toggle + Brand Logo */}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="inline-flex items-center justify-center p-1.5 text-[#111111] hover:text-[#C41212] transition-colors lg:hidden"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </button>
+
             <Link
               href="/"
-              onClick={closeMobileMenu}
-              className="flex items-center justify-between py-1 text-[#181A1F] hover:text-[#9E1B24]"
+              aria-label="KANTO Home"
+              className="inline-flex items-center transition-opacity hover:opacity-85"
             >
-              <span>Home</span>
-              <span className="text-[#9E1B24]">01</span>
+              <KantoLogo variant="light" />
             </Link>
+          </div>
 
-            <div>
-              <button
-                type="button"
-                onClick={() => setShopAccordionOpen((prev) => !prev)}
-                aria-expanded={shopAccordionOpen}
-                aria-controls="mobile-shop-accordion"
-                className="flex w-full items-center justify-between py-1 text-left uppercase tracking-[0.14em] text-[#181A1F] hover:text-[#9E1B24]"
+          {/* Center-Left: Primary Navigation Links */}
+          <nav
+            className="hidden lg:flex items-center gap-6 xl:gap-7 text-[13px] font-medium text-[#111111]"
+            aria-label="Primary navigation"
+          >
+            {NAV_LINKS.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="whitespace-nowrap hover:text-[#C41212] transition-colors"
               >
-                <span>Shop All</span>
-                <span className="inline-flex items-center gap-2">
-                  <span className="text-[#9E1B24]">02</span>
-                  <svg
-                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                      shopAccordionOpen ? "rotate-180" : ""
-                    }`}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    aria-hidden="true"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </span>
-              </button>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
 
-              {shopAccordionOpen && (
-                <div
-                  id="mobile-shop-accordion"
-                  className="mt-1.5 ml-3 flex flex-col gap-2 border-l border-[#DCE1EA] pl-3 py-1"
-                >
-                  <Link
-                    href="/shop"
-                    onClick={closeMobileMenu}
-                    className="py-0.5 text-[#525866] hover:text-[#9E1B24]"
-                  >
-                    All Products
-                  </Link>
-                  <Link
-                    href="/#cuban-wear"
-                    onClick={closeMobileMenu}
-                    className="py-0.5 text-[#525866] hover:text-[#9E1B24]"
-                  >
-                    Cuban Wear
-                  </Link>
-                  <Link
-                    href="/#pants"
-                    onClick={closeMobileMenu}
-                    className="py-0.5 text-[#525866] hover:text-[#9E1B24]"
-                  >
-                    Pants
-                  </Link>
-                </div>
-              )}
-            </div>
+          {/* Right: Pill Search Input + Account + Bag */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="hidden md:flex items-center gap-2 rounded-full bg-[#F3F4F6] px-3.5 py-1.5 w-48 lg:w-60 border border-transparent focus-within:border-[#C41212] focus-within:bg-white transition-colors"
+            >
+              <Search className="h-4 w-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search Kanto..."
+                aria-label="Search Kanto"
+                className="w-full bg-transparent text-xs text-[#111111] placeholder:text-[#6B7280] focus:outline-none"
+              />
+            </form>
+
+            <button
+              type="button"
+              onClick={openSearch}
+              className="inline-flex md:hidden items-center justify-center p-1.5 text-[#111111] hover:text-[#C41212] transition-colors"
+              aria-label="Search Kanto"
+            >
+              <Search className="h-5 w-5" />
+            </button>
 
             <Link
-              href="/#new-arrivals"
-              onClick={closeMobileMenu}
-              className="flex items-center justify-between py-1 text-[#181A1F] hover:text-[#9E1B24]"
+              href="/auth"
+              aria-label="Account"
+              className="inline-flex items-center justify-center p-1.5 text-[#111111] hover:text-[#C41212] transition-colors"
             >
-              <span>New Arrivals</span>
-              <span className="text-[#9E1B24]">03</span>
+              <User className="h-5 w-5" />
             </Link>
 
-            <div>
-              <button
-                type="button"
-                onClick={() => setMobileGuideOpen((prev) => !prev)}
-                aria-expanded={mobileGuideOpen}
-                aria-controls="mobile-styling-guide-accordion"
-                className="flex w-full items-center justify-between py-1 text-left uppercase tracking-[0.14em] text-[#181A1F] hover:text-[#9E1B24]"
-              >
-                <span>Styling Guide</span>
-                <span className="inline-flex items-center gap-2">
-                  <span className="text-[#9E1B24]">04</span>
-                  <svg
-                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                      mobileGuideOpen ? "rotate-180" : ""
-                    }`}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    aria-hidden="true"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </span>
-              </button>
-
-              {mobileGuideOpen && (
-                <div
-                  id="mobile-styling-guide-accordion"
-                  className="mt-2 border-l border-[#DCE1EA] pl-3"
-                >
-                  <StylingGuideAccordion compact />
-                </div>
-              )}
-            </div>
-          </nav>
-        </div>
-      )}
-
-      {/* Desktop Styling Guide Dropdown */}
-      {guideDropdownOpen && (
-        <div
-          id="desktop-styling-guide-dropdown"
-          className="hidden lg:block border-t border-[#DCE1EA] bg-white shadow-lg"
-        >
-          <div className="mx-auto max-w-[1440px] px-8 py-6">
-            <div className="flex items-center justify-between gap-4 pb-4">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 bg-[#9E1B24]" aria-hidden="true" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#525866]">
-                  SILHOUETTE, HERITAGE &amp; STYLING GUIDE
-                </span>
-              </div>
-              <Link
-                href="/category/cuban-wear"
-                onClick={() => setGuideDropdownOpen(false)}
-                className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#181A1F] hover:text-[#9E1B24]"
-              >
-                Shop Cuban Wear →
-              </Link>
-            </div>
-
-            <StylingGuideAccordion />
+            <button
+              type="button"
+              onClick={openCart}
+              className="relative inline-flex items-center justify-center p-1.5 text-[#111111] hover:text-[#C41212] transition-colors"
+              aria-label={`Open shopping bag with ${totalItems} items`}
+            >
+              <ShoppingBag className="h-5 w-5" />
+              <span className="absolute -top-0.5 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C41212] px-1 text-[10px] font-bold text-white leading-none">
+                {totalItems}
+              </span>
+            </button>
           </div>
         </div>
-      )}
-    </header>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div
+            id="mobile-navigation"
+            className="border-t border-[#E5E7EB] bg-white px-4 py-4 lg:hidden"
+          >
+            <nav
+              className="flex flex-col gap-2 text-sm font-medium text-[#111111]"
+              aria-label="Mobile navigation"
+            >
+              {NAV_LINKS.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2 border-b border-[#F3F4F6] hover:text-[#C41212] transition-colors"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <Link
+                href="/track-order"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 text-[#C41212] font-semibold"
+              >
+                Track Order →
+              </Link>
+            </nav>
+          </div>
+        )}
+      </header>
+    </div>
   );
 }
