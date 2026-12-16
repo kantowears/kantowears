@@ -10,7 +10,6 @@ import React, {
 import {
   type CurrencyCode,
   convertFromUsd,
-  detectCurrencyFromClient,
   formatMoney,
 } from "@/lib/currency";
 
@@ -29,40 +28,17 @@ const CurrencyContext = createContext<CurrencyContextValue | undefined>(
 );
 
 export function CurrencyProvider({ children }: { children: React.ReactNode }) {
-  const [currency, setCurrencyState] = useState<CurrencyCode>("USD");
+  const [currency, setCurrencyState] = useState<CurrencyCode>("NGN");
 
   useEffect(() => {
-    let cancelled = false;
-
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === "NGN" || saved === "USD") {
         setCurrencyState(saved);
-        return;
       }
     } catch {
       // Ignore storage access errors
     }
-
-    fetch("/api/geo", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { currency?: CurrencyCode | null } | null) => {
-        if (cancelled) return;
-        if (data?.currency === "NGN" || data?.currency === "USD") {
-          setCurrencyState(data.currency);
-        } else {
-          setCurrencyState(detectCurrencyFromClient());
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setCurrencyState(detectCurrencyFromClient());
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   const setCurrency = useCallback((code: CurrencyCode) => {

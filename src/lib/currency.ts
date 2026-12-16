@@ -33,20 +33,8 @@ export function detectCountryFromHeaders(headers: Headers): string | null {
 }
 
 export function detectCurrencyFromClient(): CurrencyCode {
-  if (typeof window === "undefined") return "USD";
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (tz && tz.toLowerCase() === "africa/lagos") {
-      return "NGN";
-    }
-    const lang = navigator.language || "";
-    if (lang.toLowerCase() === "en-ng" || lang.toLowerCase().endsWith("-ng")) {
-      return "NGN";
-    }
-  } catch {
-    // Ignore Intl/navigator access errors
-  }
-  return "USD";
+  if (typeof window === "undefined") return "NGN";
+  return "NGN";
 }
 
 export function convertFromUsd(

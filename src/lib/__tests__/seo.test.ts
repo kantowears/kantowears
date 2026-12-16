@@ -114,7 +114,8 @@ describe("SEO & AEO helpers", () => {
 
     const inStockSchema = buildProductSchema(baseProduct);
     expect(inStockSchema["@type"]).toBe("Product");
-    expect(inStockSchema.offers.price).toBe("240.00");
+    expect(inStockSchema.offers.priceCurrency).toBe("NGN");
+    expect(inStockSchema.offers.price).toBe("384000");
     expect(inStockSchema.offers.availability).toBe("https://schema.org/InStock");
 
     const outOfStockSchema = buildProductSchema({ ...baseProduct, totalStock: 0 });
