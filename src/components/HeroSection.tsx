@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { StoreBanner } from "@/lib/store-data";
 
 interface HeroSectionProps {
@@ -15,17 +16,17 @@ const DEFAULT_SLIDES: StoreBanner[] = [
     subtitle: "Premium fashion. Timeless style.",
     ctaLabel: "SHOP THE COLLECTION",
     destinationUrl: "/shop",
-    imageUrl: "/images/catalogue/espresso-open-knit-cuban.jpg",
+    imageUrl: "/images/hero/hero-brown-trousers.jpg",
     placement: "HERO",
     displayOrder: 1,
   },
   {
     id: "default-2",
-    title: "THE CUBAN EDIT",
-    subtitle: "Breathable open-knit shirts crafted for modern presence.",
-    ctaLabel: "SHOP KUBAN SHIRTS",
+    title: "THE KNIT EDIT",
+    subtitle: "Textured open-knit polos crafted for modern presence.",
+    ctaLabel: "SHOP KNITWEAR",
     destinationUrl: "/category/cuban-wear",
-    imageUrl: "/images/catalogue/kanto-burgundy-knit-cuban.jpg",
+    imageUrl: "/images/hero/hero-knit-polo.jpg",
     placement: "HERO",
     displayOrder: 2,
   },
@@ -33,9 +34,9 @@ const DEFAULT_SLIDES: StoreBanner[] = [
     id: "default-3",
     title: "TAILORED PRECISION",
     subtitle: "Sharp fit. Lasting comfort.",
-    ctaLabel: "SHOP PANTS",
+    ctaLabel: "SHOP TAILORED PANTS",
     destinationUrl: "/category/pants",
-    imageUrl: "/images/catalogue/cream-knit-espresso-set.jpg",
+    imageUrl: "/images/hero/hero-white-trousers.jpg",
     placement: "HERO",
     displayOrder: 3,
   },
@@ -99,23 +100,32 @@ export function HeroSection({ banners }: HeroSectionProps) {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Background Image */}
-      <img
-        src={slide.imageUrl}
-        alt={slide.title}
-        className="absolute inset-0 h-full w-full object-cover object-left sm:object-center transition-opacity duration-700"
-      />
-
-      {/* Gradient Overlay for Right-Aligned Editorial Copy */}
+      {/* Sliding Background Image Track */}
       <div
-        className="absolute inset-0 bg-gradient-to-r from-black/25 via-black/60 to-black/90"
+        className="absolute inset-0 flex h-full w-full transition-transform duration-700 ease-out will-change-transform"
+        style={{ transform: `translateX(-${activeSlide * 100}%)` }}
+      >
+        {slides.map((s) => (
+          <div key={s.id} className="relative h-full w-full shrink-0">
+            <img
+              src={s.imageUrl}
+              alt={s.title}
+              className="h-full w-full object-cover object-center"
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Gradient Overlay for Overlaid Editorial Copy Contrast */}
+      <div
+        className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/55 to-black/35 lg:bg-gradient-to-r lg:from-black/35 lg:via-black/65 lg:to-black/90"
         aria-hidden="true"
       />
 
-      {/* Content Container */}
+      {/* Overlaid Content Container (Strict Visual Hierarchy) */}
       <div className="relative z-10 mx-auto flex min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] max-w-[1440px] items-center justify-center lg:justify-end px-4 sm:px-8 lg:px-16 py-12">
-        <div className="w-full max-w-lg text-center">
-          {/* Eyebrow */}
+        <div className="w-full max-w-lg text-center lg:text-right flex flex-col items-center lg:items-end">
+          {/* 1. Eyebrow */}
           <div className="inline-flex items-center justify-center gap-3">
             <span className="h-[1px] w-8 bg-[#C41212]" aria-hidden="true" />
             <span className="text-xs font-semibold uppercase tracking-[0.26em] text-white/90">
@@ -124,19 +134,19 @@ export function HeroSection({ banners }: HeroSectionProps) {
             <span className="h-[1px] w-8 bg-[#C41212]" aria-hidden="true" />
           </div>
 
-          {/* Headline */}
-          <h1 className="mt-3 font-display text-4xl sm:text-5xl lg:text-[64px] font-bold uppercase leading-[0.95] tracking-tight">
+          {/* 2. Primary Headline */}
+          <h1 className="mt-3.5 font-display text-4xl sm:text-5xl lg:text-[64px] font-bold uppercase leading-[0.95] tracking-tight drop-shadow-sm">
             {renderSplitHeadline(slide.title)}
           </h1>
 
-          {/* Subtitle */}
+          {/* 3. Supporting Subtitle */}
           {slide.subtitle && (
-            <p className="mt-3.5 text-sm sm:text-base font-medium text-white/85">
+            <p className="mt-4 max-w-md text-sm sm:text-base font-medium leading-relaxed text-white/85">
               {slide.subtitle}
             </p>
           )}
 
-          {/* CTA Pill Button */}
+          {/* 4. Primary CTA Pill Button */}
           <div className="mt-7">
             <Link
               href={slide.destinationUrl || "/shop"}
@@ -149,7 +159,29 @@ export function HeroSection({ banners }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Bottom-Right Carousel Dots */}
+      {/* Left / Right Slide Arrows */}
+      {slides.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={goToPrev}
+            aria-label="Previous slide"
+            className="hidden sm:inline-flex absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white/90 hover:bg-[#C41212] hover:text-white backdrop-blur-sm transition-colors"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={goToNext}
+            aria-label="Next slide"
+            className="hidden sm:inline-flex absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white/90 hover:bg-[#C41212] hover:text-white backdrop-blur-sm transition-colors"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </>
+      )}
+
+      {/* 5. Bottom-Right Carousel Dots */}
       {slides.length > 1 && (
         <div
           className="absolute bottom-5 right-6 sm:right-10 z-10 flex items-center gap-2"
@@ -161,10 +193,10 @@ export function HeroSection({ banners }: HeroSectionProps) {
               type="button"
               onClick={() => setActiveSlide(idx)}
               aria-label={`Go to slide ${idx + 1}`}
-              className={`h-2.5 w-2.5 rounded-full transition-colors ${
+              className={`h-2.5 rounded-full transition-all duration-300 ${
                 idx === activeSlide
-                  ? "bg-[#C41212]"
-                  : "bg-white/75 hover:bg-white"
+                  ? "w-7 bg-[#C41212]"
+                  : "w-2.5 bg-white/75 hover:bg-white"
               }`}
             />
           ))}
