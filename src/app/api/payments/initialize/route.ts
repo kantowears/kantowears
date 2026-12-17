@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { usdToNgn } from "@/lib/currency";
 import {
   generatePaymentReference,
   initializePaystackTransaction,
@@ -99,7 +98,7 @@ export async function POST(request: NextRequest) {
     try {
       const initResult = await initializePaystackTransaction({
         email: order.customerEmail,
-        amountUsd: order.totalAmount,
+        amountNgn: order.totalAmount,
         reference: paymentReference,
         callbackUrl,
         metadata: {
@@ -123,7 +122,7 @@ export async function POST(request: NextRequest) {
         paymentReference,
         authorizationUrl: initResult.authorizationUrl,
         paymentUrl: initResult.authorizationUrl,
-        amountNgn: usdToNgn(order.totalAmount),
+        amountNgn: Math.round(order.totalAmount),
         amountKobo: initResult.amountKobo,
         currency: "NGN",
       });

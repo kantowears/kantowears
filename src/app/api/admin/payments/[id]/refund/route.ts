@@ -67,7 +67,7 @@ export async function POST(
     ) {
       const gwResult = await initiatePaystackRefund({
         transactionReference: paymentTx.reference,
-        amountUsd: refundAmount,
+        amountNgn: refundAmount,
         merchantNote: reason,
       });
       gatewayRef = gwResult.refundReference;

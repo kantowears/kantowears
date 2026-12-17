@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ngnToUsd, usdToNgn } from "@/lib/currency";
 
 interface DeliveryRule {
   state: string;
@@ -46,16 +45,13 @@ export function SettingsManager({
     ...initialConfig,
     currency: "NGN",
     currencySymbol: "₦",
-    defaultDeliveryFee: usdToNgn(initialConfig.defaultDeliveryFee),
-    freeShippingThreshold: usdToNgn(initialConfig.freeShippingThreshold),
+    defaultDeliveryFee: initialConfig.defaultDeliveryFee,
+    freeShippingThreshold: initialConfig.freeShippingThreshold,
     storeLogoUrl: initialConfig.storeLogoUrl || "/images/kanto-logo.png",
     promotionalNote: initialConfig.promotionalNote || "",
   });
   const [rules, setRules] = useState<DeliveryRule[]>(() =>
-    parseRules(initialConfig.deliveryRulesJson).map((r) => ({
-      ...r,
-      fee: usdToNgn(r.fee),
-    }))
+    parseRules(initialConfig.deliveryRulesJson)
   );
   const [newState, setNewState] = useState("");
   const [newFee, setNewFee] = useState("24000");
@@ -98,10 +94,10 @@ export function SettingsManager({
     try {
       const payload = {
         ...form,
-        defaultDeliveryFee: ngnToUsd(form.defaultDeliveryFee),
-        freeShippingThreshold: ngnToUsd(form.freeShippingThreshold),
+        defaultDeliveryFee: form.defaultDeliveryFee,
+        freeShippingThreshold: form.freeShippingThreshold,
         deliveryRulesJson: JSON.stringify(
-          rules.map((r) => ({ state: r.state, fee: ngnToUsd(r.fee) }))
+          rules.map((r) => ({ state: r.state, fee: r.fee }))
         ),
       };
       const res = await fetch("/api/admin/settings", {
@@ -231,7 +227,7 @@ export function SettingsManager({
               Admin Dashboard Currency
             </label>
             <div className="flex items-center gap-2 border border-[#DCE1EA] bg-[#F2F4F8] px-3 py-2 font-mono text-sm">
-              <span>NGN (₦) — Storefront auto-switches NGN / USD by location</span>
+              <span>NGN (₦) — Storefront currency</span>
             </div>
           </div>
 

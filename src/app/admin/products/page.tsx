@@ -3,6 +3,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { ProductsManager } from "@/components/admin/ProductsManager";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 import { canAccessPage, requireAdminPage } from "@/lib/admin-page";
+import { ensureCoreCategories } from "@/lib/categories";
 import { hasPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
@@ -23,17 +24,19 @@ export default async function AdminProductsPage() {
     );
   }
 
+  await ensureCoreCategories();
+
   const [products, categories] = await Promise.all([
     prisma.product.findMany({
       include: {
-        category: { select: { id: true, name: true } },
+        category: { select: { id: true, name: true, slug: true } },
         images: { orderBy: { displayOrder: "asc" } },
         variations: { orderBy: [{ color: "asc" }, { size: "asc" }] },
       },
       orderBy: { createdAt: "desc" },
     }),
     prisma.category.findMany({
-      select: { id: true, name: true },
+      select: { id: true, name: true, slug: true },
       orderBy: { displayOrder: "asc" },
     }),
   ]);

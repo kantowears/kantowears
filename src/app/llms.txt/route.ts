@@ -62,7 +62,7 @@ export async function GET() {
         product.totalStock > 0 ? "In Stock" : "Out of Stock";
       const sizes = product.sizes.join(", ");
       lines.push(
-        `- [${product.name}](${absoluteUrl(`/product/${product.slug}`)}) — $${product.price.toFixed(2)} USD | Category: ${product.category} | Colorway: ${product.colorway} | Sizes: ${sizes} | ${stockLabel} | ${product.description}`
+        `- [${product.name}](${absoluteUrl(`/product/${product.slug}`)}) — ₦${Math.round(product.price).toLocaleString("en-NG")} NGN | Category: ${product.category} | Colorway: ${product.colorway} | Sizes: ${sizes} | ${stockLabel} | ${product.description}`
       );
     }
     lines.push("");

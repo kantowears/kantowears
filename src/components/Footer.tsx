@@ -4,15 +4,14 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { openCookieSettings } from "@/components/CookieConsentBanner";
-import { useCurrency } from "@/context/CurrencyContext";
 import { KantoLogo } from "@/components/KantoLogo";
 
 const QUICK_LINKS = [
   { label: "New Arrivals", href: "/#collections" },
   { label: "Kuban Shirts", href: "/category/cuban-wear" },
   { label: "Tailored Pants", href: "/category/pants" },
-  { label: "Shoes", href: "/shop?q=shoes" },
-  { label: "Accessories", href: "/shop?q=accessories" },
+  { label: "Shoes", href: "/category/shoes" },
+  { label: "Accessories", href: "/category/accessories" },
   { label: "About Kanto", href: "/about" },
 ];
 
@@ -25,7 +24,6 @@ const CUSTOMER_CARE_LINKS = [
 ];
 
 export function Footer() {
-  const { currency, setCurrency } = useCurrency();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -196,33 +194,6 @@ export function Footer() {
                 Thank you for joining the KANTO community.
               </p>
             )}
-
-            {/* Compact Currency Switcher */}
-            <div className="pt-2 flex items-center gap-2 text-[11px] text-white/60">
-              <span>Currency:</span>
-              <button
-                type="button"
-                onClick={() => setCurrency("NGN")}
-                className={`px-2 py-0.5 rounded border transition-colors ${
-                  currency === "NGN"
-                    ? "border-[#C41212] bg-[#C41212] text-white"
-                    : "border-white/20 text-white/70 hover:border-white"
-                }`}
-              >
-                NGN (₦)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency("USD")}
-                className={`px-2 py-0.5 rounded border transition-colors ${
-                  currency === "USD"
-                    ? "border-[#C41212] bg-[#C41212] text-white"
-                    : "border-white/20 text-white/70 hover:border-white"
-                }`}
-              >
-                USD ($)
-              </button>
-            </div>
           </div>
         </div>
 

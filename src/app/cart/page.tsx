@@ -14,9 +14,9 @@ export default function CartPage() {
   const { items, subtotal, updateQuantity, removeItem, clearCart } = useCart();
   const { formatPriceDetailed } = useCurrency();
   const [config, setConfig] = useState({
-    defaultDeliveryFee: 15,
-    freeShippingThreshold: 120,
-    currencySymbol: "$",
+    defaultDeliveryFee: 24000,
+    freeShippingThreshold: 192000,
+    currencySymbol: "₦",
   });
 
   useEffect(() => {

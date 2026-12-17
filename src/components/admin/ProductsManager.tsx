@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import { ArrowDown, ArrowUp, Star, Trash2, Upload } from "lucide-react";
-import { formatAdminNgn, ngnToUsd, usdToNgn } from "@/lib/currency";
+import { formatAdminNgn } from "@/lib/currency";
 
 interface CategoryOption {
   id: string;
   name: string;
+  slug?: string;
 }
 
 interface VariationItem {
@@ -51,7 +52,35 @@ interface ProductItem {
   }>;
 }
 
-const PRESET_SIZES = ["S", "M", "L", "XL", "XXL"];
+const APPAREL_PRESET_SIZES = ["S", "M", "L", "XL", "XXL"];
+const SHOE_PRESET_SIZES = ["39", "40", "41", "42", "43", "44", "45", "46"];
+const ACCESSORY_PRESET_SIZES = ["ONE SIZE", "S", "M", "L"];
+
+function isShoeCategory(cat?: CategoryOption): boolean {
+  if (!cat) return false;
+  const slug = (cat.slug || "").toLowerCase();
+  const name = cat.name.toLowerCase();
+  return slug === "shoes" || name.includes("shoe") || name.includes("footwear");
+}
+
+function isAccessoryCategory(cat?: CategoryOption): boolean {
+  if (!cat) return false;
+  const slug = (cat.slug || "").toLowerCase();
+  const name = cat.name.toLowerCase();
+  return slug === "accessories" || name.includes("accessor");
+}
+
+function getPresetSizesForCategory(cat?: CategoryOption): string[] {
+  if (isShoeCategory(cat)) return SHOE_PRESET_SIZES;
+  if (isAccessoryCategory(cat)) return ACCESSORY_PRESET_SIZES;
+  return APPAREL_PRESET_SIZES;
+}
+
+function getDefaultSizesForCategory(cat?: CategoryOption): string[] {
+  if (isShoeCategory(cat)) return ["40", "41", "42", "43", "44", "45"];
+  if (isAccessoryCategory(cat)) return ["ONE SIZE"];
+  return ["S", "M", "L", "XL"];
+}
 
 function parseTags(raw?: string): string[] {
   if (!raw) return [];
@@ -73,6 +102,7 @@ export function ProductsManager({
   canManage?: boolean;
 }) {
   const [products, setProducts] = useState<ProductItem[]>(initialProducts);
+  const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -90,7 +120,9 @@ export function ProductsManager({
 
   const [images, setImages] = useState<ImageItem[]>([]);
 
-  const [sizes, setSizes] = useState<string[]>(["S", "M", "L", "XL"]);
+  const [sizes, setSizes] = useState<string[]>(() =>
+    getDefaultSizesForCategory(categories[0])
+  );
   const [customSize, setCustomSize] = useState("");
   const [colors, setColors] = useState<string[]>(["Black"]);
   const [newColor, setNewColor] = useState("");
@@ -101,18 +133,20 @@ export function ProductsManager({
   const [isNewArrival, setIsNewArrival] = useState(true);
   const [isPublished, setIsPublished] = useState(true);
 
-  const resetForm = () => {
+  const resetForm = (preferredCategoryId?: string) => {
+    const nextCategoryId = preferredCategoryId || categories[0]?.id || "";
+    const nextCategory = categories.find((c) => c.id === nextCategoryId);
     setEditingId(null);
     setName("");
     setSku("");
-    setCategoryId(categories[0]?.id || "");
+    setCategoryId(nextCategoryId);
     setSellingPrice("");
     setPreviousPrice("");
     setBadge("");
     setTagsInput("");
     setDescription("");
     setImages([]);
-    setSizes(["S", "M", "L", "XL"]);
+    setSizes(getDefaultSizesForCategory(nextCategory));
     setColors(["Black"]);
     setVariationStocks({});
     setIsFeatured(true);
@@ -122,6 +156,14 @@ export function ProductsManager({
     setError(null);
   };
 
+  const handleCategoryChange = (nextCategoryId: string) => {
+    setCategoryId(nextCategoryId);
+    if (!editingId) {
+      const nextCategory = categories.find((c) => c.id === nextCategoryId);
+      setSizes(getDefaultSizesForCategory(nextCategory));
+    }
+  };
+
   const openEdit = (p: ProductItem) => {
     setEditingId(p.id);
     setName(p.name);
@@ -129,10 +171,10 @@ export function ProductsManager({
     setCategoryId(p.categoryId);
 
     if (p.discountPrice && p.discountPrice > 0 && p.discountPrice < p.price) {
-      setSellingPrice(String(usdToNgn(p.discountPrice)));
-      setPreviousPrice(String(usdToNgn(p.price)));
+      setSellingPrice(String(p.discountPrice));
+      setPreviousPrice(String(p.price));
     } else {
-      setSellingPrice(String(usdToNgn(p.price)));
+      setSellingPrice(String(p.price));
       setPreviousPrice("");
     }
 
@@ -293,9 +335,9 @@ export function ProductsManager({
     setError(null);
 
     try {
-      const sellNum = ngnToUsd(Number(sellingPrice));
+      const sellNum = Number(sellingPrice);
       const prevNum = previousPrice.trim()
-        ? ngnToUsd(Number(previousPrice))
+        ? Number(previousPrice)
         : null;
       const price = prevNum && prevNum > sellNum ? prevNum : sellNum;
       const discountPrice = prevNum && prevNum > sellNum ? sellNum : null;
@@ -423,7 +465,7 @@ export function ProductsManager({
           <button
             type="button"
             onClick={() => {
-              resetForm();
+              resetForm(categoryFilter !== "ALL" ? categoryFilter : undefined);
               setShowForm((v) => !v);
             }}
             className="bg-[#181A1F] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white hover:bg-[#9E1B24] transition-colors"
@@ -484,7 +526,7 @@ export function ProductsManager({
               </label>
               <select
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
+                onChange={(e) => handleCategoryChange(e.target.value)}
                 className="w-full border border-[#DCE1EA] px-3 py-2 text-sm"
               >
                 {categories.map((c) => (
@@ -671,32 +713,42 @@ export function ProductsManager({
                   Available Sizes *
                 </label>
                 <div className="flex flex-wrap gap-2 mb-2">
-                  {PRESET_SIZES.map((sz) => (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => toggleSize(sz)}
-                      className={`px-3 py-1 font-mono text-xs border ${
-                        sizes.includes(sz)
-                          ? "border-[#181A1F] bg-[#181A1F] text-white"
-                          : "border-[#DCE1EA] bg-white text-[#525866]"
-                      }`}
-                    >
-                      {sz}
-                    </button>
-                  ))}
-                  {sizes
-                    .filter((s) => !PRESET_SIZES.includes(s))
-                    .map((sz) => (
-                      <button
-                        key={sz}
-                        type="button"
-                        onClick={() => toggleSize(sz)}
-                        className="px-3 py-1 font-mono text-xs border border-[#181A1F] bg-[#181A1F] text-white"
-                      >
-                        {sz} ×
-                      </button>
-                    ))}
+                  {(() => {
+                    const activeCategory = categories.find(
+                      (c) => c.id === categoryId
+                    );
+                    const presetSizes = getPresetSizesForCategory(activeCategory);
+                    return (
+                      <>
+                        {presetSizes.map((sz) => (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => toggleSize(sz)}
+                            className={`px-3 py-1 font-mono text-xs border ${
+                              sizes.includes(sz)
+                                ? "border-[#181A1F] bg-[#181A1F] text-white"
+                                : "border-[#DCE1EA] bg-white text-[#525866]"
+                            }`}
+                          >
+                            {sz}
+                          </button>
+                        ))}
+                        {sizes
+                          .filter((s) => !presetSizes.includes(s))
+                          .map((sz) => (
+                            <button
+                              key={sz}
+                              type="button"
+                              onClick={() => toggleSize(sz)}
+                              className="px-3 py-1 font-mono text-xs border border-[#181A1F] bg-[#181A1F] text-white"
+                            >
+                              {sz} ×
+                            </button>
+                          ))}
+                      </>
+                    );
+                  })()}
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -856,6 +908,38 @@ export function ProductsManager({
         </form>
       )}
 
+      {/* Category Filter Bar */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setCategoryFilter("ALL")}
+          className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] border transition-colors ${
+            categoryFilter === "ALL"
+              ? "border-[#181A1F] bg-[#181A1F] text-white"
+              : "border-[#DCE1EA] bg-white text-[#525866] hover:border-[#181A1F]"
+          }`}
+        >
+          All ({products.length})
+        </button>
+        {categories.map((cat) => {
+          const count = products.filter((p) => p.categoryId === cat.id).length;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setCategoryFilter(cat.id)}
+              className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] border transition-colors ${
+                categoryFilter === cat.id
+                  ? "border-[#181A1F] bg-[#181A1F] text-white"
+                  : "border-[#DCE1EA] bg-white text-[#525866] hover:border-[#181A1F]"
+              }`}
+            >
+              {cat.name} ({count})
+            </button>
+          );
+        })}
+      </div>
+
       {/* Products Table */}
       <div className="border border-[#DCE1EA] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
@@ -871,7 +955,10 @@ export function ProductsManager({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#DCE1EA]">
-            {products.map((p) => {
+            {(categoryFilter === "ALL"
+              ? products
+              : products.filter((p) => p.categoryId === categoryFilter)
+            ).map((p) => {
               const totalStock = p.variations.reduce((s, v) => s + v.stock, 0);
               const thumb =
                 p.images.find((i) => i.isPrimary)?.url ||

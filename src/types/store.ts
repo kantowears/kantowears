@@ -1,6 +1,6 @@
 export type ProductCategory = string;
 
-export type SizeOption = "S" | "M" | "L" | "XL" | "ONE SIZE";
+export type SizeOption = "S" | "M" | "L" | "XL" | "XXL" | "ONE SIZE" | (string & {});
 
 export type ProductBadge = "NEW DROP" | "ARCHIVE" | "LOW STOCK" | "LIMITED";
 

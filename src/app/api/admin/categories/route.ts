@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdminApi, revalidateStorefront } from "@/lib/admin-api";
 import { logAdminActivity } from "@/lib/activity";
+import { ensureCoreCategories } from "@/lib/categories";
 
 function slugify(value: string): string {
   return value
@@ -16,6 +17,7 @@ export async function GET() {
   if (error) return error;
 
   try {
+    await ensureCoreCategories();
     const categories = await prisma.category.findMany({
       orderBy: { displayOrder: "asc" },
       include: { _count: { select: { products: true } } },

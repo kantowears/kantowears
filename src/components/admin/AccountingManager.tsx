@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { formatAdminNgn, ngnToUsd } from "@/lib/currency";
+import { formatAdminNgn } from "@/lib/currency";
 
 interface ProductOption {
   id: string;
@@ -115,11 +115,11 @@ export function AccountingManager({
           productId: productId || undefined,
           batchCode: batchCode || undefined,
           quantityProduced: Number(qtyProduced),
-          materialCost: ngnToUsd(Number(materialNgn) || 0),
-          sewingCost: ngnToUsd(Number(sewingNgn) || 0),
-          buttonsCost: ngnToUsd(Number(buttonsNgn) || 0),
-          labelsCost: ngnToUsd(Number(labelsNgn) || 0),
-          packagingCost: ngnToUsd(Number(packagingNgn) || 0),
+          materialCost: Number(materialNgn) || 0,
+          sewingCost: Number(sewingNgn) || 0,
+          buttonsCost: Number(buttonsNgn) || 0,
+          labelsCost: Number(labelsNgn) || 0,
+          packagingCost: Number(packagingNgn) || 0,
           applyToProductCost: applyToProduct,
         }),
       });
@@ -145,7 +145,7 @@ export function AccountingManager({
         body: JSON.stringify({
           category: expCategory,
           description: expDesc,
-          amount: ngnToUsd(Number(expAmountNgn) || 0),
+          amount: Number(expAmountNgn) || 0,
           expenseDate: expDate,
         }),
       });
@@ -172,8 +172,8 @@ export function AccountingManager({
         body: JSON.stringify({
           gateway: stlGateway,
           settlementReference: stlRef || undefined,
-          grossAmount: ngnToUsd(Number(stlGrossNgn) || 0),
-          gatewayFees: ngnToUsd(Number(stlFeesNgn) || 0),
+          grossAmount: Number(stlGrossNgn) || 0,
+          gatewayFees: Number(stlFeesNgn) || 0,
           bankName: stlBank || undefined,
         }),
       });

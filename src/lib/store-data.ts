@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { ensureCoreCategories } from "@/lib/categories";
 import type { Product, ProductBadge, SizeOption } from "@/types/store";
 
 export interface StoreCategory {
@@ -201,6 +202,7 @@ export async function getPublishedProductBySlug(
 export const getActiveCategories = unstable_cache(
   async (): Promise<StoreCategory[]> => {
     try {
+      await ensureCoreCategories();
       const rows = await prisma.category.findMany({
         where: {
           isActive: true,
@@ -261,10 +263,10 @@ export const getStoreConfig = unstable_cache(
       storeName: "KANTO LUXURY WEARS",
       supportEmail: "support@kantoluxuryfashion.shop",
       supportPhone: "+234 800 526 8600",
-      currency: "USD",
-      currencySymbol: "$",
-      defaultDeliveryFee: 15,
-      freeShippingThreshold: 120,
+      currency: "NGN",
+      currencySymbol: "₦",
+      defaultDeliveryFee: 24000,
+      freeShippingThreshold: 192000,
       deliveryRulesJson: "[]",
       lowStockDefaultThreshold: 5,
       updatedAt: new Date(),

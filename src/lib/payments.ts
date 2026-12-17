@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import { ngnToUsd, usdToNgn } from "@/lib/currency";
 import {
   mapPaystackResponseToStatus,
   PaymentStatus,
@@ -11,7 +10,7 @@ const PAYSTACK_BASE_URL = "https://api.paystack.co";
 const DEFAULT_WEBHOOK_TOLERANCE_SECONDS = 300; // 5 minutes
 
 /**
- * Computes default gateway processing fee in USD-equivalent (matching order currency storage).
+ * Computes default gateway processing fee in NGN (matching order currency storage).
  * Paystack/Flutterwave standard local fee is ~1.5% + flat fee (capped), approximated cleanly
  * when the gateway does not return an explicit fee field.
  */
@@ -29,8 +28,7 @@ export function generatePaymentReference(orderReference: string): string {
   return `PAY-${orderReference}-${rand}`;
 }
 
-export function toPaystackKobo(usdAmount: number): number {
-  const ngnAmount = usdToNgn(usdAmount);
+export function toPaystackKobo(ngnAmount: number): number {
   return Math.max(0, Math.round(ngnAmount * 100));
 }
 
@@ -116,7 +114,7 @@ export interface PaystackInitializeResult {
 
 export async function initializePaystackTransaction(params: {
   email: string;
-  amountUsd: number;
+  amountNgn: number;
   reference: string;
   callbackUrl: string;
   metadata?: Record<string, unknown>;
@@ -126,7 +124,7 @@ export async function initializePaystackTransaction(params: {
     throw new Error("PAYSTACK_SECRET_KEY is not configured on the server.");
   }
 
-  const amountKobo = toPaystackKobo(params.amountUsd);
+  const amountKobo = toPaystackKobo(params.amountNgn);
   if (amountKobo <= 0) {
     throw new Error("Order total must be greater than zero.");
   }
@@ -145,9 +143,10 @@ export async function initializePaystackTransaction(params: {
       callback_url: params.callbackUrl,
       metadata: params.metadata ?? {},
     }),
+    signal: AbortSignal.timeout(15000),
   });
 
-  const payload = (await res.json()) as {
+  let payload: {
     status?: boolean;
     message?: string;
     data?: {
@@ -155,7 +154,14 @@ export async function initializePaystackTransaction(params: {
       access_code?: string;
       reference?: string;
     };
-  };
+  } = {};
+  try {
+    payload = (await res.json()) as typeof payload;
+  } catch {
+    throw new Error(
+      `Paystack returned an invalid response (HTTP ${res.status}).`
+    );
+  }
 
   if (
     !res.ok ||
@@ -182,10 +188,10 @@ export interface GatewayVerifyResult {
   gateway: PaymentGateway;
   gatewayStatus: "success" | "failed" | "abandoned" | "pending" | "mismatch";
   reference: string;
-  amount: number; // In store base unit (USD) for internal accounting
+  amount: number; // In NGN major units
   amountNgn: number; // In NGN major units
   amountKobo: number;
-  gatewayFee: number; // In store base unit (USD)
+  gatewayFee: number; // In NGN major units
   currency: string;
   paymentMethod?: string;
   failureReason?: string;
@@ -281,10 +287,9 @@ export async function verifyWithPaymentGateway(params: {
     const returnedKobo = Number(tx.amount ?? 0);
     const expectedKobo = toPaystackKobo(expectedAmount);
     const amountNgn = returnedKobo / 100;
-    const feeNgn = tx.fees !== undefined ? Number(tx.fees) / 100 : 0;
-    const feeUsd =
+    const feeNgn =
       tx.fees !== undefined
-        ? ngnToUsd(feeNgn)
+        ? Number(tx.fees) / 100
         : estimateGatewayFee(expectedAmount, "PAYSTACK");
 
     if (txStatus === "abandoned") {
@@ -422,7 +427,7 @@ export async function verifyWithPaymentGateway(params: {
       amount: expectedAmount,
       amountNgn,
       amountKobo: returnedKobo,
-      gatewayFee: feeUsd,
+      gatewayFee: feeNgn,
       currency: "NGN",
       rawPayload,
     };
@@ -504,7 +509,7 @@ export interface PaystackRefundResult {
 
 export async function initiatePaystackRefund(params: {
   transactionReference: string;
-  amountUsd?: number;
+  amountNgn?: number;
   customerNote?: string;
   merchantNote?: string;
 }): Promise<PaystackRefundResult> {
@@ -516,8 +521,8 @@ export async function initiatePaystackRefund(params: {
   const body: Record<string, unknown> = {
     transaction: params.transactionReference,
   };
-  if (params.amountUsd !== undefined && params.amountUsd > 0) {
-    body.amount = toPaystackKobo(params.amountUsd);
+  if (params.amountNgn !== undefined && params.amountNgn > 0) {
+    body.amount = toPaystackKobo(params.amountNgn);
   }
   if (params.customerNote) {
     body.customer_note = params.customerNote;

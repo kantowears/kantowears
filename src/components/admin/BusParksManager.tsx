@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { formatAdminNgn, ngnToUsd, usdToNgn } from "@/lib/currency";
+import { formatAdminNgn } from "@/lib/currency";
 
 export interface AdminBusParkRow {
   id: string;
@@ -103,7 +103,7 @@ export function BusParksManager({
       longitude: String(park.longitude),
       contactInfo: park.contactInfo || "",
       pickupInstructions: park.pickupInstructions,
-      transportChargeNgn: String(usdToNgn(park.transportCharge)),
+      transportChargeNgn: String(park.transportCharge),
       isActive: park.isActive,
       isApproved: park.isApproved,
     });
@@ -128,7 +128,7 @@ export function BusParksManager({
         longitude: Number(form.longitude),
         contactInfo: form.contactInfo || null,
         pickupInstructions: form.pickupInstructions,
-        transportCharge: ngnToUsd(Number(form.transportChargeNgn) || 0),
+        transportCharge: Number(form.transportChargeNgn) || 0,
         isActive: form.isActive,
         isApproved: form.isApproved,
       };

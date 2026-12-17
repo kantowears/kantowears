@@ -15,8 +15,8 @@ const NAV_LINKS = [
   { label: "New Arrivals", href: "/#collections" },
   { label: "Kuban Shirts", href: "/category/cuban-wear" },
   { label: "Tailored Pants", href: "/category/pants" },
-  { label: "Shoes", href: "/shop?q=shoes" },
-  { label: "Accessories", href: "/shop?q=accessories" },
+  { label: "Shoes", href: "/category/shoes" },
+  { label: "Accessories", href: "/category/accessories" },
   { label: "About", href: "/about" },
 ];
 

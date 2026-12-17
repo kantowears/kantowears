@@ -17,6 +17,7 @@ export async function POST(
   try {
     const body = (await request.json()) as {
       reason?: string;
+      amountNgn?: number;
       amountUsd?: number;
       restoreStock?: boolean;
     };
@@ -55,11 +56,12 @@ export async function POST(
 
     let paystackRefundRef: string | null = null;
     if (paidTx.provider === "PAYSTACK") {
+      const requestedAmount = body.amountNgn ?? body.amountUsd;
       const refundResult = await initiatePaystackRefund({
         transactionReference: paidTx.reference,
-        amountUsd:
-          body.amountUsd && body.amountUsd > 0 && body.amountUsd < order.totalAmount
-            ? body.amountUsd
+        amountNgn:
+          requestedAmount && requestedAmount > 0 && requestedAmount < order.totalAmount
+            ? requestedAmount
             : undefined,
         customerNote: reason,
         merchantNote: `Initiated by ${admin.email} for ${order.orderReference}`,

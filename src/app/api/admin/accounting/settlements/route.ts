@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
           grossAmount: Number(grossAmount.toFixed(2)),
           gatewayFees: Number(gatewayFees.toFixed(2)),
           settledAmount,
-          currency: "USD",
+          currency: "NGN",
           bankName: body.bankName?.trim() || null,
           settledAt,
           status: (body.status || "SETTLED").trim().toUpperCase(),

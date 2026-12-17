@@ -1,20 +1,7 @@
-export type CurrencyCode = "NGN" | "USD";
+export type CurrencyCode = "NGN";
 
-const DEFAULT_USD_TO_NGN_RATE = 1600;
-
-export function getUsdToNgnRate(): number {
-  const raw = Number(process.env.NEXT_PUBLIC_USD_TO_NGN_RATE);
-  return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_USD_TO_NGN_RATE;
-}
-
-export function currencyForCountry(
-  countryCode?: string | null
-): CurrencyCode | null {
-  if (!countryCode) return null;
-  const code = countryCode.trim().toUpperCase();
-  if (!code || code === "XX" || code === "T1") return null;
-  return code === "NG" ? "NGN" : "USD";
-}
+export const DEFAULT_CURRENCY: CurrencyCode = "NGN";
+export const CURRENCY_SYMBOL = "₦";
 
 export function detectCountryFromHeaders(headers: Headers): string | null {
   const candidates = [
@@ -33,54 +20,28 @@ export function detectCountryFromHeaders(headers: Headers): string | null {
 }
 
 export function detectCurrencyFromClient(): CurrencyCode {
-  if (typeof window === "undefined") return "NGN";
   return "NGN";
 }
 
-export function convertFromUsd(
-  usdAmount: number,
-  currency: CurrencyCode,
-  rate = getUsdToNgnRate()
-): number {
-  if (currency === "NGN") {
-    return Math.round(usdAmount * rate);
-  }
-  return usdAmount;
-}
-
-export function usdToNgn(usdAmount: number, rate = getUsdToNgnRate()): number {
-  return Math.round(usdAmount * rate);
-}
-
-export function ngnToUsd(ngnAmount: number, rate = getUsdToNgnRate()): number {
-  if (!Number.isFinite(ngnAmount) || ngnAmount <= 0) return 0;
-  return Number((ngnAmount / rate).toFixed(4));
-}
-
-export function formatAdminNgn(
-  usdAmount: number,
-  rate = getUsdToNgnRate()
+export function formatNgn(
+  amount: number,
+  options?: { showDecimals?: boolean }
 ): string {
-  return formatMoney(usdAmount, "NGN", { rate });
+  const safe = Number.isFinite(amount) ? amount : 0;
+  const hasDecimals = options?.showDecimals && !Number.isInteger(safe);
+  return `₦${safe.toLocaleString("en-NG", {
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: hasDecimals ? 2 : 0,
+  })}`;
+}
+
+export function formatAdminNgn(amount: number): string {
+  return formatNgn(amount);
 }
 
 export function formatMoney(
-  usdAmount: number,
-  currency: CurrencyCode,
-  options?: { showDecimals?: boolean; rate?: number }
+  amount: number,
+  options?: { showDecimals?: boolean }
 ): string {
-  const converted = convertFromUsd(usdAmount, currency, options?.rate);
-
-  if (currency === "NGN") {
-    return `₦${converted.toLocaleString("en-NG", {
-      maximumFractionDigits: 0,
-    })}`;
-  }
-
-  const hasDecimals = !Number.isInteger(converted);
-  const digits = options?.showDecimals || hasDecimals ? 2 : 0;
-  return `$${converted.toLocaleString("en-US", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })}`;
+  return formatNgn(amount, options);
 }

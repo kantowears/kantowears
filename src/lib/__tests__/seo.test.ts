@@ -98,7 +98,7 @@ describe("SEO & AEO helpers", () => {
       sku: "KNT-001",
       name: "Burgundy Open-Knit Cuban",
       category: "CUBAN WEAR",
-      price: 240,
+      price: 384000,
       colorway: "Crimson / Onyx",
       image: "/images/product-trench.jpg",
       images: ["/images/product-trench.jpg"],

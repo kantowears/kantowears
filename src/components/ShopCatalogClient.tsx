@@ -20,7 +20,7 @@ interface ShopCatalogClientProps {
   afterGridContent?: React.ReactNode;
 }
 
-const SIZE_OPTIONS = ["ALL", "S", "M", "L", "XL", "ONE SIZE"];
+const BASE_SIZE_OPTIONS = ["S", "M", "L", "XL", "XXL", "ONE SIZE"];
 
 export function ShopCatalogClient({
   initialProducts,
@@ -48,6 +48,16 @@ export function ShopCatalogClient({
   const [draftMaxPrice, setDraftMaxPrice] = useState<string>("");
   const [draftInStockOnly, setDraftInStockOnly] = useState(false);
   const [draftSortOrder, setDraftSortOrder] = useState("featured");
+
+  const sizeOptions = useMemo(() => {
+    const extra = new Set<string>();
+    for (const p of initialProducts) {
+      for (const s of p.sizes) {
+        if (!BASE_SIZE_OPTIONS.includes(s)) extra.add(s);
+      }
+    }
+    return ["ALL", ...BASE_SIZE_OPTIONS, ...Array.from(extra).sort()];
+  }, [initialProducts]);
 
   const activeFilterCount =
     (categoryFilter !== "all" &&
@@ -255,7 +265,7 @@ export function ShopCatalogClient({
                     onChange={(e) => setDraftSize(e.target.value)}
                     className="w-full border border-[#DCE1EA] bg-white px-3 py-2 font-mono text-xs uppercase text-[#181A1F] focus:border-[#181A1F] focus:outline-none"
                   >
-                    {SIZE_OPTIONS.map((s) => (
+                    {sizeOptions.map((s) => (
                       <option key={s} value={s}>
                         {s === "ALL" ? "ALL SIZES" : formatSizeWithCode(s)}
                       </option>

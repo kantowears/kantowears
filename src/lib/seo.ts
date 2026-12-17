@@ -1,5 +1,4 @@
 import { BUSINESS_INFO } from "@/lib/business-info";
-import { usdToNgn } from "@/lib/currency";
 import type { StoreProductWithStock } from "@/lib/store-data";
 
 export interface FaqItem {
@@ -124,7 +123,7 @@ export function buildProductSchema(product: StoreProductWithStock) {
       "@type": "Offer",
       url: productUrl,
       priceCurrency: "NGN",
-      price: String(usdToNgn(product.price)),
+      price: String(Math.round(product.price)),
       availability:
         product.totalStock > 0
           ? "https://schema.org/InStock"

@@ -955,7 +955,7 @@ export function PaymentsMonitor({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-mono text-[10px] uppercase text-[#525866] mb-1">
-                      Amount (USD Base)
+                      Amount (NGN)
                     </label>
                     <input
                       type="number"

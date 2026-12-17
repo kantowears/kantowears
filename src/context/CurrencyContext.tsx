@@ -1,26 +1,13 @@
 "use client";
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-import {
-  type CurrencyCode,
-  convertFromUsd,
-  formatMoney,
-} from "@/lib/currency";
-
-const STORAGE_KEY = "kanto_currency_v1";
+import React, { createContext, useCallback, useContext } from "react";
+import { type CurrencyCode, formatNgn } from "@/lib/currency";
 
 interface CurrencyContextValue {
   currency: CurrencyCode;
-  setCurrency: (code: CurrencyCode) => void;
-  convertPrice: (usdAmount: number) => number;
-  formatPrice: (usdAmount: number) => string;
-  formatPriceDetailed: (usdAmount: number) => string;
+  convertPrice: (amount: number) => number;
+  formatPrice: (amount: number) => string;
+  formatPriceDetailed: (amount: number) => string;
 }
 
 const CurrencyContext = createContext<CurrencyContextValue | undefined>(
@@ -28,49 +15,24 @@ const CurrencyContext = createContext<CurrencyContextValue | undefined>(
 );
 
 export function CurrencyProvider({ children }: { children: React.ReactNode }) {
-  const [currency, setCurrencyState] = useState<CurrencyCode>("NGN");
+  const currency: CurrencyCode = "NGN";
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "NGN" || saved === "USD") {
-        setCurrencyState(saved);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
-
-  const setCurrency = useCallback((code: CurrencyCode) => {
-    setCurrencyState(code);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, code);
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
-
-  const convertPrice = useCallback(
-    (usdAmount: number) => convertFromUsd(usdAmount, currency),
-    [currency]
-  );
+  const convertPrice = useCallback((amount: number) => amount, []);
 
   const formatPrice = useCallback(
-    (usdAmount: number) => formatMoney(usdAmount, currency),
-    [currency]
+    (amount: number) => formatNgn(amount),
+    []
   );
 
   const formatPriceDetailed = useCallback(
-    (usdAmount: number) =>
-      formatMoney(usdAmount, currency, { showDecimals: true }),
-    [currency]
+    (amount: number) => formatNgn(amount, { showDecimals: true }),
+    []
   );
 
   return (
     <CurrencyContext.Provider
       value={{
         currency,
-        setCurrency,
         convertPrice,
         formatPrice,
         formatPriceDetailed,

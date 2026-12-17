@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateOrderReference } from "@/lib/orders";
-import { usdToNgn } from "@/lib/currency";
 import {
   generatePaymentReference,
   initializePaystackTransaction,
@@ -66,7 +65,15 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as CheckoutRequestBody;
+    let body: CheckoutRequestBody;
+    try {
+      body = (await request.json()) as CheckoutRequestBody;
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid checkout request payload." },
+        { status: 400 }
+      );
+    }
 
     const customerName = body.customerName?.trim();
     const customerEmail = body.customerEmail?.trim();
@@ -124,159 +131,178 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { order, paymentRef } = await prisma.$transaction(async (tx) => {
-      const verifiedItems: Array<{
-        productId: string;
-        variationId: string;
-        productName: string;
-        productSlug: string;
-        sku: string;
-        size: string;
-        colorway: string;
-        unitPrice: number;
-        unitCost: number;
-        quantity: number;
-        lineTotal: number;
-        lineCost: number;
-        grossProfit: number;
-      }> = [];
+    const requestedItems = body.items.map((reqItem) => ({
+      productId: typeof reqItem.productId === "string" ? reqItem.productId.trim() : "",
+      size: typeof reqItem.size === "string" ? reqItem.size.trim() : "",
+      quantity: Math.floor(Number(reqItem.quantity)),
+    }));
 
-      let subtotal = 0;
-
-      for (const reqItem of body.items) {
-        const qty = Math.floor(Number(reqItem.quantity));
-        if (!reqItem.productId || !reqItem.size || qty <= 0) {
-          throw new Error("VALIDATION:Invalid cart item quantity or size.");
-        }
-
-        const product = await tx.product.findFirst({
-          where: { id: reqItem.productId, isPublished: true },
-          include: { variations: true },
-        });
-
-        if (!product) {
-          throw new Error(
-            "VALIDATION:One or more items in your bag are no longer available."
-          );
-        }
-
-        const variation = product.variations.find(
-          (v) => v.size.toUpperCase() === reqItem.size.toUpperCase()
+    for (const item of requestedItems) {
+      if (!item.productId || !item.size || !Number.isFinite(item.quantity) || item.quantity <= 0) {
+        return NextResponse.json(
+          { error: "Invalid cart item quantity or size." },
+          { status: 400 }
         );
+      }
+    }
 
-        // Validate stock availability without deducting until backend payment verification succeeds
-        if (!variation || variation.stock < qty) {
-          const available = variation?.stock ?? 0;
-          throw new Error(
-            `STOCK:Insufficient stock for ${product.name} (Size ${reqItem.size}). Only ${available} left.`
-          );
-        }
+    const uniqueProductIds = Array.from(
+      new Set(requestedItems.map((item) => item.productId))
+    );
 
-        const unitPrice =
-          product.discountPrice !== null && product.discountPrice < product.price
-            ? product.discountPrice
-            : product.price;
-        const unitCost = Number(
-          (variation.productionCost ?? product.productionCost ?? 0).toFixed(2)
+    const products = await prisma.product.findMany({
+      where: { id: { in: uniqueProductIds }, isPublished: true },
+      include: { variations: true },
+    });
+    const productById = new Map(products.map((p) => [p.id, p]));
+
+    const verifiedItems: Array<{
+      productId: string;
+      variationId: string;
+      productName: string;
+      productSlug: string;
+      sku: string;
+      size: string;
+      colorway: string;
+      unitPrice: number;
+      unitCost: number;
+      quantity: number;
+      lineTotal: number;
+      lineCost: number;
+      grossProfit: number;
+    }> = [];
+
+    let subtotal = 0;
+
+    for (const reqItem of requestedItems) {
+      const product = productById.get(reqItem.productId);
+      if (!product) {
+        return NextResponse.json(
+          { error: "One or more items in your bag are no longer available." },
+          { status: 400 }
         );
-        const lineTotal = Number((unitPrice * qty).toFixed(2));
-        const lineCost = Number((unitCost * qty).toFixed(2));
-        const grossProfit = Number((lineTotal - lineCost).toFixed(2));
-        subtotal = Number((subtotal + lineTotal).toFixed(2));
-
-        verifiedItems.push({
-          productId: product.id,
-          variationId: variation.id,
-          productName: product.name,
-          productSlug: product.slug,
-          sku: variation.sku,
-          size: variation.size,
-          colorway: variation.color !== "Default" ? variation.color : product.colorway,
-          unitPrice,
-          unitCost,
-          quantity: qty,
-          lineTotal,
-          lineCost,
-          grossProfit,
-        });
       }
 
-      const transportCharge = Number(busPark.transportCharge.toFixed(2));
-      const totalAmount = Number((subtotal + transportCharge).toFixed(2));
-      const orderReference = generateOrderReference();
-      const paymentReference = generatePaymentReference(orderReference);
-      const initiatedAt = new Date();
-      const expiresAt = computePaymentExpiry(initiatedAt);
+      const variation = product.variations.find(
+        (v) => v.size.toUpperCase() === reqItem.size.toUpperCase()
+      );
 
-      const created = await tx.order.create({
-        data: {
-          orderReference,
-          customerName,
-          customerEmail,
-          customerPhone,
-          deliveryAddress: "",
-          state: busPark.state,
-          city: busPark.city,
-          country,
-          deliveryNotes,
-          busParkId: busPark.id,
-          busParkName: busPark.name,
-          busParkAddress: busPark.address,
-          busParkState: busPark.state,
-          busParkCity: busPark.city,
-          busParkContact: busPark.contactInfo,
-          busParkInstructions: busPark.pickupInstructions,
-          transportCharge,
-          subtotal,
-          deliveryFee: transportCharge,
-          totalAmount,
-          status: "PENDING",
-          paymentStatus: "UNPAID",
-          stockDeducted: false,
-          items: {
-            create: verifiedItems,
+      // Validate stock availability without deducting until backend payment verification succeeds
+      if (!variation || variation.stock < reqItem.quantity) {
+        const available = variation?.stock ?? 0;
+        return NextResponse.json(
+          {
+            error: `Insufficient stock for ${product.name} (Size ${reqItem.size}). Only ${available} left.`,
           },
-          payments: {
-            create: {
-              orderReference,
-              customerName,
-              customerEmail,
-              customerPhone,
-              provider: gateway,
-              reference: paymentReference,
-              amount: totalAmount,
-              currency: gateway === "PAYSTACK" ? "NGN" : "USD",
-              status: "PENDING",
-              initiatedAt,
-              expiresAt,
-              statusHistory: {
-                create: {
-                  status: "PENDING",
-                  note: `Checkout initiated (${gateway}: ${paymentReference})`,
-                  changedBy: "CHECKOUT",
-                },
+          { status: 409 }
+        );
+      }
+
+      const unitPrice =
+        product.discountPrice !== null && product.discountPrice < product.price
+          ? product.discountPrice
+          : product.price;
+      const unitCost = Number(
+        (variation.productionCost ?? product.productionCost ?? 0).toFixed(2)
+      );
+      const lineTotal = Number((unitPrice * reqItem.quantity).toFixed(2));
+      const lineCost = Number((unitCost * reqItem.quantity).toFixed(2));
+      const grossProfit = Number((lineTotal - lineCost).toFixed(2));
+      subtotal = Number((subtotal + lineTotal).toFixed(2));
+
+      verifiedItems.push({
+        productId: product.id,
+        variationId: variation.id,
+        productName: product.name,
+        productSlug: product.slug,
+        sku: variation.sku,
+        size: variation.size,
+        colorway: variation.color !== "Default" ? variation.color : product.colorway,
+        unitPrice,
+        unitCost,
+        quantity: reqItem.quantity,
+        lineTotal,
+        lineCost,
+        grossProfit,
+      });
+    }
+
+    const transportCharge = Number((busPark.transportCharge ?? 0).toFixed(2));
+    const totalAmount = Number((subtotal + transportCharge).toFixed(2));
+    const orderReference = generateOrderReference();
+    const paymentRef = generatePaymentReference(orderReference);
+    const initiatedAt = new Date();
+    const expiresAt = computePaymentExpiry(initiatedAt);
+
+    const order = await prisma.order.create({
+      data: {
+        orderReference,
+        customerName,
+        customerEmail,
+        customerPhone,
+        deliveryAddress: "",
+        state: busPark.state,
+        city: busPark.city,
+        country,
+        deliveryNotes,
+        busParkId: busPark.id,
+        busParkName: busPark.name,
+        busParkAddress: busPark.address,
+        busParkState: busPark.state,
+        busParkCity: busPark.city,
+        busParkContact: busPark.contactInfo,
+        busParkInstructions: busPark.pickupInstructions,
+        transportCharge,
+        subtotal,
+        deliveryFee: transportCharge,
+        totalAmount,
+        status: "PENDING",
+        paymentStatus: "UNPAID",
+        stockDeducted: false,
+        items: {
+          create: verifiedItems,
+        },
+        payments: {
+          create: {
+            orderReference,
+            customerName,
+            customerEmail,
+            customerPhone,
+            provider: gateway,
+            reference: paymentRef,
+            amount: totalAmount,
+            currency: "NGN",
+            status: "PENDING",
+            initiatedAt,
+            expiresAt,
+            statusHistory: {
+              create: {
+                status: "PENDING",
+                note: `Checkout initiated (${gateway}: ${paymentRef})`,
+                changedBy: "CHECKOUT",
               },
             },
           },
-          statusHistory: {
-            create: {
-              status: "PENDING",
-              note: `Order created awaiting payment verification (${gateway}: ${paymentReference})`,
-              changedBy: "SYSTEM",
-            },
+        },
+        statusHistory: {
+          create: {
+            status: "PENDING",
+            note: `Order created awaiting payment verification (${gateway}: ${paymentRef})`,
+            changedBy: "SYSTEM",
           },
         },
-        include: { items: true },
-      });
-
-      return { order: created, paymentRef: paymentReference };
+      },
+      include: { items: true },
     });
 
     if (gateway === "PAYSTACK") {
-      const origin =
-        request.nextUrl.origin ||
+      const rawOrigin =
+        (request.nextUrl.origin && request.nextUrl.origin !== "null"
+          ? request.nextUrl.origin
+          : "") ||
         process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
         "http://localhost:3000";
+      const origin = rawOrigin.replace(/\/+$/, "");
       const callbackUrl = `${origin}/checkout/payment?order=${encodeURIComponent(
         order.orderReference
       )}&ref=${encodeURIComponent(paymentRef)}&gateway=PAYSTACK`;
@@ -284,7 +310,7 @@ export async function POST(request: NextRequest) {
       try {
         const initResult = await initializePaystackTransaction({
           email: order.customerEmail,
-          amountUsd: order.totalAmount,
+          amountNgn: order.totalAmount,
           reference: paymentRef,
           callbackUrl,
           metadata: {
@@ -297,10 +323,17 @@ export async function POST(request: NextRequest) {
           },
         });
 
-        await prisma.paymentTransaction.update({
-          where: { reference: paymentRef },
-          data: { checkoutUrl: initResult.authorizationUrl },
-        });
+        try {
+          await prisma.paymentTransaction.update({
+            where: { reference: paymentRef },
+            data: { checkoutUrl: initResult.authorizationUrl },
+          });
+        } catch (updateErr) {
+          console.warn(
+            "[POST /api/checkout] Failed to persist Paystack checkoutUrl:",
+            updateErr
+          );
+        }
 
         return NextResponse.json({
           orderReference: order.orderReference,
@@ -311,22 +344,31 @@ export async function POST(request: NextRequest) {
             order.orderReference
           )}`,
           totalAmount: order.totalAmount,
-          amountNgn: usdToNgn(order.totalAmount),
+          amountNgn: Math.round(order.totalAmount),
           amountKobo: initResult.amountKobo,
           currency: "NGN",
         });
       } catch (paystackErr) {
+        console.error("[POST /api/checkout] Paystack initialization failed:", paystackErr);
         const errMsg =
           paystackErr instanceof Error
             ? paystackErr.message
             : "Paystack initialization failed";
-        await prisma.paymentTransaction.update({
-          where: { reference: paymentRef },
-          data: {
-            status: "FAILED",
-            rawPayload: JSON.stringify({ error: errMsg }),
-          },
-        });
+        try {
+          await prisma.paymentTransaction.update({
+            where: { reference: paymentRef },
+            data: {
+              status: "FAILED",
+              failureReason: errMsg,
+              rawPayload: JSON.stringify({ error: errMsg }),
+            },
+          });
+        } catch (updateErr) {
+          console.error(
+            "[POST /api/checkout] Failed to mark payment transaction FAILED:",
+            updateErr
+          );
+        }
         return NextResponse.json(
           {
             error: "Unable to connect to Paystack checkout. Please try again.",

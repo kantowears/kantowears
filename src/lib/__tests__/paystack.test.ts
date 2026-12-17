@@ -19,7 +19,6 @@ describe("Paystack Core Helpers & Verification", () => {
       ...originalEnv,
       PAYSTACK_SECRET_KEY: "sk_test_mock_secret_key",
       PAYSTACK_WEBHOOK_SECRET: "whsec_test_mock_webhook_secret",
-      NEXT_PUBLIC_USD_TO_NGN_RATE: "1600",
     };
   });
 
@@ -28,10 +27,9 @@ describe("Paystack Core Helpers & Verification", () => {
     vi.restoreAllMocks();
   });
 
-  it("converts USD-base amount to NGN kobo accurately (e.g. ₦25,000 -> 2,500,000 kobo)", () => {
-    // 15.625 USD * 1600 = 25,000 NGN = 2,500,000 kobo
-    expect(toPaystackKobo(15.625)).toBe(2_500_000);
-    expect(toPaystackKobo(100)).toBe(16_000_000);
+  it("converts NGN amount to kobo accurately (e.g. ₦25,000 -> 2,500,000 kobo)", () => {
+    expect(toPaystackKobo(25_000)).toBe(2_500_000);
+    expect(toPaystackKobo(160_000)).toBe(16_000_000);
   });
 
   it("generates unique PAY-prefixed transaction references", () => {
@@ -59,7 +57,7 @@ describe("Paystack Core Helpers & Verification", () => {
 
     const res = await initializePaystackTransaction({
       email: "customer@example.com",
-      amountUsd: 15.625,
+      amountNgn: 25_000,
       reference: "PAY-KNT-2026-001",
       callbackUrl: "https://www.kantoluxuryfashion.shop/checkout/payment",
       metadata: { orderReference: "KNT-2026-001" },
@@ -97,7 +95,7 @@ describe("Paystack Core Helpers & Verification", () => {
     const result = await verifyWithPaymentGateway({
       gateway: "PAYSTACK",
       reference: "PAY-KNT-2026-001",
-      expectedAmount: 15.625,
+      expectedAmount: 25_000,
       expectedOrderReference: "KNT-2026-001",
     });
 
@@ -127,7 +125,7 @@ describe("Paystack Core Helpers & Verification", () => {
       const res = await verifyWithPaymentGateway({
         gateway: "PAYSTACK",
         reference: "PAY-KNT-2026-001",
-        expectedAmount: 15.625,
+        expectedAmount: 25_000,
       });
 
       expect(res.verified).toBe(false);
@@ -154,7 +152,7 @@ describe("Paystack Core Helpers & Verification", () => {
     const wrongAmount = await verifyWithPaymentGateway({
       gateway: "PAYSTACK",
       reference: "PAY-KNT-2026-001",
-      expectedAmount: 15.625,
+      expectedAmount: 25_000,
     });
     expect(wrongAmount.verified).toBe(false);
     expect(wrongAmount.gatewayStatus).toBe("mismatch");
@@ -177,7 +175,7 @@ describe("Paystack Core Helpers & Verification", () => {
     const wrongCurrency = await verifyWithPaymentGateway({
       gateway: "PAYSTACK",
       reference: "PAY-KNT-2026-001",
-      expectedAmount: 15.625,
+      expectedAmount: 25_000,
     });
     expect(wrongCurrency.verified).toBe(false);
     expect(wrongCurrency.gatewayStatus).toBe("mismatch");
@@ -201,7 +199,7 @@ describe("Paystack Core Helpers & Verification", () => {
     const wrongOrder = await verifyWithPaymentGateway({
       gateway: "PAYSTACK",
       reference: "PAY-KNT-2026-001",
-      expectedAmount: 15.625,
+      expectedAmount: 25_000,
       expectedOrderReference: "KNT-2026-001",
     });
     expect(wrongOrder.verified).toBe(false);
@@ -261,7 +259,6 @@ describe("Paystack Webhook Route Handler", () => {
       ...originalEnv,
       PAYSTACK_SECRET_KEY: "sk_test_mock_secret_key",
       PAYSTACK_WEBHOOK_SECRET: "whsec_test_mock_webhook_secret",
-      NEXT_PUBLIC_USD_TO_NGN_RATE: "1600",
     };
   });
 
@@ -294,7 +291,7 @@ describe("Paystack Webhook Route Handler", () => {
       order: {
         id: "ord_1",
         orderReference: "KNT-2026-001",
-        totalAmount: 15.625,
+        totalAmount: 25_000,
         paymentStatus: "PAID",
         stockDeducted: true,
         status: "PROCESSING",

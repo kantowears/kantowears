@@ -297,7 +297,7 @@ export function buildInitialPaymentData(params: {
     reference: params.reference,
     checkoutUrl: params.checkoutUrl ?? null,
     amount: params.amount,
-    currency: params.currency ?? "USD",
+    currency: params.currency ?? "NGN",
     status: "PENDING",
     initiatedAt: now,
     expiresAt,

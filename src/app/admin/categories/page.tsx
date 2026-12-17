@@ -3,6 +3,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { CategoriesManager } from "@/components/admin/CategoriesManager";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 import { canAccessPage, requireAdminPage } from "@/lib/admin-page";
+import { ensureCoreCategories } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export default async function AdminCategoriesPage() {
   let loadError: string | null = null;
 
   try {
+    await ensureCoreCategories();
     categories = await prisma.category.findMany({
       orderBy: { displayOrder: "asc" },
       select: {

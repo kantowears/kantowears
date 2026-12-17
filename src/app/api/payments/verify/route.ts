@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { confirmOrderPayment } from "@/lib/orders";
-import { usdToNgn } from "@/lib/currency";
 import {
   sendAdminPaymentNotificationEmail,
   sendOrderConfirmationEmail,
@@ -173,7 +172,7 @@ export async function POST(request: NextRequest) {
         customerName: result.order.customerName,
         customerEmail: result.order.customerEmail,
         customerPhone: result.order.customerPhone,
-        amountNgn: usdToNgn(result.order.totalAmount),
+        amountNgn: Math.round(result.order.totalAmount),
         stockConflict: result.stockConflict,
         conflictItems: "conflictItems" in result ? result.conflictItems : undefined,
       });

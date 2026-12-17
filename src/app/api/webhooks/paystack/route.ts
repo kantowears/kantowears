@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { confirmOrderPayment } from "@/lib/orders";
-import { ngnToUsd, usdToNgn } from "@/lib/currency";
 import {
   estimateGatewayFee,
   toPaystackKobo,
@@ -114,7 +113,7 @@ export async function POST(request: NextRequest) {
       const amountMajor = paymentTx.order.totalAmount;
       const feeMajor =
         event.data.fees !== undefined
-          ? ngnToUsd(Number(event.data.fees) / 100)
+          ? Number(event.data.fees) / 100
           : estimateGatewayFee(amountMajor, "PAYSTACK");
 
       const result = await confirmOrderPayment({
@@ -149,7 +148,7 @@ export async function POST(request: NextRequest) {
           customerName: result.order.customerName,
           customerEmail: result.order.customerEmail,
           customerPhone: result.order.customerPhone,
-          amountNgn: usdToNgn(result.order.totalAmount),
+          amountNgn: Math.round(result.order.totalAmount),
           stockConflict: result.stockConflict,
           conflictItems:
             "conflictItems" in result ? result.conflictItems : undefined,
@@ -195,15 +194,15 @@ export async function POST(request: NextRequest) {
           where: { reference: ref },
         });
         if (paymentTx && paymentTx.status !== "REFUNDED") {
-          const refundUsd =
+          const refundNgn =
             event.data.amount !== undefined
-              ? ngnToUsd(Number(event.data.amount) / 100)
+              ? Number(event.data.amount) / 100
               : Number(Math.max(0, paymentTx.amount - paymentTx.refundedAmount).toFixed(2));
-          if (refundUsd > 0) {
+          if (refundNgn > 0) {
             await recordPaymentRefund({
               transactionId: paymentTx.id,
               amount: Math.min(
-                refundUsd,
+                refundNgn,
                 Number(Math.max(0, paymentTx.amount - paymentTx.refundedAmount).toFixed(2))
               ),
               reason: "Paystack refund processed via webhook",

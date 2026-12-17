@@ -46,8 +46,8 @@ export async function PATCH(request: NextRequest) {
             : undefined,
         supportEmail: body.supportEmail?.trim(),
         supportPhone: body.supportPhone?.trim(),
-        currency: body.currency?.trim().toUpperCase(),
-        currencySymbol: body.currencySymbol?.trim(),
+        currency: "NGN",
+        currencySymbol: "₦",
         defaultDeliveryFee:
           body.defaultDeliveryFee !== undefined
             ? Math.max(0, Number(body.defaultDeliveryFee))
@@ -69,10 +69,10 @@ export async function PATCH(request: NextRequest) {
         storeLogoUrl: body.storeLogoUrl?.trim() || null,
         supportEmail: body.supportEmail?.trim() || "support@kantoluxuryfashion.shop",
         supportPhone: body.supportPhone?.trim() || "+234 800 526 8600",
-        currency: body.currency?.trim().toUpperCase() || "USD",
-        currencySymbol: body.currencySymbol?.trim() || "$",
-        defaultDeliveryFee: Number(body.defaultDeliveryFee ?? 15),
-        freeShippingThreshold: Number(body.freeShippingThreshold ?? 120),
+        currency: "NGN",
+        currencySymbol: "₦",
+        defaultDeliveryFee: Number(body.defaultDeliveryFee ?? 24000),
+        freeShippingThreshold: Number(body.freeShippingThreshold ?? 192000),
         deliveryRulesJson: body.deliveryRulesJson || "[]",
         lowStockDefaultThreshold: threshold ?? 10,
         promotionalNote: body.promotionalNote?.trim() || null,

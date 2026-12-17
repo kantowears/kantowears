@@ -1,23 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
-  convertFromUsd,
-  currencyForCountry,
   detectCountryFromHeaders,
+  detectCurrencyFromClient,
   formatAdminNgn,
   formatMoney,
-  ngnToUsd,
-  usdToNgn,
+  formatNgn,
 } from "@/lib/currency";
 
-describe("Location-responsive currency helpers", () => {
-  it("maps NG to NGN and other countries to USD", () => {
-    expect(currencyForCountry("NG")).toBe("NGN");
-    expect(currencyForCountry("ng")).toBe("NGN");
-    expect(currencyForCountry("US")).toBe("USD");
-    expect(currencyForCountry("GB")).toBe("USD");
-    expect(currencyForCountry("CA")).toBe("USD");
-    expect(currencyForCountry("XX")).toBeNull();
-    expect(currencyForCountry(null)).toBeNull();
+describe("NGN currency helpers", () => {
+  it("always defaults client currency to NGN", () => {
+    expect(detectCurrencyFromClient()).toBe("NGN");
   });
 
   it("detects country from standard CDN/proxy geo headers", () => {
@@ -31,15 +23,10 @@ describe("Location-responsive currency helpers", () => {
     expect(detectCountryFromHeaders(emptyHeaders)).toBeNull();
   });
 
-  it("converts and formats USD and NGN prices", () => {
-    expect(convertFromUsd(45, "USD", 1600)).toBe(45);
-    expect(convertFromUsd(45, "NGN", 1600)).toBe(72000);
-
-    expect(formatMoney(45, "USD")).toBe("$45");
-    expect(formatMoney(45, "USD", { showDecimals: true })).toBe("$45.00");
-    expect(formatMoney(45, "NGN", { rate: 1600 })).toBe("₦72,000");
-    expect(formatAdminNgn(12, 1600)).toBe("₦19,200");
-    expect(usdToNgn(12, 1600)).toBe(19200);
-    expect(ngnToUsd(19200, 1600)).toBe(12);
+  it("formats NGN prices directly without conversion", () => {
+    expect(formatNgn(72000)).toBe("₦72,000");
+    expect(formatNgn(72000.5, { showDecimals: true })).toBe("₦72,000.50");
+    expect(formatMoney(45000)).toBe("₦45,000");
+    expect(formatAdminNgn(19200)).toBe("₦19,200");
   });
 });

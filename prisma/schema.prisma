@@ -239,7 +239,7 @@ model PaymentTransaction {
   gatewayFee     Float                  @default(0)
   netAmount      Float                  @default(0)
   refundedAmount Float                  @default(0)
-  currency       String                 @default("USD")
+  currency       String                 @default("NGN")
   paymentMethod  String?
   status         String                 @default("PENDING")
   gatewayStatus  String?
@@ -347,10 +347,10 @@ model StoreConfig {
   storeLogoUrl             String?
   supportEmail             String   @default("support@kantoluxuryfashion.shop")
   supportPhone             String   @default("+234 800 000 0000")
-  currency                 String   @default("USD")
-  currencySymbol           String   @default("$")
-  defaultDeliveryFee       Float    @default(15)
-  freeShippingThreshold    Float    @default(120)
+  currency                 String   @default("NGN")
+  currencySymbol           String   @default("₦")
+  defaultDeliveryFee       Float    @default(24000)
+  freeShippingThreshold    Float    @default(192000)
   deliveryRulesJson        String   @default("[]")
   lowStockDefaultThreshold Int      @default(10)
   promotionalNote          String?

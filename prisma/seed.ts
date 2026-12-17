@@ -34,16 +34,16 @@ async function main() {
       storeName: "KANTO LUXURY WEARS",
       supportEmail: "support@kantoluxuryfashion.shop",
       supportPhone: "+234 800 526 8600",
-      currency: "USD",
-      currencySymbol: "$",
-      defaultDeliveryFee: 15,
-      freeShippingThreshold: 120,
+      currency: "NGN",
+      currencySymbol: "₦",
+      defaultDeliveryFee: 24000,
+      freeShippingThreshold: 192000,
       deliveryRulesJson: JSON.stringify([]),
       lowStockDefaultThreshold: 10,
     },
   });
 
-  // 3. Initial Categories (Cuban Wear & Pants)
+  // 3. Initial Categories (Cuban Wear, Pants, Shoes, Accessories)
   const categoryDefs = [
     {
       name: "CUBAN WEAR",
@@ -56,6 +56,18 @@ async function main() {
       slug: "pants",
       description: "Tailored trousers and relaxed silhouettes.",
       displayOrder: 2,
+    },
+    {
+      name: "SHOES",
+      slug: "shoes",
+      description: "Architectural leather footwear and luxury loafers.",
+      displayOrder: 3,
+    },
+    {
+      name: "ACCESSORIES",
+      slug: "accessories",
+      description: "Refined leather goods, headwear, and finishing pieces.",
+      displayOrder: 4,
     },
   ];
 
@@ -83,7 +95,7 @@ async function main() {
       contactInfo: "+234 800 526 8601",
       pickupInstructions:
         "Present your KANTO Order Reference and a valid photo ID at the GIGM Priority Dispatch Desk.",
-      transportCharge: 5,
+      transportCharge: 8000,
       isActive: true,
       isApproved: true,
     },
@@ -97,7 +109,7 @@ async function main() {
       contactInfo: "+234 800 526 8602",
       pickupInstructions:
         "Collect at the Waybill & Parcel Counter with your Order Reference and phone number.",
-      transportCharge: 6.25,
+      transportCharge: 10000,
       isActive: true,
       isApproved: true,
     },
@@ -111,7 +123,7 @@ async function main() {
       contactInfo: "+234 800 526 8603",
       pickupInstructions:
         "Proceed to the Parcel Collection Office with your Order Reference and waybill code.",
-      transportCharge: 12.5,
+      transportCharge: 20000,
       isActive: true,
       isApproved: true,
     },
@@ -125,7 +137,7 @@ async function main() {
       contactInfo: "+234 800 526 8604",
       pickupInstructions:
         "Show your KANTO Order Reference and valid ID at the Express Cargo Desk.",
-      transportCharge: 11.25,
+      transportCharge: 18000,
       isActive: true,
       isApproved: true,
     },
