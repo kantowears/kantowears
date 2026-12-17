@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -124,10 +124,14 @@ export function PaymentsMonitor({
   initialTransactions,
   initialAnalytics,
   initialPagination,
+  initialLastUpdatedAt = "",
+  initialError = null,
 }: {
   initialTransactions: AdminPaymentRow[];
   initialAnalytics: PaymentAnalyticsSummary;
   initialPagination: PaginationState;
+  initialLastUpdatedAt?: string;
+  initialError?: string | null;
 }) {
   const [transactions, setTransactions] =
     useState<AdminPaymentRow[]>(initialTransactions);
@@ -146,14 +150,14 @@ export function PaymentsMonitor({
 
   const [loading, setLoading] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
-  const [lastUpdatedAt, setLastUpdatedAt] = useState<string>(
-    new Date().toISOString()
-  );
+  const [lastUpdatedAt, setLastUpdatedAt] =
+    useState<string>(initialLastUpdatedAt);
 
   const [selectedTx, setSelectedTx] = useState<AdminPaymentRow | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(initialError);
+  const isFirstMount = useRef(true);
 
   // Refund form state inside details modal
   const [showRefundForm, setShowRefundForm] = useState(false);
@@ -187,7 +191,17 @@ export function PaymentsMonitor({
         const res = await fetch(`/api/admin/payments?${params.toString()}`, {
           cache: "no-store",
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (!silent) {
+            const errData = (await res.json().catch(() => ({}))) as {
+              error?: string;
+            };
+            setActionError(
+              errData.error || `Failed to load payments (HTTP ${res.status}).`
+            );
+          }
+          return;
+        }
         const data = (await res.json()) as {
           transactions: AdminPaymentRow[];
           pagination: PaginationState;
@@ -195,6 +209,7 @@ export function PaymentsMonitor({
           lastUpdatedAt: string;
         };
 
+        if (!silent) setActionError(null);
         setTransactions(data.transactions);
         setPagination(data.pagination);
         setAnalytics(data.analytics);
@@ -206,6 +221,10 @@ export function PaymentsMonitor({
           const updated = data.transactions.find((t) => t.id === prev.id);
           return updated ?? prev;
         });
+      } catch {
+        if (!silent) {
+          setActionError("Network error while loading payment records.");
+        }
       } finally {
         if (!silent) setLoading(false);
       }
@@ -221,8 +240,12 @@ export function PaymentsMonitor({
     ]
   );
 
-  // Fetch when filters/page change
+  // Fetch when filters/page change (skip initial mount since SSR already loaded)
   useEffect(() => {
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      return;
+    }
     fetchPayments();
   }, [fetchPayments]);
 

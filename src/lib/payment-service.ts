@@ -37,27 +37,29 @@ export async function expireAbandonedPayments(now: Date = new Date()): Promise<n
 
   if (expiredIds.length === 0) return 0;
 
-  await prisma.$transaction(async (tx) => {
-    for (const id of expiredIds) {
-      await tx.paymentTransaction.update({
-        where: { id },
-        data: {
-          status: "ABANDONED",
-          gatewayStatus: "abandoned",
-          failureReason: `Checkout expired after ${expiryMinutes} minutes without completion.`,
-          completedAt: now,
-          statusHistory: {
-            create: {
-              status: "ABANDONED",
-              gatewayStatus: "abandoned",
-              note: `Marked ABANDONED after ${expiryMinutes}-minute checkout expiry window elapsed.`,
-              changedBy: "EXPIRY_SWEEP",
-            },
-          },
-        },
-      });
-    }
-  });
+  await prisma.$transaction([
+    prisma.paymentTransaction.updateMany({
+      where: {
+        id: { in: expiredIds },
+        status: "PENDING",
+      },
+      data: {
+        status: "ABANDONED",
+        gatewayStatus: "abandoned",
+        failureReason: `Checkout expired after ${expiryMinutes} minutes without completion.`,
+        completedAt: now,
+      },
+    }),
+    prisma.paymentStatusHistory.createMany({
+      data: expiredIds.map((transactionId) => ({
+        transactionId,
+        status: "ABANDONED",
+        gatewayStatus: "abandoned",
+        note: `Marked ABANDONED after ${expiryMinutes}-minute checkout expiry window elapsed.`,
+        changedBy: "EXPIRY_SWEEP",
+      })),
+    }),
+  ]);
 
   return expiredIds.length;
 }

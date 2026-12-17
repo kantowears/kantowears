@@ -30,56 +30,70 @@ export default async function AdminPaymentsPage() {
     );
   }
 
-  await expireAbandonedPayments();
+  try {
+    await expireAbandonedPayments();
+  } catch (err) {
+    console.error("[AdminPaymentsPage] expireAbandonedPayments failed:", err);
+  }
 
   const pageSize = 20;
+  let initialTransactions: AdminPaymentRow[] = [];
+  let totalCount = 0;
+  let initialAnalytics = computePaymentAnalytics([]);
+  let initialError: string | null = null;
 
-  const [allForAnalytics, totalCount, rows] = await Promise.all([
-    prisma.paymentTransaction.findMany({
-      select: {
-        status: true,
-        amount: true,
-        refundedAmount: true,
-        verifiedAt: true,
-      },
-    }),
-    prisma.paymentTransaction.count(),
-    prisma.paymentTransaction.findMany({
-      include: {
-        order: {
-          select: {
-            id: true,
-            orderReference: true,
-            customerName: true,
-            customerEmail: true,
-            customerPhone: true,
-            status: true,
-            paymentStatus: true,
-            totalAmount: true,
+  try {
+    const [allForAnalytics, count, rows] = await Promise.all([
+      prisma.paymentTransaction.findMany({
+        select: {
+          status: true,
+          amount: true,
+          refundedAmount: true,
+          verifiedAt: true,
+        },
+      }),
+      prisma.paymentTransaction.count(),
+      prisma.paymentTransaction.findMany({
+        include: {
+          order: {
+            select: {
+              id: true,
+              orderReference: true,
+              customerName: true,
+              customerEmail: true,
+              customerPhone: true,
+              status: true,
+              paymentStatus: true,
+              totalAmount: true,
+            },
+          },
+          statusHistory: {
+            orderBy: { createdAt: "desc" },
+          },
+          refunds: {
+            orderBy: { refundedAt: "desc" },
           },
         },
-        statusHistory: {
-          orderBy: { createdAt: "desc" },
-        },
-        refunds: {
-          orderBy: { refundedAt: "desc" },
-        },
-      },
-      orderBy: { initiatedAt: "desc" },
-      take: pageSize,
-    }),
-  ]);
+        orderBy: { initiatedAt: "desc" },
+        take: pageSize,
+      }),
+    ]);
 
-  const initialTransactions: AdminPaymentRow[] = rows.map((tx) => ({
-    ...tx,
-    status: normalizePaymentStatus(tx.status),
-    customerName: tx.customerName || tx.order?.customerName || "Unknown",
-    customerEmail: tx.customerEmail || tx.order?.customerEmail || "",
-    customerPhone: tx.customerPhone || tx.order?.customerPhone || "",
-    orderReference: tx.orderReference || tx.order?.orderReference || null,
-  }));
-
-  const initialAnalytics = computePaymentAnalytics(allForAnalytics);
+    totalCount = count;
+    initialTransactions = rows.map((tx) => ({
+      ...tx,
+      status: normalizePaymentStatus(tx.status),
+      customerName: tx.customerName || tx.order?.customerName || "Unknown",
+      customerEmail: tx.customerEmail || tx.order?.customerEmail || "",
+      customerPhone: tx.customerPhone || tx.order?.customerPhone || "",
+      orderReference: tx.orderReference || tx.order?.orderReference || null,
+    }));
+    initialAnalytics = computePaymentAnalytics(allForAnalytics);
+  } catch (err) {
+    console.error("[AdminPaymentsPage] Failed to load payments:", err);
+    initialError =
+      "Unable to load payment records from the database. Click Refresh to try again.";
+  }
 
   return (
     <AdminShell
@@ -97,6 +111,8 @@ export default async function AdminPaymentsPage() {
           totalCount,
           totalPages: Math.max(1, Math.ceil(totalCount / pageSize)),
         }}
+        initialLastUpdatedAt={new Date().toISOString()}
+        initialError={initialError}
       />
     </AdminShell>
   );
