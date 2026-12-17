@@ -11,14 +11,88 @@ interface NavbarProps {
   categories?: Array<{ id: string; name: string; slug: string }>;
 }
 
-const NAV_LINKS = [
-  { label: "New Arrivals", href: "/#collections" },
-  { label: "Kuban Shirts", href: "/category/cuban-wear" },
-  { label: "Tailored Pants", href: "/category/pants" },
-  { label: "Shoes", href: "/category/shoes" },
-  { label: "Accessories", href: "/category/accessories" },
-  { label: "About", href: "/about" },
+type NavIconKey =
+  | "new-arrivals"
+  | "shirts"
+  | "pants"
+  | "shoes"
+  | "accessories"
+  | "about";
+
+const NAV_LINKS: Array<{ label: string; href: string; icon: NavIconKey }> = [
+  { label: "New Arrivals", href: "/#collections", icon: "new-arrivals" },
+  { label: "Kuban Shirts", href: "/category/cuban-wear", icon: "shirts" },
+  { label: "Tailored Pants", href: "/category/pants", icon: "pants" },
+  { label: "Shoes", href: "/category/shoes", icon: "shoes" },
+  { label: "Accessories", href: "/category/accessories", icon: "accessories" },
+  { label: "About", href: "/about", icon: "about" },
 ];
+
+function NavIcon({
+  name,
+  className = "h-4 w-4",
+}: {
+  name: NavIconKey;
+  className?: string;
+}) {
+  const common = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.6,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
+    className,
+  };
+
+  switch (name) {
+    case "new-arrivals":
+      return (
+        <svg {...common}>
+          <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
+          <path d="M19 16l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z" />
+        </svg>
+      );
+    case "shirts":
+      return (
+        <svg {...common}>
+          <path d="M15 3h-6l-4 3-2 4 3 1.5V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8.5L21 10l-2-4-4-3z" />
+          <path d="M9 3l3 4 3-4" />
+        </svg>
+      );
+    case "pants":
+      return (
+        <svg {...common}>
+          <path d="M6 3h12l1.5 18h-5l-2.5-10-2.5 10h-5L6 3z" />
+          <path d="M6 7h12" />
+        </svg>
+      );
+    case "shoes":
+      return (
+        <svg {...common}>
+          <path d="M3 16v3h18v-2.5c0-1.2-.9-2.2-2.1-2.4l-4.4-.8L10 8 6.5 9.5 5 14H4a1 1 0 0 0-1 2z" />
+        </svg>
+      );
+    case "accessories":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="5" />
+          <path d="M9 7V3h6v4" />
+          <path d="M9 17v4h6v-4" />
+          <path d="M12 10v2l1.5 1" />
+        </svg>
+      );
+    case "about":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        </svg>
+      );
+  }
+}
 
 export function Navbar(props: NavbarProps) {
   void props;
@@ -100,16 +174,20 @@ export function Navbar(props: NavbarProps) {
 
           {/* Center-Left: Primary Navigation Links */}
           <nav
-            className="hidden lg:flex items-center gap-6 xl:gap-7 text-[13px] font-medium text-[#111111]"
+            className="hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] font-medium text-[#111111]"
             aria-label="Primary navigation"
           >
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className="whitespace-nowrap hover:text-[#C41212] transition-colors"
+                className="group inline-flex items-center gap-1.5 whitespace-nowrap hover:text-[#C41212] transition-colors"
               >
-                {item.label}
+                <NavIcon
+                  name={item.icon}
+                  className="h-3.5 w-3.5 text-[#6B7280] group-hover:text-[#C41212] transition-colors shrink-0"
+                />
+                <span>{item.label}</span>
               </Link>
             ))}
           </nav>
@@ -169,9 +247,13 @@ export function Navbar(props: NavbarProps) {
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2 border-b border-[#F3F4F6] hover:text-[#C41212] transition-colors"
+                  className="group flex items-center justify-between py-2.5 border-b border-[#F3F4F6] hover:text-[#C41212] transition-colors"
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  <NavIcon
+                    name={item.icon}
+                    className="h-[18px] w-[18px] text-[#6B7280] group-hover:text-[#C41212] transition-colors shrink-0"
+                  />
                 </Link>
               ))}
               <Link
