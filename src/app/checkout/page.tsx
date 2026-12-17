@@ -9,6 +9,10 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SearchModal } from "@/components/SearchModal";
+import {
+  NIGERIA_LOCATIONS_BY_STATE,
+  NIGERIA_STATES,
+} from "@/data/nigeria-locations";
 
 interface CheckoutBusPark {
   id: string;
@@ -35,8 +39,10 @@ export default function CheckoutPage() {
   const [deliveryNotes, setDeliveryNotes] = useState("");
 
   const [busParks, setBusParks] = useState<CheckoutBusPark[]>([]);
-  const [states, setStates] = useState<string[]>([]);
-  const [citiesByState, setCitiesByState] = useState<Record<string, string[]>>({});
+  const [states, setStates] = useState<string[]>(NIGERIA_STATES);
+  const [citiesByState, setCitiesByState] = useState<Record<string, string[]>>(
+    NIGERIA_LOCATIONS_BY_STATE
+  );
   const [loadingParks, setLoadingParks] = useState(true);
 
   const [selectedState, setSelectedState] = useState("");
@@ -60,8 +66,14 @@ export default function CheckoutPage() {
       };
       const parks = data.busParks ?? [];
       setBusParks(parks);
-      setStates(data.states ?? []);
-      setCitiesByState(data.citiesByState ?? {});
+      setStates(
+        data.states && data.states.length > 0 ? data.states : NIGERIA_STATES
+      );
+      setCitiesByState(
+        data.citiesByState && Object.keys(data.citiesByState).length > 0
+          ? data.citiesByState
+          : NIGERIA_LOCATIONS_BY_STATE
+      );
       if (parks.length > 0) {
         setSelectedBusParkId((prev) => prev || parks[0].id);
       }
@@ -79,12 +91,25 @@ export default function CheckoutPage() {
     return citiesByState[selectedState] || [];
   }, [citiesByState, selectedState]);
 
-  const displayedParks = useMemo(() => {
-    return busParks.filter((park) => {
+  const { displayedParks, isFallbackHubList } = useMemo(() => {
+    const exact = busParks.filter((park) => {
       if (selectedState && park.state !== selectedState) return false;
       if (selectedCity && park.city !== selectedCity) return false;
       return true;
     });
+    if (exact.length > 0) {
+      return { displayedParks: exact, isFallbackHubList: false };
+    }
+    if (selectedState) {
+      const stateParks = busParks.filter((park) => park.state === selectedState);
+      if (stateParks.length > 0) {
+        return { displayedParks: stateParks, isFallbackHubList: true };
+      }
+    }
+    return {
+      displayedParks: busParks,
+      isFallbackHubList: Boolean(selectedState || selectedCity),
+    };
   }, [busParks, selectedState, selectedCity]);
 
   const selectedBusPark = useMemo(
@@ -125,6 +150,16 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
+      const areaNote =
+        selectedState &&
+        (selectedBusPark.state !== selectedState ||
+          (selectedCity && selectedBusPark.city !== selectedCity))
+          ? `[Preferred Location: ${selectedCity ? `${selectedCity}, ` : ""}${selectedState}]`
+          : "";
+      const combinedNotes = [areaNote, deliveryNotes.trim()]
+        .filter(Boolean)
+        .join(" ");
+
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -135,7 +170,7 @@ export default function CheckoutPage() {
           busParkId: selectedBusPark.id,
           busParkConfirmed,
           gateway: "PAYSTACK",
-          deliveryNotes,
+          deliveryNotes: combinedNotes,
           items: items.map((i) => ({
             productId: i.product.id,
             size: i.size,
@@ -303,7 +338,7 @@ export default function CheckoutPage() {
                   </div>
                   <div>
                     <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1.5">
-                      City / Town
+                      City / Town / Major Landmark
                     </label>
                     <select
                       value={selectedCity}
@@ -311,7 +346,7 @@ export default function CheckoutPage() {
                       disabled={!selectedState}
                       className="w-full border border-[#DCE1EA] bg-white px-3 py-2 text-xs disabled:opacity-50"
                     >
-                      <option value="">All Cities / Towns</option>
+                      <option value="">All Cities / Towns &amp; Landmarks</option>
                       {availableCities.map((ct) => (
                         <option key={ct} value={ct}>
                           {ct}
@@ -320,6 +355,17 @@ export default function CheckoutPage() {
                     </select>
                   </div>
                 </div>
+
+                {isFallbackHubList && displayedParks.length > 0 && (
+                  <p className="text-xs text-[#525866] bg-[#F9FAFC] border border-[#DCE1EA] px-3.5 py-2.5">
+                    Showing nearest approved KANTO dispatch hubs for{" "}
+                    <strong>
+                      {selectedCity ? `${selectedCity}, ` : ""}
+                      {selectedState}
+                    </strong>
+                    . Select your preferred hub below.
+                  </p>
+                )}
 
                 {/* Bus Parks List */}
                 {loadingParks ? (

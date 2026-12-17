@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { rankBusParksByLocation } from "@/lib/bus-parks";
+import {
+  NIGERIA_LOCATIONS_BY_STATE,
+  NIGERIA_STATES,
+} from "@/data/nigeria-locations";
 
 export async function GET(request: NextRequest) {
   try {
@@ -36,11 +40,14 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const states = Array.from(new Set(parks.map((p) => p.state))).sort((a, b) =>
-      a.localeCompare(b)
-    );
+    const states = Array.from(
+      new Set([...NIGERIA_STATES, ...parks.map((p) => p.state)])
+    ).sort((a, b) => a.localeCompare(b));
 
     const citiesByState: Record<string, string[]> = {};
+    for (const state of states) {
+      citiesByState[state] = [...(NIGERIA_LOCATIONS_BY_STATE[state] ?? [])];
+    }
     for (const p of parks) {
       if (!citiesByState[p.state]) {
         citiesByState[p.state] = [];
