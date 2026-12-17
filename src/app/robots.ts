@@ -7,7 +7,6 @@ const DISALLOWED_PATHS = [
   "/cart",
   "/checkout",
   "/order-confirmation",
-  "/auth",
   "/offline",
 ];
 

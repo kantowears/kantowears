@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Headphones, ShieldCheck, Truck } from "lucide-react";
+import { Package, ShieldCheck, Truck } from "lucide-react";
 import type {
   StoreBanner,
   StoreCategory,
@@ -147,15 +147,19 @@ export function StorefrontClient({
           </div>
         </section>
 
-        {/* 5. Trust / Value Proposition Strip */}
+        {/* 5. Trust / Value Proposition */}
         <section
           aria-label="Storefront guarantees"
-          className="w-full bg-[#F5F5F5] border-t border-[#E5E7EB]"
+          className="w-full"
         >
-          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D1D5DB]">
-              <div className="flex items-center justify-center gap-3.5 py-3 sm:py-1 px-4">
-                <ShieldCheck className="h-7 w-7 text-[#111111] shrink-0" strokeWidth={1.6} />
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
+              <div className="flex items-center justify-center gap-3.5">
+                <ShieldCheck
+                  className="h-7 w-7 text-[#111111] shrink-0"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <div>
                   <p className="text-xs font-bold text-[#111111]">
                     Secure Checkout
@@ -166,8 +170,12 @@ export function StorefrontClient({
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-3.5 py-3 sm:py-1 px-4">
-                <Truck className="h-7 w-7 text-[#111111] shrink-0" strokeWidth={1.6} />
+              <div className="flex items-center justify-center gap-3.5">
+                <Truck
+                  className="h-7 w-7 text-[#111111] shrink-0"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <div>
                   <p className="text-xs font-bold text-[#111111]">
                     Nationwide Delivery
@@ -180,9 +188,13 @@ export function StorefrontClient({
 
               <Link
                 href="/track-order"
-                className="flex items-center justify-center gap-3.5 py-3 sm:py-1 px-4 hover:opacity-80 transition-opacity"
+                className="flex items-center justify-center gap-3.5 hover:opacity-80 transition-opacity"
               >
-                <Headphones className="h-7 w-7 text-[#111111] shrink-0" strokeWidth={1.6} />
+                <Package
+                  className="h-7 w-7 text-[#111111] shrink-0"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <div>
                   <p className="text-xs font-bold text-[#111111]">
                     Easy Order Tracking

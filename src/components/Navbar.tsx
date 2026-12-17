@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { KantoLogo } from "@/components/KantoLogo";
 
@@ -139,14 +139,6 @@ export function Navbar(props: NavbarProps) {
             >
               <Search className="h-5 w-5" />
             </button>
-
-            <Link
-              href="/auth"
-              aria-label="Account"
-              className="inline-flex items-center justify-center p-1.5 text-[#111111] hover:text-[#C41212] transition-colors"
-            >
-              <User className="h-5 w-5" />
-            </Link>
 
             <button
               type="button"
