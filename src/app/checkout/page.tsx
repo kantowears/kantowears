@@ -338,7 +338,7 @@ export default function CheckoutPage() {
                   </div>
                   <div>
                     <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1.5">
-                      City / Town / Major Landmark
+                      City / Town / Major Junction
                     </label>
                     <select
                       value={selectedCity}
@@ -346,7 +346,7 @@ export default function CheckoutPage() {
                       disabled={!selectedState}
                       className="w-full border border-[#DCE1EA] bg-white px-3 py-2 text-xs disabled:opacity-50"
                     >
-                      <option value="">All Cities / Towns &amp; Landmarks</option>
+                      <option value="">All Cities / Towns &amp; Junctions</option>
                       {availableCities.map((ct) => (
                         <option key={ct} value={ct}>
                           {ct}
