@@ -152,35 +152,35 @@ export function StorefrontClient({
           aria-label="Storefront guarantees"
           className="w-full"
         >
-          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-10">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
-              <div className="flex items-center justify-center gap-3.5">
+          <div className="mx-auto max-w-[1440px] px-3 sm:px-8 py-8 sm:py-10">
+            <div className="grid grid-cols-3 gap-2 sm:gap-8">
+              <div className="flex items-center justify-center gap-1.5 sm:gap-3.5 min-w-0">
                 <ShieldCheck
-                  className="h-7 w-7 text-[#111111] shrink-0"
+                  className="h-5 w-5 sm:h-7 sm:w-7 text-[#111111] shrink-0"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <div>
-                  <p className="text-xs font-bold text-[#111111]">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs font-bold text-[#111111] leading-tight">
                     Secure Checkout
                   </p>
-                  <p className="text-[11px] text-[#6B7280]">
+                  <p className="text-[9px] sm:text-[11px] text-[#6B7280] leading-tight">
                     Your data is safe with us
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-3.5">
+              <div className="flex items-center justify-center gap-1.5 sm:gap-3.5 min-w-0">
                 <Truck
-                  className="h-7 w-7 text-[#111111] shrink-0"
+                  className="h-5 w-5 sm:h-7 sm:w-7 text-[#111111] shrink-0"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <div>
-                  <p className="text-xs font-bold text-[#111111]">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs font-bold text-[#111111] leading-tight">
                     Nationwide Delivery
                   </p>
-                  <p className="text-[11px] text-[#6B7280]">
+                  <p className="text-[9px] sm:text-[11px] text-[#6B7280] leading-tight">
                     Fast and reliable
                   </p>
                 </div>
@@ -188,18 +188,18 @@ export function StorefrontClient({
 
               <Link
                 href="/track-order"
-                className="flex items-center justify-center gap-3.5 hover:opacity-80 transition-opacity"
+                className="flex items-center justify-center gap-1.5 sm:gap-3.5 min-w-0 hover:opacity-80 transition-opacity"
               >
                 <Package
-                  className="h-7 w-7 text-[#111111] shrink-0"
+                  className="h-5 w-5 sm:h-7 sm:w-7 text-[#111111] shrink-0"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <div>
-                  <p className="text-xs font-bold text-[#111111]">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs font-bold text-[#111111] leading-tight">
                     Easy Order Tracking
                   </p>
-                  <p className="text-[11px] text-[#6B7280]">
+                  <p className="text-[9px] sm:text-[11px] text-[#6B7280] leading-tight">
                     Track your order in real-time
                   </p>
                 </div>

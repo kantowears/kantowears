@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MapPin, Navigation } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Navbar } from "@/components/Navbar";
@@ -40,82 +39,40 @@ export default function CheckoutPage() {
   const [citiesByState, setCitiesByState] = useState<Record<string, string[]>>({});
   const [loadingParks, setLoadingParks] = useState(true);
 
-  const [locationStatus, setLocationStatus] = useState<
-    "idle" | "requesting" | "granted" | "denied"
-  >("idle");
-  const [manualMode, setManualMode] = useState(false);
   const [selectedState, setSelectedState] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
   const [selectedBusParkId, setSelectedBusParkId] = useState("");
   const [busParkConfirmed, setBusParkConfirmed] = useState(false);
-  const [gateway, setGateway] = useState<"PAYSTACK" | "FLUTTERWAVE">("PAYSTACK");
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchBusParks = useCallback(
-    async (coords?: { latitude: number; longitude: number } | null) => {
-      setLoadingParks(true);
-      try {
-        const params = new URLSearchParams();
-        if (coords) {
-          params.set("lat", String(coords.latitude));
-          params.set("lng", String(coords.longitude));
-        }
-        const query = params.toString();
-        const res = await fetch(`/api/bus-parks${query ? `?${query}` : ""}`);
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          busParks?: CheckoutBusPark[];
-          states?: string[];
-          citiesByState?: Record<string, string[]>;
-        };
-        const parks = data.busParks ?? [];
-        setBusParks(parks);
-        setStates(data.states ?? []);
-        setCitiesByState(data.citiesByState ?? {});
-        if (parks.length > 0 && !selectedBusParkId) {
-          setSelectedBusParkId(parks[0].id);
-        }
-      } finally {
-        setLoadingParks(false);
+  const fetchBusParks = useCallback(async () => {
+    setLoadingParks(true);
+    try {
+      const res = await fetch("/api/bus-parks");
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        busParks?: CheckoutBusPark[];
+        states?: string[];
+        citiesByState?: Record<string, string[]>;
+      };
+      const parks = data.busParks ?? [];
+      setBusParks(parks);
+      setStates(data.states ?? []);
+      setCitiesByState(data.citiesByState ?? {});
+      if (parks.length > 0) {
+        setSelectedBusParkId((prev) => prev || parks[0].id);
       }
-    },
-    [selectedBusParkId]
-  );
-
-  const requestLocation = useCallback(() => {
-    if (typeof window === "undefined" || !("geolocation" in navigator)) {
-      setLocationStatus("denied");
-      setManualMode(true);
-      fetchBusParks(null);
-      return;
+    } finally {
+      setLoadingParks(false);
     }
-
-    setLocationStatus("requesting");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocationStatus("granted");
-        setManualMode(false);
-        fetchBusParks({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-        });
-      },
-      () => {
-        setLocationStatus("denied");
-        setManualMode(true);
-        fetchBusParks(null);
-      },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
-    );
-  }, [fetchBusParks]);
+  }, []);
 
   useEffect(() => {
-    requestLocation();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    fetchBusParks();
+  }, [fetchBusParks]);
 
   const availableCities = useMemo(() => {
     if (!selectedState) return [];
@@ -123,15 +80,12 @@ export default function CheckoutPage() {
   }, [citiesByState, selectedState]);
 
   const displayedParks = useMemo(() => {
-    if (!manualMode && locationStatus === "granted") {
-      return busParks;
-    }
     return busParks.filter((park) => {
       if (selectedState && park.state !== selectedState) return false;
       if (selectedCity && park.city !== selectedCity) return false;
       return true;
     });
-  }, [busParks, manualMode, locationStatus, selectedState, selectedCity]);
+  }, [busParks, selectedState, selectedCity]);
 
   const selectedBusPark = useMemo(
     () => busParks.find((p) => p.id === selectedBusParkId) ?? null,
@@ -180,7 +134,7 @@ export default function CheckoutPage() {
           customerEmail,
           busParkId: selectedBusPark.id,
           busParkConfirmed,
-          gateway,
+          gateway: "PAYSTACK",
           deliveryNotes,
           items: items.map((i) => ({
             productId: i.product.id,
@@ -316,80 +270,56 @@ export default function CheckoutPage() {
 
               {/* 2. Choose Your Nearest Bus Park */}
               <div className="border border-[#DCE1EA] p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="font-display text-lg font-extrabold uppercase tracking-[0.04em]">
-                      2. Choose Your Nearest Bus Park *
-                    </h2>
-                    <p className="text-xs text-[#525866] mt-0.5">
-                      {locationStatus === "granted" && !manualMode
-                        ? "Showing approved pickup parks sorted by distance from your location."
-                        : "Select your State and City/Town or allow location access to find nearby pickup parks."}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={requestLocation}
-                      className="inline-flex items-center gap-1.5 border border-[#181A1F] px-3 py-1.5 font-mono text-[10px] uppercase hover:bg-[#181A1F] hover:text-white transition-colors"
-                    >
-                      <Navigation className="h-3 w-3" />
-                      <span>Use My Location</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setManualMode((v) => !v)}
-                      className="border border-[#DCE1EA] px-3 py-1.5 font-mono text-[10px] uppercase hover:border-[#181A1F]"
-                    >
-                      {manualMode ? "Show Proximity List" : "Filter by State / City"}
-                    </button>
-                  </div>
+                <div>
+                  <h2 className="font-display text-lg font-extrabold uppercase tracking-[0.04em]">
+                    2. Choose Your Nearest Bus Park *
+                  </h2>
+                  <p className="text-xs text-[#525866] mt-0.5">
+                    Select your State and City/Town to find an approved pickup bus park near you.
+                  </p>
                 </div>
 
-                {/* Manual Selection Fallback */}
-                {(manualMode || locationStatus === "denied") && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#F2F4F8] p-4 border border-[#DCE1EA]">
-                    <div>
-                      <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1.5">
-                        State
-                      </label>
-                      <select
-                        value={selectedState}
-                        onChange={(e) => {
-                          setSelectedState(e.target.value);
-                          setSelectedCity("");
-                        }}
-                        className="w-full border border-[#DCE1EA] bg-white px-3 py-2 text-xs"
-                      >
-                        <option value="">All States</option>
-                        {states.map((st) => (
-                          <option key={st} value={st}>
-                            {st}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1.5">
-                        City / Town
-                      </label>
-                      <select
-                        value={selectedCity}
-                        onChange={(e) => setSelectedCity(e.target.value)}
-                        disabled={!selectedState}
-                        className="w-full border border-[#DCE1EA] bg-white px-3 py-2 text-xs disabled:opacity-50"
-                      >
-                        <option value="">All Cities / Towns</option>
-                        {availableCities.map((ct) => (
-                          <option key={ct} value={ct}>
-                            {ct}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                {/* State & City Filter */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#F2F4F8] p-4 border border-[#DCE1EA]">
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1.5">
+                      State
+                    </label>
+                    <select
+                      value={selectedState}
+                      onChange={(e) => {
+                        setSelectedState(e.target.value);
+                        setSelectedCity("");
+                      }}
+                      className="w-full border border-[#DCE1EA] bg-white px-3 py-2 text-xs"
+                    >
+                      <option value="">All States</option>
+                      {states.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                )}
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525866] mb-1.5">
+                      City / Town
+                    </label>
+                    <select
+                      value={selectedCity}
+                      onChange={(e) => setSelectedCity(e.target.value)}
+                      disabled={!selectedState}
+                      className="w-full border border-[#DCE1EA] bg-white px-3 py-2 text-xs disabled:opacity-50"
+                    >
+                      <option value="">All Cities / Towns</option>
+                      {availableCities.map((ct) => (
+                        <option key={ct} value={ct}>
+                          {ct}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
                 {/* Bus Parks List */}
                 {loadingParks ? (
@@ -427,12 +357,6 @@ export default function CheckoutPage() {
                                   <span className="font-semibold text-sm">
                                     {park.name}
                                   </span>
-                                  {park.distanceKm !== null && (
-                                    <span className="inline-flex items-center gap-1 bg-[#181A1F] text-white px-2 py-0.5 font-mono text-[10px]">
-                                      <MapPin className="h-2.5 w-2.5" />
-                                      ~{park.distanceKm.toFixed(1)} km away
-                                    </span>
-                                  )}
                                 </div>
                                 <p className="text-xs text-[#525866] mt-1">
                                   {park.address} ({park.city}, {park.state})
@@ -557,28 +481,6 @@ export default function CheckoutPage() {
                 <div className="flex justify-between border-t border-[#181A1F] pt-3 text-sm font-bold">
                   <span>Total Payable</span>
                   <span>{formatPriceDetailed(totalAmount)}</span>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] mb-2">
-                  Payment Gateway (Backend Verified)
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {(["PAYSTACK", "FLUTTERWAVE"] as const).map((gw) => (
-                    <button
-                      key={gw}
-                      type="button"
-                      onClick={() => setGateway(gw)}
-                      className={`py-2 px-3 border font-mono text-[11px] uppercase ${
-                        gateway === gw
-                          ? "border-[#0B0B0C] bg-[#0B0B0C] text-white"
-                          : "border-[#E5E5E7] bg-white text-[#52525B]"
-                      }`}
-                    >
-                      {gw}
-                    </button>
-                  ))}
                 </div>
               </div>
 
